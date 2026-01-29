@@ -324,3 +324,30 @@ TSWLatexianTemp*
 # option is specified. Footnotes are the stored in a file with suffix Notes.bib.
 # Uncomment the next line to have this generated file ignored.
 #*Notes.bib
+
+# -----------------------
+# Custom Additions
+# -----------------------
+# Editors & IDEs
+.copilot/
+.gemini/
+.obsidian/
+.vscode/
+.idea/
+
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Data
+data/*.db
+code/output/
+
+# Compilation Logs
+compilation_output.txt
+compilation_final_output.txt
+errors.txt
+warnings.txt
+final_errors.txt
+final_warnings.txt
