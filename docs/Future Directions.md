@@ -1,8 +1,10 @@
 Stuff we have:
+
 1. Can make answers, questions and evaluations (not accurate though)
 2. We used database instead of report format, we can add a function to generate a report when a task is done
 
 Practical
+
 1. Pre filled database
 2. Simple UI - data
 3. Simple UI - user input
@@ -17,4 +19,4 @@ Luxuries
 
 github
 
-abdullah_almasri@hotmail.com
+<abdullah_almasri@hotmail.com>

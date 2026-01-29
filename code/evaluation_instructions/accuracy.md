@@ -14,6 +14,7 @@ Your evaluation will be based on the following metric: **ACCURACY**.
 Accuracy measures the factual correctness of the information provided in the response based on the business documentation. This metric is critical for maintaining customer trust and preventing harmful misinformation.
 
 **Scoring Rubric:**
+
 - **1 (Completely Inaccurate):** The response contains major factual errors that directly contradict the business documentation. Critical information (prices, policies, procedures) is wrong. Following this advice could harm the customer or violate company policies.
 - **2 (Mostly Inaccurate):** The response contains multiple significant factual errors or misrepresentations of the documentation. While some information may be correct, the errors are substantial enough to mislead the customer.
 - **3 (Partially Accurate):** The response is roughly correct but contains noticeable factual errors or imprecise statements. Some details are wrong or unclear, though the general direction is not completely misleading. The customer may need to verify information.
@@ -21,6 +22,7 @@ Accuracy measures the factual correctness of the information provided in the res
 - **5 (Fully Accurate):** Every factual claim in the response is completely correct and faithfully represents the information in the business documentation. All specific details (numbers, dates, policies, procedures) are precise and verifiable.
 
 **Instructions:**
+
 1. Read the Context, Question, and Answer carefully.
 2. Assess the Answer specifically against the **ACCURACY** rubric above.
 3. Provide a detailed **Justification** for your score, citing specific parts of the answer.
