@@ -1,0 +1,74 @@
+\section{Introduction} \label{cha:intro}
+
+\subsection{Background and Motivation} \label{sec:intro_motiv}
+
+\begin{figure}[h]
+    \centering
+    \begin{tikzpicture}[>=stealth,node distance=0.7cm,scale=0.9, every node/.style={transform shape}]
+        \node[draw, rounded corners, align=center, text width=8cm] (background) {Importance of Online Customer Support};
+        \node[draw, rounded corners, align=center, text width=8cm, below=of background] (quality) {Importance of Quality Online Customer Support};
+        \node[draw, rounded corners, align=center, text width=8cm, below=of quality] (human) {Problems of Human Agents in Online Customer Support};
+        \node[draw, rounded corners, align=center, text width=8cm, below=of human] (auto) {Advantages of an Automated System to Handle Online Customer Support};
+        \node[draw, rounded corners, align=center, text width=8cm, below=of auto] (llm) {Large Language Models as a Solution to Automate Customer Service Chat Support};
+        \node[draw, rounded corners, align=center, text width=8cm, below=of llm] (problem) {Motivations of this Research};
+        \node[draw, rounded corners, align=center, text width=8cm, below=of problem] (gap) {Research Questions, Aim and Objectives};
+        \node[draw, rounded corners, align=center, text width=8cm, below=of gap] (aim) {This research: automated LLM-as-judge evaluation framework};
+
+        \draw[->] (background.south) -- (quality.north);
+        \draw[->] (quality.south) -- (human.north);
+        \draw[->] (human.south) -- (auto.north);
+        \draw[->] (auto.south) -- (llm.north);
+        \draw[->] (llm.south) -- (problem.north);
+        \draw[->] (problem.south) -- (gap.north);
+        \draw[->] (gap.south) -- (aim.north);
+    \end{tikzpicture}
+    \caption{Logical flow of Background and Motivation}
+    \label{fig:intro_overview}
+\end{figure}
+
+\subsubsection{Importance of Online Customer Support}
+
+Online customer support plays an important role in achieving customer satisfaction and improving business efficiency. One of its key features is its accessibility, as customers can access support services from virtually anywhere with a device and an active internet connection, thus reducing the effort required to seek assistance. Availability is another advantage of online customer support as it eliminates the need for customers to visit physical stores, allowing faster issue resolutions. In addition to that, it also enables scalability, since each customer service agent can handle multiple inquiries simultaneously, optimizing human resource usage and response time. Chat histories and communication logs from online customer support sessions also serve as references in case of misunderstanding or disputes, ensuring business transparency and accountability. It also creates opportunities to businesses for data collection and analytics. Businesses can identify common issues, customer preferences, and areas for improvement through this additional information. As such, online customer support not only streamlines the customer support experience but can also give businesses additional insights.
+
+\subsubsection{Importance of Quality Online Customer Support}
+
+Aside from online customer support availability, the quality of online customer support also plays a big role for building and maintaining strong customer relationship. It plays an important role in developing customer trust, loyalty, and retention, as customers who receive timely, accurate, and empathetic support are more likely to have a good support experience. As shown in \citet{ichingchen2025}, problem resolution, service attitude, and response speed have a significant impact on customer satisfaction. Furthermore, \citet{rukanaghalib2017} discusses responsiveness as the dimension with the strongest effect on customer satisfaction as compared to compensation, contact, efficiency and privacy. Another research, \citet{demokaandemirel2022} has also shown that trust, sensitivity, and enthusiasm has a positive correlation with customer satisfaction in digital customer relationship management. Together with the growth of e-commerce, as reviewed in \citet{kasinanagasuryanarayana2023}, it is evident that high quality online customer support cannot be overlooked. Additionally, \citet{lili2022} shows that the service effect of online customer service is positively correlated with product sales. Ultimately, delivering quality online customer support not only enhances individual interactions but also strengthens the overall customer experience and long-term success of the business.
+
+\subsubsection{Problems of Human Agents in Online Customer Support}
+
+Whilst human agents bring empathy and personal understanding to customer interactions, relying solely on human customer support presents several challenges. One issue is inconsistency, as different agents, or even the same individual at different emotional states, may provide varying levels of customer service quality. As shown in \citet{biqianzhang2022}, emotions affects an employee's perceived performance. Additionally, human agents experiencing burnout can have a negative impact on customer experience, as shown in \citet{jungui2023}. Human errors are also inevitable and may range from miscommunication to mishandling customer data. Additionally, human customer support often suffer from slow response times, particularly during peak hours, which risks can lead to customer frustration \cite{danilogarcia2012}. Human customer support teams also face limited scalability since each additional active customer seeking support requires proportionally more staff, which leads to proportionally higher total hiring and training costs. Together with operational problems such as scheduling, turnover, and maintaining service quality, these issues highlight the practical and financial constraints of relying solely on human customer support agents.
+
+\subsubsection{Advantages of an Automated System to Handle Online Customer Support}
+
+The implementation of an automated system to handle online customer support offers numerous advantages that enhances both operational efficiency and customer experience. One of the primary benefits is consistency since eliminates human errors and emotions by taking humans out of the equation. Automated systems are also capable of delivering fast response times, instantly address inquiries without the delays often associated with manual human input. Using an automated system also means scalability with cost efficiency since the same system can be deployed to handle increasingly larger demands without increasing labor costs. Automated systems also provide maximal availability, as they can work around the clock regardless of time zone or workload. Collectively, these advantages makes automated customer support systems a potentially more consistent, reliable, and cost efficient alternative compared to using human only customer support systems.
+
+\subsubsection{Large Language Models as a Solution to Automate Customer Service Chat Support}
+
+While large language models (LLMs) have shown great potential in automating customer service chat support, several challenges still limit their reliability and effectiveness. One of the most critical issues is relevancy and accuracy. LLMs may produce incorrect or fabricated information, referred to as hallucination discussed in \citet{annagrondahllarsen2025}. These inaccuracies can lead to customer dissatisfaction and mistrust. Additionally, LLMs lack genuine emotional intelligence, meaning they cannot truly understand or empathize with a customer’s emotions, even if they mimic polite or supportive language. This emotional gap may make interactions feel impersonal or inadequate, particularly in sensitive or stressful customer situations. However, \citet{anuradhawelivita2024} shows that LLMs outperform humans in empathetic response quality in certain emotions. It is clear that there remains room for improvement. However, to improve these models, we must first be able to reliably and scalably evaluate their performance. Without a clear framework to distinguish a 'good' response from a 'poor' one, iterative development is merely guesswork.
+
+\subsubsection{Motivations of this Research}
+
+In order to address these challenges, this research aims to identify important metrics that determine the quality of an LLM generated response, and develop an automated framework to evaluate the quality of an LLM generated response using these metrics. We will explore the possibility of using an LLM as an evaluator.
+
+\subsection{Research Questions}
+\label{sec:intro_ques}
+
+\begin{itemize}
+    \item What metrics defines the quality of a Large Language Model (LLM) generated responses to customer service inquiries?
+    \item How can we evaluate a Large Language Model (LLM) generated response using a Large Language Model (LLM) based on the identified metrics?
+    \item How can we automate such an evaluation system?
+\end{itemize}
+
+\subsection{Aim}
+\label{sec:intro_aims}
+
+This research aims to create a framework to automatically evaluate Large Language Model (LLM) generated responses to customer service inquiries using a Large Language Model.
+
+\subsection{Objectives}
+\label{sec:intro_obje}
+
+\begin{enumerate}
+    \item To identify the metrics that define the quality of a Large Language Model (LLM) generated response to customer service inquiries.
+    \item To create a system that uses a Large Language Model (LLM) to evaluate Large Language Model (LLM) generated responses based on the metrics we have identified.
+    \item To automate the evaluation system.
+\end{enumerate}

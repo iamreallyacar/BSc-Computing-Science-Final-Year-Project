@@ -1,0 +1,16 @@
+\section{Feasibility}
+
+To validate the core concepts of this research, a preliminary feasibility study was conducted. The primary goal of this study was to determine if a Large Language Model (LLM) could be effectively used to perform the key tasks of the proposed framework: generating synthetic data (customer questions and corresponding answers) and evaluating the quality of those answers using an LLM-as-judge approach. This initial prototype focused on a single, critical evaluation metric: \textbf{Relevance}.
+
+A Python script, \texttt{run\_prototype.py}, was developed to orchestrate this feasibility study. The script uses Ollama to run Llama 3.1 locally and performs the following steps:
+\begin{enumerate}
+    \item \textbf{Load Inputs:} The script loads a business context document from \texttt{feasibility/data/business\_context.txt}, along with prompt templates for question generation, answer generation, and relevance evaluation from the \texttt{feasibility/prompts/} directory.
+    \item \textbf{Generate Synthetic Questions:} Using the business context and a specialized prompt, the script instructs Llama 3.1 to generate five unique customer questions. Each question is generated iteratively, with previously generated questions provided as context to ensure diversity.
+    \item \textbf{Generate Answers:} For each generated question, the script uses Llama 3.1 to generate an answer based on the business context and the question.
+    \item \textbf{Evaluate for Relevance:} For each question-answer pair, the script invokes the LLM-as-judge. The judge is provided with the question, the answer, the business context, and a relevance evaluation prompt that includes a 5-point scoring rubric. The script parses the evaluation output to extract a numerical score and textual justification using regular expressions.
+    \item \textbf{Report Results:} The results of each evaluation, including the question, answer, relevance score, and justification, are written to \texttt{feasibility/output/evaluation\_results.txt}.
+\end{enumerate}
+
+The results of this feasibility study were encouraging. The system successfully generated five distinct questions and their corresponding answers. In the evaluation phase, the LLM-as-judge assigned relevance scores to all five generated answers. The justifications provided by the judge identified whether the answers were relevant and addressed the core of the questions, while also noting areas for improvement.
+
+This outcome demonstrates the viability of the core mechanics of the proposed framework. It shows that an LLM can, with appropriate prompting, generate relevant synthetic data and perform nuanced, rubric-based evaluations that align with human-like assessment. The ability of the LLM-as-judge to not only score but also provide coherent justifications for its ratings confirms that this approach can produce the detailed, multi-dimensional feedback required for this research. The success of this prototype provides strong evidence that the project is technically feasible and that the proposed methodology is sound.

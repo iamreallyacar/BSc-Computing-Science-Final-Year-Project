@@ -1,0 +1,327 @@
+\section{Project Management}
+
+\subsection{Work Completed This Semester}
+
+This section documents the tasks accomplished during the current semester.
+
+\subsubsection{List of Completed Tasks}
+
+\begin{adjustwidth}{-1in}{-1in}
+    \small
+    \begin{longtable}{|p{1.5cm}|p{10cm}|p{2cm}|}
+        \caption{Completed Tasks This Semester}
+        \label{tab:completed_tasks}                                                                                                                                                                                                                                   \\
+        \hline
+        \textbf{Task ID} & \textbf{Description}                                                                                                                                                                                                        & \textbf{Hours} \\
+        \hline
+        \endfirsthead
+
+        \multicolumn{3}{c}%
+        {{\bfseries Table \thetable\ (continued)}}                                                                                                                                                                                                                   \\
+        \hline
+        \textbf{Task ID} & \textbf{Description}                                                                                                                                                                                                        & \textbf{Hours} \\
+        \hline
+        \endhead
+
+        \hline
+        \endfoot
+
+        \hline
+        \endlastfoot
+
+        PP-1              & Deciding research topic                                                                                                                                                                                                         & 5             \\
+        \hline
+        PP-2              & Refining research topic                                                                                                                                                                                                         & 10             \\
+        \hline
+        LR-1              & Background study on LLM                                                                                                                                                                                                         & 8             \\
+        \hline
+        DOC-1             & D1 Research Document                                                                                                                                                                                                         & 15             \\
+        \hline
+        EXP-1             & Experimenting with local LLM and agentic framework                                                                                                                                                                                                         & 12             \\
+        \hline
+        LR-2              & Research paper studying                                                                                                                                                                                                         & 25             \\
+        \hline
+        FP-1              & Feasibility prototype                                                                                                                                                                                                         & 10             \\
+        \hline
+        DOC-2             & Ethics form                                                                                                                                                                                                         & 3             \\
+        \hline
+
+    \end{longtable}
+\end{adjustwidth}
+
+\textit{Note: Hours are estimates rounded to the nearest hour.}
+
+\subsubsection{Gantt Chart: This Semester}
+
+\begin{adjustwidth}{-1in}{-1in}
+    \centering
+    \begin{ganttchart}[
+            hgrid,
+            vgrid,
+            x unit=1.2cm,
+            y unit title=0.7cm,
+            y unit chart=0.5cm,
+            bar/.append style={fill=green!50},
+            group/.append style={fill=green!20},
+            milestone/.append style={fill=orange!70}
+        ]{1}{12}
+        \gantttitle{This Semester Timeline (Weeks)}{12} \\
+        \gantttitlelist{1,...,12}{1} \\
+
+        \ganttbar{PP-1}{1}{1} \\
+        \ganttbar{PP-2}{2}{3} \\
+        \ganttbar{LR-1}{2}{2} \\
+        \ganttbar{DOC-1}{3}{5} \\
+        \ganttbar{EXP-1}{3}{5} \\
+        \ganttbar{LR-2}{5}{7} \\
+        \ganttbar{DOC-1}{8}{10} \\
+        \ganttbar{DOC-2}{8}{8} \\
+        \ganttbar{FP-1}{9}{10} \\
+
+    \end{ganttchart}
+\end{adjustwidth}
+
+\subsection{Planned Work for Next Semester}
+
+\subsubsection{List of Tasks and Subtasks}
+
+\begin{adjustwidth}{-1in}{-1in}
+    \small
+    \begin{longtable}{|p{1.5cm}|p{10cm}|p{2cm}|}
+        \caption{Project Tasks and Time Estimates}
+        \label{tab:tasks_subtasks}                                                                                                                                                                                                                                   \\
+        \hline
+        \textbf{Task ID} & \textbf{Description}                                                                                                                                                                                                        & \textbf{Est. Hours} \\
+        \hline
+        \endfirsthead
+
+        \multicolumn{3}{c}%
+        {{\bfseries Table \thetable\ (continued)}}                                                                                                                                                                                                                   \\
+        \hline
+        \textbf{Task ID} & \textbf{Description}                                                                                                                                                                                                        & \textbf{Est. Hours} \\
+        \hline
+        \endhead
+
+        \hline
+        \endfoot
+
+        \hline
+        \endlastfoot
+
+        \multicolumn{3}{|l|}{\textbf{Task 1: Framework Definition and Input Preparation}}                                                                                                                                                                            \\
+        \hline
+        1.1              & Finalize the set of evaluation metrics and their 5-point scoring rubrics based on the literature review.                                                                                                                        & 8                   \\
+        \hline
+        1.2              & Create the mock business knowledge base as a collection of organized markdown files.                                                                                                                                          & 4                   \\
+        \hline
+        1.3              & Author and refine the prompt for synthetic question generation.                                                                                                                                                              & 4                   \\
+        \hline
+        1.4              & Author and refine the prompt for generating answers with the target LLM.                                                                                                                                                      & 4                   \\
+        \hline
+        1.5              & Author and refine the set of evaluation prompts for the LLM-as-judge, one for each metric.                                                                                                                                    & 7                   \\
+        \hline
+        \multicolumn{2}{|r|}{\textbf{Task 1 Total:}}                                                                                                                                                                                                                 & \textbf{27}         \\
+        \hline
+
+        \multicolumn{3}{|l|}{\textbf{Task 2: Core System Implementation}}                                                                                                                                                                                            \\
+        \hline
+        2.1              & Implement a module to load and process the mock business data from the markdown files.                                                                                                                                       & 2                   \\
+        \hline
+        2.2              & Implement a service to interact with the local LLM (Ollama) for generation and evaluation tasks.                                                                                                                             & 6                   \\
+        \hline
+        2.3              & Implement the question generation function, which uses the business data and the corresponding prompt.                                                                                                                        & 4                   \\
+        \hline
+        2.4              & Implement the answer generation function, which uses a generated question and the corresponding prompt.                                                                                                                       & 3                   \\
+        \hline
+        2.5              & Implement the evaluation function, which takes a question-answer pair and an evaluation prompt, and returns a score and justification.                                                                                        & 5                   \\
+        \hline
+        \multicolumn{2}{|r|}{\textbf{Task 2 Total:}}                                                                                                                                                                                                                 & \textbf{20}         \\
+        \hline
+
+        \multicolumn{3}{|l|}{\textbf{Task 3: Workflow Automation and Reporting}}                                                                                                                                                                                      \\
+        \hline
+        3.1              & Develop a main controller script that orchestrates the end-to-end workflow (load business data, generate questions and answers, evaluate each item against all metrics).                                                      & 8                   \\
+        \hline
+        3.2              & Implement a data aggregation module to collect all results (questions, answers, scores, justifications) into a single, structured object.                                                                                    & 2                   \\
+        \hline
+        3.3              & Implement a reporting module to save the aggregated results to a structured file (e.g., CSV or JSON).                                                                                                                        & 1                   \\
+        \hline
+        3.4              & Implement command-line argument handling in the main script for configurability (e.g., specifying input/output paths).                                                                                                        & 1                   \\
+        \hline
+        \multicolumn{2}{|r|}{\textbf{Task 3 Total:}}                                                                                                                                                                                                                 & \textbf{12}         \\
+        \hline
+
+        \multicolumn{3}{|l|}{\textbf{Task 4: Testing, Validation, and Iterative Refinement}}                                                                                                                                                                         \\
+        \hline
+        4.1              & Conduct small-scale pilot run of the entire pipeline to identify technical issues and workflow bottlenecks.                                                                                                                   & 4                   \\
+        \hline
+        4.2              & Manually review a representative sample (e.g., 20-30 question-answer pairs) to assess the quality and diversity of generated synthetic data.                                                                                 & 6                   \\
+        \hline
+        4.3              & Perform researcher-based spot-checking of LLM-as-judge evaluations on a limited sample (e.g., 15-20 evaluations across different metrics) to identify obvious inconsistencies or biases.                                    & 8                   \\
+        \hline
+        4.4              & Iteratively refine prompts (question generation, answer generation, and evaluation prompts) based on observed issues from pilot testing.                                                                                     & 10                  \\
+        \hline
+        4.5              & Test framework robustness by handling edge cases (e.g., ambiguous questions, incomplete context) and implement error handling improvements.                                                                                & 5                   \\
+        \hline
+        4.6              & Document identified limitations and biases of the LLM-as-judge approach based on spot-check observations.                                                                                                                    & 4                   \\
+        \hline
+        \multicolumn{2}{|r|}{\textbf{Task 4 Total:}}                                                                                                                                                                                                                 & \textbf{37}         \\
+        \hline
+
+        \multicolumn{3}{|l|}{\textbf{Task 5: Analysis and Interpretation}}                                                                                                                                                                                           \\
+        \hline
+        5.1              & Execute the full evaluation pipeline on the complete synthetic dataset after refinements.                                                                                                                                     & 2                   \\
+        \hline
+        5.2              & Compute aggregate statistics across all metrics (mean scores, standard deviations, score distributions).                                                                                                                      & 2                   \\
+        \hline
+        5.3              & Analyze patterns in LLM-as-judge evaluations (e.g., which metrics show highest/lowest scores, correlation between metrics).                                                                                                   & 6                   \\
+        \hline
+        5.4              & Identify and analyze specific examples of high-quality and low-quality generated responses based on evaluation results.                                                                                                       & 5                   \\
+        \hline
+        5.5              & Synthesize findings to address the three research questions posed in the introduction.                                                                                                                                       & 6                   \\
+        \hline
+        5.6              & Reflect on the effectiveness and limitations of the automated evaluation framework.                                                                                                                                           & 4                   \\
+        \hline
+        \multicolumn{2}{|r|}{\textbf{Task 5 Total:}}                                                                                                                                                                                                                 & \textbf{25}         \\
+        \hline
+
+        \multicolumn{3}{|l|}{\textbf{Task 6: Documentation and Final Deliverables}}                                                                                                                                                                                  \\
+        \hline
+        6.1              & Write comprehensive code documentation, README, and user guide.                                                                                                                                                              & 9                   \\
+        \hline
+        6.2              & Document reproducibility measures (random seeds, model versions, dependency specifications).                                                                                                                                  & 3                   \\
+        \hline
+        6.3              & Write Final Report (Results, Discussion, other sections, appendices).                                                                                                                                                           & 38                  \\
+        \hline
+        6.4              & Create visual aids for report and presentation.                                                                                                                                                                               & 8                   \\
+        \hline
+        6.5              & Prepare final presentation materials.                                                                                                                                                                                           & 8                   \\
+        \hline
+        6.6              & Conduct final proofreading and formatting of all deliverables.                                                                                                                                                                & 6                   \\
+        \hline
+        \multicolumn{2}{|r|}{\textbf{Task 6 Total:}}                                                                                                                                                                                                                 & \textbf{72}         \\
+        \hline
+        \multicolumn{2}{|r|}{\textbf{PROJECT TOTAL:}}                                                                                                                                                                                                                & \textbf{193}        \\
+        \hline
+    \end{longtable}
+\end{adjustwidth}
+
+
+\subsection{Gantt Chart: Next Semester}
+
+% Gantt Chart based on project tasks
+\begin{adjustwidth}{-1in}{-1in}
+    \centering
+    \begin{ganttchart}[
+            hgrid,
+            vgrid,
+            x unit=1.2cm,
+            y unit title=0.7cm,
+            y unit chart=0.5cm,
+            bar/.append style={fill=blue!50},
+            group/.append style={fill=blue!20},
+            milestone/.append style={fill=red!70}
+        ]{1}{12}
+        \gantttitle{Project Timeline (Weeks)}{12} \\
+        \gantttitlelist{1,...,12}{1} \\
+
+        % Tasks
+        \ganttgroup{Task 1}{1}{2} \\
+        \ganttbar{Task 1}{1}{2} \\
+
+        \ganttgroup{Task 2}{3}{4} \\
+        \ganttbar{Task 2}{3}{4} \\
+
+        \ganttgroup{Task 3}{5}{5} \\
+        \ganttbar{Task 3}{5}{5} \\
+        \ganttmilestone{Milestone: MVP Ready}{5}\\
+
+        \ganttgroup{Task 4}{6}{7} \\
+        \ganttbar{Task 4}{6}{7} \\
+
+        \ganttgroup{Task 5}{8}{9} \\
+        \ganttbar{Task 5}{8}{9} \\
+        \ganttmilestone{Milestone: Analysis Complete}{9}\\
+
+        \ganttgroup{Task 6}{10}{12} \\
+        \ganttbar{Task 6}{10}{12} \\
+        \ganttmilestone{Submission}{12}
+
+    \end{ganttchart}
+\end{adjustwidth}
+
+\subsection{Analysis of Risk}
+
+with appropriate mitigation plans for the project.
+
+\small
+\begin{longtable}{|p{4cm}|p{2cm}|p{1.5cm}|p{7cm}|}
+    \caption{Risk Analysis}
+    \label{tab:risk_analysis}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             \\
+
+    \hline
+    \textbf{Risk Description}                                                                                                                         & \textbf{Probability} & \textbf{Impact} & \textbf{My Mitigation Plan}                                                                                                                                                                                                                                                                                                                                        \\
+    \hline
+    \endfirsthead
+
+    \multicolumn{4}{c}%
+    {{\bfseries Table \thetable\ (continued)}}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            \\
+    \hline
+    \textbf{Risk Description}                                                                                                                         & \textbf{Probability} & \textbf{Impact} & \textbf{My Mitigation Plan}                                                                                                                                                                                                                                                                                                                                        \\
+    \hline
+    \endhead
+
+    \hline \multicolumn{4}{r}{{Continued on next page}}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   \\
+    \endfoot
+
+    \hline
+    \endlastfoot
+
+    % Technical Risks
+    \multicolumn{4}{|l|}{\textbf{Technical Risks}}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        \\
+    \hline
+    The "LLM-as-judge" proves inconsistent or unreliable. & Medium               & High            & \textbf{My Mitigation:} I will start with small-scale validation experiments, comparing LLM-judge outputs against my own evaluations on a small subset of data to measure correlation. \textbf{My Contingency Plan:} If correlation is low, I will pivot to a more structured evaluation approach or use the LLM to assist my evaluation rather than fully automating it. \\
+    \hline
+    The generated synthetic data is low-quality or repetitive.          & Medium               & Medium          & \textbf{My Mitigation:} I will refine the data generation prompts iteratively, introduce mechanisms to ensure diversity in the generated questions (e.g., by providing varied examples in the prompt), and manually review samples of the generated data.                                                                                                                   \\
+    \hline
+    My local hardware (e.g., insufficient VRAM) is not powerful enough to run the chosen LLMs efficiently.    & Medium                  & Medium            & \textbf{My Mitigation:} My computer has good specifications for running LLMs. \textbf{My Contingency Plan:} If my local hardware proves insufficient, I have access to the university's high-performance GPU resources which provide substantial computational power for model-intensive tasks.                                                                                        \\
+    \hline
+    I encounter unexpected software/library compatibility issues or environmental setup complexities. & Low & Medium & \textbf{My Mitigation Plan:} Initial testing has already verified software compatibility. I maintain a detailed setup guide for my development environment, use a virtual environment (like `venv` or `conda`) to manage dependencies, and keep a `requirements.txt` file to lock package versions. \\
+    \hline
+    I face challenges in interpreting or debugging the nuanced outputs and reasoning of the LLMs. & Medium & Medium & \textbf{My Mitigation Plan:} I will create a personal log of diverse LLM outputs and their interpretations to build my intuition. I will also schedule sessions with my peers to collaboratively debug and better understand the LLM's behavior. \\
+    \hline
+
+    % Project Management Risks
+    \multicolumn{4}{|l|}{\textbf{Project Management Risks}}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               \\
+    \hline
+    The time required for implementation and experimentation is underestimated.                                    & High                 & High            & \textbf{My Mitigation:} I will follow the detailed task breakdown and set realistic deadlines for each subtask. I will prioritize a Minimum Viable Product (MVP) that fulfills the core objectives, leaving secondary features for later.                                                                                                                                   \\
+    \hline
+    Scope creep occurs, with new features being added late in the project.                 & Medium               & High            & \textbf{My Mitigation:} I will adhere strictly to the defined functional requirements and objectives. Any proposed changes will be formally discussed with my supervisor and evaluated against the project timeline.                                                                                                                                                                    \\
+    \hline
+    I struggle with LaTeX and academic writing conventions. & Medium & Medium & \textbf{My Mitigation Plan:} I will find and utilize online LaTeX templates and tutorials early in the project. To improve my writing, I will make use of the university's writing support services and ask my peers for feedback and proofreading. \\
+    \hline
+    I face a lack of effective communication or timely feedback from my project supervisor. & Low & High & \textbf{My Mitigation Plan:} My supervisor provides good guidance and support. I will maintain clear communication protocols and be proactive in scheduling regular check-ins to ensure I get the feedback and clarification needed to stay on track. \\
+    \hline
+
+    % Personal Risks
+    \multicolumn{4}{|l|}{\textbf{Personal Risks}}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         \\
+    \hline
+    Overlapping deadlines and a heavy workload from other courses reduce the time available for the project.                                 & High                 & High            & \textbf{My Mitigation:} I will use a detailed calendar to plan and allocate time for all academic commitments. I will break down project tasks into smaller, manageable chunks that can be completed in shorter work sessions.                                                                                                                                              \\
+    \hline
+    I experience stress or burnout from academic pressure. & High                 & High            & \textbf{My Mitigation:} I will maintain a sustainable work schedule with regular breaks and practice stress-management techniques. \textbf{My Contingency Plan:} If my productivity is significantly impacted, I will discuss re-scoping the project with my supervisor to focus on the most critical deliverables.                                                                                        \\
+    \hline
+\end{longtable}
+
+\subsection{PLES}
+
+\subsubsection{Professional}
+This research adheres to the BCS Code of Conduct, specifically the principles of public interest, professional competence, and duty to relevant authority. All sources, including datasets, software libraries, and foundation models, are cited according to academic standards. The methodology is documented in sufficient detail to allow replication by other researchers. The research maintains integrity by acknowledging limitations and avoiding claims beyond what the data supports.
+
+\subsubsection{Legal}
+The project uses only synthetic data generated for this research. No personal information is collected or processed. This approach eliminates concerns related to GDPR and other data protection regulations. All third-party models and tools are used in accordance with their respective licenses. The copyright status of LLM-generated content remains an open legal question, as current frameworks do not clearly address AI-generated works. This research does not claim copyright over generated content but treats it as experimental output for evaluation purposes. The training data of foundation models may contain copyrighted material, which raises questions about derivative works that are beyond the scope of this project.
+
+\subsubsection{Ethical}
+Language models may contain biases related to gender, culture, or other factors. While bias detection is not the focus of this research, the presence of such biases in generated content is acknowledged. The use of an LLM as an evaluator raises questions about the objectivity of automated assessment. These limitations are documented in the evaluation framework. The research follows responsible AI principles by prioritizing transparency, documenting potential harms, and avoiding deployment in real customer service contexts without further validation. The environmental cost of training and running large models is recognized, though minimizing computational resources is not a primary objective of this research.
+
+\subsubsection{Social}
+Customer support automation affects employment in service sectors. This research examines the technical capabilities of LLMs in this domain. Understanding these capabilities is necessary for organizations and workers to make informed decisions about technology adoption. The deployment of automated systems may create accessibility barriers for users who lack digital literacy or prefer human interaction. Conversely, LLM-based systems could improve access to support for users with disabilities if designed appropriately. The concentration of LLM development in large technology companies raises concerns about power asymmetries and the potential for these tools to reinforce existing inequalities in service quality across different customer segments.
