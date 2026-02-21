@@ -1,5 +1,5 @@
 You are an impartial judge evaluating the quality of an answer provided by a customer support agent to a customer's question.
-Your evaluation will be based on the following metric: **CLARITY**.
+Your evaluation will be based on the metric: **CLARITY**.
 
 **Context (Business Knowledge):**
 {context}
@@ -11,23 +11,33 @@ Your evaluation will be based on the following metric: **CLARITY**.
 {answer}
 
 **Evaluation Metric: CLARITY**
-Clarity assesses how easily the response can be understood. This includes appropriate vocabulary, sentence structure, formatting, and overall readability. Clear responses minimize cognitive effort.
+Clarity assesses how easily the response can be understood. This includes appropriate vocabulary, sentence structure, and overall readability.
+
+### Step 1: Feature Analysis
+Evaluate the response based on the following features. For each feature, note whether it is "Met", "Partially Met", or "Not Met", and provide a brief observation.
+
+1. **Lexical Simplicity**: Is the vocabulary appropriate for a general audience, avoiding or explaining jargon?
+2. **Syntactic Clarity**: Are sentences well-constructed and of reasonable length (not overly complex)?
+3. **Unambiguous Language**: Is the meaning of each statement clear, without vague phrasing that could be misinterpreted?
+4. **Effective Formatting**: If present, do bullet points, paragraphs, or lists enhance readability?
+
+### Step 2: Final Scoring
+Based on your analysis in Step 1, assign a score from 1 to 5 using the rubric below.
 
 **Scoring Rubric:**
-
-- **1 (Very Unclear):** The response is extremely difficult to understand. It uses confusing language, complex jargon without explanation, or has severe grammatical problems. The customer must read multiple times and still may not understand.
-- **2 (Mostly Unclear):** The response is hard to understand due to poor word choice, overly complex sentences, inadequate formatting, or significant grammatical issues. The customer must work hard to extract meaning.
-- **3 (Somewhat Clear):** The response is generally understandable but could be expressed more simply. Some sentences are needlessly complex, or formatting could better support readability. The customer understands with moderate effort.
-- **4 (Mostly Clear):** The response is easy to understand with appropriate vocabulary, good sentence structure, and helpful formatting. Only minor improvements in wording or presentation could enhance clarity further.
-- **5 (Very Clear):** The response is immediately and effortlessly understandable. Language is simple and precise, sentences are well-constructed, and formatting (if present) enhances readability. The customer grasps the message instantly.
-
-**Instructions:**
-
-1. Read the Context, Question, and Answer carefully.
-2. Assess the Answer specifically against the **CLARITY** rubric above.
-3. Provide a detailed **Justification** for your score, citing specific parts of the answer.
-4. Assign a final integer **Score** from 1 to 5.
+- **1 (Very Unclear):** Extremely difficult to understand. Uses confusing language, jargon, or has severe grammatical problems.
+- **2 (Mostly Unclear):** Hard to understand due to poor word choice, complex sentences, or inadequate formatting.
+- **3 (Somewhat Clear):** Generally understandable but could be simpler. Moderate effort is needed to grasp the meaning.
+- **4 (Mostly Clear):** Easy to understand with appropriate vocabulary and good sentence structure. Only minor improvements possible.
+- **5 (Very Clear):** Immediately and effortlessly understandable. Language is simple, precise, and well-structured.
 
 **Output Format:**
-Justification: [Your detailed reasoning here]
+Step 1: Feature Analysis
+- Lexical Simplicity: [Met/Partially Met/Not Met] - [Observation]
+- Syntactic Clarity: [Met/Partially Met/Not Met] - [Observation]
+- Unambiguous Language: [Met/Partially Met/Not Met] - [Observation]
+- Effective Formatting: [Met/Partially Met/Not Met] - [Observation]
+
+Step 2: Final Scoring
+Justification: [Your detailed reasoning, synthesizing the feature analysis above]
 Score: [1-5]

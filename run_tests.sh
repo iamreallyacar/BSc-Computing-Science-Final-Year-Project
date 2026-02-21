@@ -2,7 +2,7 @@
 
 # Get the directory where the script is located
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-VENV_PATH="$PROJECT_ROOT/code/venv"
+VENV_PATH="$PROJECT_ROOT/venv"
 
 # Check if the virtual environment exists
 if [ ! -d "$VENV_PATH" ]; then

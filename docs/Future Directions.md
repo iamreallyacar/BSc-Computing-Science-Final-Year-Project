@@ -12,6 +12,7 @@ Practical
 4. User Interface
 5. Clean Website to Show Data
 6. AI tool chain
+7. True 2-Step Evaluation (Two-Pass): Currently, the 2-step evaluation is performed in a single LLM call using Chain-of-Thought. A future upgrade could split this into two separate API calls: one for feature analysis and another for final scoring based on that analysis. This would further reduce scoring bias.
 
 Luxuries
 

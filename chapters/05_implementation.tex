@@ -5,18 +5,14 @@ This chapter details the technical realization of the automated evaluation frame
 
 \subsection{System Overview and Technology Stack}
 
-The system is implemented as a modular Python application designed to run locally, ensuring data privacy and eliminating the need for paid API credits during development and testing. The core technology stack includes:
+The system is implemented as a modular full-stack application designed to run locally, ensuring data privacy and eliminating the need for paid API credits. The core technology stack includes:
 
 \begin{itemize}
-    \item \textbf{Language:} Python 3.12, chosen for its extensive support for AI/ML libraries and text processing capabilities.
-    \item \textbf{LLM Backend:} Ollama, a local inference engine, is used to host and serve the Large Language Models (specifically Llama 3.1 8b). This allows for reproducible, offline execution.
-    \item \textbf{Database:} SQLite is used as the storage backend for its simplicity and portability. SQLAlchemy (ORM) is employed to manage database interactions, providing an abstraction layer that allows for potential migration to other SQL databases if needed.
-    \item \textbf{Key Libraries:}
-    \begin{itemize}
-        \item \texttt{pydantic}: For rigorous data validation and type checking of internal models.
-        \item \texttt{pandas}: For data manipulation and exporting results to CSV.
-        \item \texttt{tqdm}: For providing real-time progress feedback in the CLI.
-    \end{itemize}
+    \item \textbf{Backend:} Python 3.12, using \texttt{FastAPI} for serving data and \texttt{SQLModel} for database management.
+    \item \textbf{LLM Backend:} \texttt{Ollama}, a local inference engine, is used to host and serve the Large Language Models (specifically Llama 3.1 8b).
+    \item \textbf{Frontend:} A modern web dashboard built with \texttt{React} (TypeScript) and \texttt{Vite}.
+    \item \textbf{Visualization:} \texttt{D3.js} is used for custom, interactive data visualizations (e.g., Radar charts and heatmaps) to represent evaluation profiles.
+    \item \textbf{Database:} \texttt{SQLite} is used for persistence, storing the complete evaluation dataset in a relational format.
 \end{itemize}
 
 \subsection{Project Structure}
@@ -25,12 +21,12 @@ The application follows a standard modular Python project structure, organized t
 
 \begin{itemize}
     \item \texttt{main.py}: The entry point of the CLI application.
-    \item \texttt{config.py}: Centralized configuration for model names, file paths, and system constants.
+    \item \texttt{config.py}: Centralized configuration for model names, file paths, and active metrics.
     \item \texttt{database.py} \& \texttt{models.py}: Database schema definitions and session management.
     \item \texttt{data\_manager.py}: Utilities for file I/O and data export.
     \item \texttt{llm\_client.py}: Interface for communicating with the Ollama API.
-    \item \texttt{generators.py}: Logic for generating synthetic questions and answers.
-    \item \texttt{evaluators.py}: The core LLM-as-judge evaluation logic.
+    \item \texttt{generators.py}: Logic for generating the 1:3:21 synthetic dataset.
+    \item \texttt{evaluators.py}: The core LLM-as-judge evaluation logic using chain-of-thought prompts.
 \end{itemize}
 
 \subsection{Data Management Layer}
@@ -54,20 +50,20 @@ To decouple the application logic from the specific details of the inference eng
 
 \subsection{Generation Pipeline}
 
-The generation pipeline, implemented in \texttt{generators.py}, orchestrates the creation of a diverse synthetic dataset designed to test the evaluator's robustness.
+The generation pipeline, implemented in \texttt{generators.py}, orchestrates the creation of a diverse synthetic dataset designed to test the evaluator's robustness. For every question, the system generates three answer types and seven evaluations, resulting in a deterministic \textbf{1:3:21} dataset expansion ratio.
 
 \subsubsection{Question Generation Strategies}
-The system iterates through each loaded context document and applies two distinct strategies to generate questions:
+The system iterates through each loaded context document and generates a 50/50 split of question types:
 \begin{itemize}
     \item \textbf{Answerable Questions:} The model is prompted to generate questions that can be explicitly answered using the provided text.
-    \item \textbf{Unanswerable Questions:} The model is prompted to generate questions that appear relevant to the domain but cannot be answered using the provided context. This tests the system's ability to handle hallucinations and out-of-domain queries.
+    \item \textbf{Unanswerable Questions:} The model is prompted to generate questions that appear relevant to the domain but cannot be answered using the provided context. This tests the system's ability to handle hallucinations.
 \end{itemize}
 
 \subsubsection{Answer Generation Strategies}
 To ensure the evaluation metric can distinguish between different levels of quality, the system generates three types of answers for every question:
 \begin{itemize}
     \item \textbf{Best Answer:} The model attempts to provide the most accurate and helpful response possible.
-    \item \textbf{Vague Answer:} The model is instructed to be technically correct but unhelpful (e.g., "It depends, check the manual").
+    \item \textbf{Vague Answer:} The model is instructed to be technically safe but unhelpful.
     \item \textbf{Incorrect Answer:} The model is explicitly instructed to provide factually wrong information or hallucinations.
 \end{itemize}
 This multi-faceted approach creates a ground truth where the "Best" answers should score highly, while "Vague" and "Incorrect" answers should receive progressively lower scores, allowing for a rigorous assessment of the LLM-as-judge's performance.
@@ -77,7 +73,7 @@ This multi-faceted approach creates a ground truth where the "Best" answers shou
 The evaluation engine (\texttt{evaluators.py}) implements the "LLM-as-a-Judge" methodology.
 
 \subsubsection{Scoring Logic}
-For each generated answer, the evaluator iterates through the active metrics (Relevance, Accuracy, Completeness, etc.). It constructs a dynamic prompt containing:
+For each generated answer, the evaluator iterates through the active metrics (Relevance, Accuracy, Completeness, etc.). For every answer, **seven evaluations** are performed. It constructs a dynamic prompt containing:
 \begin{enumerate}
     \item The scoring rubric for that specific metric.
     \item The question, answer, and reference context.
@@ -86,6 +82,33 @@ For each generated answer, the evaluator iterates through the active metrics (Re
 
 \subsubsection{Result Parsing}
 Since LLMs generate free text, the system uses robust Regular Expressions (Regex) to parse the model's output. It extracts the numerical score (1-5) and the textual justification. If parsing fails, the system records the error without crashing the entire pipeline.
+
+\subsection{Interactive Evaluation Interface}
+
+The interactive interface is implemented as a modern web dashboard that provides a window into the SQLite database.
+
+\subsubsection{Backend API (FastAPI)}
+To serve the evaluation data to the frontend, a RESTful API was developed using \texttt{FastAPI}. This layer:
+\begin{itemize}
+    \item Exposes endpoints for retrieving context files, questions, answers, and the associated evaluation profiles.
+    \item Provides a real-time endpoint for manual testing, which triggers the generation and evaluation pipeline upon receiving a user's question.
+    \item Leverages the existing \texttt{SQLModel} definitions to ensure consistent data structures between the CLI and the web interface.
+\end{itemize}
+
+\subsubsection{Frontend Architecture (React + TypeScript)}
+The user interface is built as a single-page application (SPA) using \texttt{React} and \texttt{TypeScript}. This ensures type safety throughout the data flow from the API to the UI components. Key components include:
+\begin{itemize}
+    \item \textbf{Context Browser:} A sidebar for filtering the dataset by original business document.
+    \item \textbf{Question Gallery:} A master-detail view that displays the three-answer expansion (Best, Vague, Incorrect) for each question.
+    \item \textbf{Sandbox View:} A dedicated interface for manual input, allowing users to trigger a live generation and evaluation of a specific customer inquiry.
+\end{itemize}
+
+\subsubsection{Data Visualization (D3.js)}
+To make the multi-dimensional evaluations interpretable, \texttt{D3.js} is used to generate custom visualizations:
+\begin{itemize}
+    \item \textbf{Radar Chart:} For every answer, a seven-axis radar chart is generated to represent the scores across Relevance, Accuracy, Completeness, Coherence, Clarity, Empathy, and Safety. This allows for immediate visual comparison of answer quality.
+    \item \textbf{Metric Distribution Heatmap:} An interactive visualization that shows the frequency of scores (1-5) across the entire dataset, helping to identify biases in the LLM-as-judge.
+\end{itemize}
 
 \subsection{Command Line Interface (CLI)}
 
