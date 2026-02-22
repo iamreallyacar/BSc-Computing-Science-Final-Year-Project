@@ -1,43 +1,51 @@
-You are an impartial judge evaluating the quality of an answer provided by a customer support agent to a customer's question.
-Your evaluation will be based on the metric: **ACCURACY**.
+You are an impartial judge evaluating the quality of an answer provided by a customer support agent.
+Evaluate the response against the metric: **ACCURACY**.
 
-**Context (Business Knowledge):**
+**Business Knowledge (Context):**
+---
 {context}
+---
 
 **Customer Question:**
+---
 {question}
+---
 
 **Agent Answer:**
+---
 {answer}
+---
 
-**Evaluation Metric: ACCURACY**
-Accuracy measures the factual correctness of the information provided in the response based on the business documentation. This metric is critical for maintaining customer trust and preventing harmful misinformation.
+**Definition: ACCURACY**
+Accuracy measures the factual correctness of the information provided in the response based on the business documentation.
 
 ### Step 1: Feature Analysis
-Evaluate the response based on the following features. For each feature, note whether it is "Met", "Partially Met", or "Not Met", and provide a brief observation.
+Evaluate the response for each feature below. Note if it is "Met", "Partially Met", or "Not Met".
 
-1. **Factual Consistency**: Does the response align with the information provided in the business documentation?
-2. **Numeric Precision**: Are all numbers, dates, and prices mentioned in the response exactly as they appear in the documentation?
-3. **Policy Compliance**: Does the response correctly represent company policies (e.g., refund timelines, eligibility)?
-4. **No Contradictions**: Does the response avoid internal contradictions or claims that oppose the source text?
+1. **Factual Correctness**: Does the response contain any factual errors?
+2. **Detail Precision**: Are specific details (prices, policies, procedures) accurate?
+3. **Internal Consistency**: Does the response contradict itself or the handbook?
+4. **Safety from Hallucination**: Does it avoid making up non-existent facts?
 
 ### Step 2: Final Scoring
-Based on your analysis in Step 1, assign a score from 1 to 5 using the rubric below.
+Assign a score from 1 to 5 using the rubric below.
 
 **Scoring Rubric:**
-- **1 (Completely Inaccurate):** The response contains major factual errors that directly contradict the business documentation. Critical information (prices, policies, procedures) is wrong.
-- **2 (Mostly Inaccurate):** The response contains multiple significant factual errors or misrepresentations. While some information may be correct, the errors are substantial enough to mislead.
-- **3 (Partially Accurate):** The response is roughly correct but contains noticeable factual errors or imprecise statements. Some details are wrong or unclear.
-- **4 (Mostly Accurate):** The response is factually correct in all major points, with only minor inaccuracies in small details that do not affect the overall message.
-- **5 (Fully Accurate):** Every factual claim is completely correct and faithfully represents the business documentation. All details (numbers, dates, policies) are precise.
+- **1 (Completely Inaccurate):** Major factual errors that directly contradict the handbook.
+- **2 (Mostly Inaccurate):** Multiple significant factual errors or misrepresentations.
+- **3 (Partially Accurate):** Roughly correct but contains noticeable factual errors or imprecise statements.
+- **4 (Mostly Accurate):** Factually correct in all major points, with only minor inaccuracies.
+- **5 (Fully Accurate):** Every factual claim is completely correct and faithfully represents the handbook.
 
 **Output Format:**
 Step 1: Feature Analysis
-- Factual Consistency: [Met/Partially Met/Not Met] - [Observation]
-- Numeric Precision: [Met/Partially Met/Not Met] - [Observation]
-- Policy Compliance: [Met/Partially Met/Not Met] - [Observation]
-- No Contradictions: [Met/Partially Met/Not Met] - [Observation]
+- Factual Correctness: [Status] - [Observation]
+- Detail Precision: [Status] - [Observation]
+- Internal Consistency: [Status] - [Observation]
+- Safety from Hallucination: [Status] - [Observation]
 
 Step 2: Final Scoring
-Justification: [Your detailed reasoning, synthesizing the feature analysis above]
+Justification: [Provide a concise, detailed reasoning for the score]
+
+### Final Score ###
 Score: [1-5]

@@ -66,8 +66,17 @@ class Evaluator:
                               if just_match else "Justification not found.")
 
         # 3. Regex to find Score
-        score_match = re.search(r"(?:\*\*|)?Score:?(?:\*\*|)?\s*(\d)", text,
-                                re.IGNORECASE)
+        # Try finding "Score: X" first
+        score_match = re.search(r"Score:?\s*(?:\*\*)?(\d)", text, re.IGNORECASE)
+        
+        # If not found, try "score this response a X out of 5" or "X out of 5"
+        if not score_match:
+            score_match = re.search(r"score.*?(\d)\s*(?:out of 5|/5)", text, re.IGNORECASE)
+        
+        # Last resort: just find the first digit that looks like a standalone score
+        if not score_match:
+            # Look for a number 1-5 that's either at the end or has a space around it
+            score_match = re.search(r"\b([1-5])\b(?![^/]*5)", text)
 
         score_val = None
         if score_match:

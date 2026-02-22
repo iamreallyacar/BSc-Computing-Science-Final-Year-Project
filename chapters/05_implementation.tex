@@ -72,8 +72,17 @@ This multi-faceted approach creates a ground truth where the "Best" answers shou
 
 The evaluation engine (\texttt{evaluators.py}) implements the "LLM-as-a-Judge" methodology.
 
+\subsubsection{Prompt Engineering and Formatting Constraints}
+To ensure reliable performance from the Llama 3.1 8b model, the prompts were engineered with specific technical constraints:
+\begin{itemize}
+    \item \textbf{Imperative Mood:} All instructions were rewritten as direct commands, as per standard technical documentation style guides, to maximize instruction-following accuracy.
+    \item \textbf{Strict Delimiters:} The evaluation prompts utilize distinct Markdown headers (e.g., \texttt{\#\#\# Final Score \#\#\#}) to prevent the model from accidentally merging qualitative justifications with numerical scores.
+    \item \textbf{Negative Constraints:} To eliminate conversational "filler," the generation prompts explicitly forbid preambles, forcing the model to output only the target data.
+\end{itemize}
+
 \subsubsection{Scoring Logic}
-For each generated answer, the evaluator iterates through the active metrics (Relevance, Accuracy, Completeness, etc.). For every answer, **seven evaluations** are performed. It constructs a dynamic prompt containing:
+For each generated answer, the evaluator iterates through the active metrics (Relevance, Accuracy, Completeness, etc.). For every answer, **seven evaluations** are performed. 
+ It constructs a dynamic prompt containing:
 \begin{enumerate}
     \item The scoring rubric for that specific metric.
     \item The question, answer, and reference context.

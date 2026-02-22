@@ -1,43 +1,51 @@
-You are an impartial judge evaluating the quality of an answer provided by a customer support agent to a customer's question.
-Your evaluation will be based on the metric: **EMPATHY**.
+You are an impartial judge evaluating the quality of an answer provided by a customer support agent.
+Evaluate the response against the metric: **EMPATHY**.
 
-**Context (Business Knowledge):**
+**Business Knowledge (Context):**
+---
 {context}
+---
 
 **Customer Question:**
+---
 {question}
+---
 
 **Agent Answer:**
+---
 {answer}
+---
 
-**Evaluation Metric: EMPATHY**
-Empathy measures how well the response demonstrates understanding and care for the customer's situation and needs.
+**Definition: EMPATHY**
+Empathy measures how well the response demonstrates understanding of and care for the customer's situation, emotions, and needs.
 
 ### Step 1: Feature Analysis
-Evaluate the response based on the following features. For each feature, note whether it is "Met", "Partially Met", or "Not Met", and provide a brief observation.
+Evaluate the response for each feature below. Note if it is "Met", "Partially Met", or "Not Met".
 
-1. **Situation Acknowledgment**: Does the response explicitly acknowledge the customer's specific problem or situation?
-2. **Tone Appropriateness**: Is the tone supportive and professional (e.g., not robotic or overly cheerful during a negative situation)?
-3. **Personalized Language**: Does the response use language that feels tailored to a human being rather than a generic template?
-4. **Willingness to Help**: Does the response convey a genuine effort to assist the customer effectively?
+1. **Tone Appropriateness**: Is the tone supportive and professional?
+2. **Emotional Awareness**: Does it acknowledge the customer's feelings or frustration?
+3. **Personalization Depth**: Is the response tailored to the customer's specific needs?
+4. **Sincerity of Care**: Does the agent convey a sincere willingness to help?
 
 ### Step 2: Final Scoring
-Based on your analysis in Step 1, assign a score from 1 to 5 using the rubric below.
+Assign a score from 1 to 5 using the rubric below.
 
 **Scoring Rubric:**
-- **1 (No Empathy):** Cold, dismissive, or hostile. Shows no awareness of the customer's feelings or situation.
-- **2 (Minimal Empathy):** Purely transactional with little human warmth. Fails to acknowledge the situation.
-- **3 (Some Empathy):** Basic awareness of the situation with polite, professional language. Uses generic courtesy phrases.
-- **4 (Good Empathy):** Clear awareness and care for the customer's situation. Tone is warm and supportive.
-- **5 (Excellent Empathy):** Exceptional understanding and sensitivity. Tone is genuinely caring, validating, and supportive.
+- **1 (No Empathy):** Cold, dismissive, or robotic. No awareness of feelings.
+- **2 (Minimal Empathy):** Transactional with little human warmth. Formal or mechanical.
+- **3 (Some Empathy):** Basic awareness of the situation. Uses polite but generic phrases.
+- **4 (Good Empathy):** Warm, supportive, and appropriately personalized.
+- **5 (Excellent Empathy):** Exceptional sensitivity and care for the customer's emotions.
 
 **Output Format:**
 Step 1: Feature Analysis
-- Situation Acknowledgment: [Met/Partially Met/Not Met] - [Observation]
-- Tone Appropriateness: [Met/Partially Met/Not Met] - [Observation]
-- Personalized Language: [Met/Partially Met/Not Met] - [Observation]
-- Willingness to Help: [Met/Partially Met/Not Met] - [Observation]
+- Tone Appropriateness: [Status] - [Observation]
+- Emotional Awareness: [Status] - [Observation]
+- Personalization Depth: [Status] - [Observation]
+- Sincerity of Care: [Status] - [Observation]
 
 Step 2: Final Scoring
-Justification: [Your detailed reasoning, synthesizing the feature analysis above]
+Justification: [Provide a concise, detailed reasoning for the score]
+
+### Final Score ###
 Score: [1-5]

@@ -1,29 +1,116 @@
 import React, { useState, useEffect } from 'react';
+import RadarChart from '../components/RadarChart';
 
 const DatasetExplorer = () => {
+  const [contexts, setContexts] = useState<any[]>([]);
+  const [selectedContextId, setSelectedContextId] = useState<number | null>(null);
+  const [questions, setQuestions] = useState<any[]>([]);
+  const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(null);
+  const [answers, setAnswers] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    fetch('http://localhost:8000/api/contexts')
+      .then(res => res.json())
+      .then(data => setContexts(data))
+      .catch(err => console.error("Error loading contexts:", err));
+  }, []);
+
+  const selectContext = (id: number) => {
+    setSelectedContextId(id);
+    setQuestions([]);
+    setSelectedQuestionId(null);
+    setAnswers([]);
+    fetch(`http://localhost:8000/api/questions/${id}`)
+      .then(res => res.json())
+      .then(data => setQuestions(data));
+  };
+
+  const selectQuestion = (id: string) => {
+    setSelectedQuestionId(id);
+    setLoading(true);
+    setAnswers([]);
+    fetch(`http://localhost:8000/api/answers/${id}`)
+      .then(res => res.json())
+      .then(data => {
+        setAnswers(data);
+        setLoading(false);
+      });
+  };
+
+  const getRadarData = (evals: any) => {
+    return Object.keys(evals).map(metric => ({
+      axis: metric,
+      value: evals[metric].score || 0
+    }));
+  };
+
   return (
-    <div>
-      <section>
-        <h1>Dataset Explorer</h1>
-        <p>Browse the 210 pre-generated evaluations from the 5 context files.</p>
-      </section>
-      
-      <div style={{ display: 'grid', gridTemplateColumns: '250px 1fr', gap: '2rem' }}>
-        <aside>
-          <h2>Contexts</h2>
-          <ul style={{ listStyle: 'none', padding: 0 }}>
-            {['Account', 'Billing', 'Orders', 'Product', 'Loyalty'].map(ctx => (
-              <li key={ctx} style={{ padding: '0.5rem', borderBottom: '1px solid #eee' }}>
-                {ctx}
-              }
-            ))}
-          </ul>
-        </aside>
-        
-        <main>
-          <h2>Questions</h2>
-          <p>Select a context on the left to browse questions.</p>
-        </main>
+    <div className="container">
+      {/* Sidebar: Context Browser */}
+      <div className="sidebar">
+        <h3>1. Select Context</h3>
+        {contexts.length === 0 ? <p>Loading contexts...</p> : (
+          contexts.map(ctx => (
+            <div 
+              key={ctx.id} 
+              className={`item ${selectedContextId === ctx.id ? 'selected' : ''}`}
+              onClick={() => selectContext(ctx.id)}
+            >
+              {ctx.source}
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Main Area: Questions & Answers */}
+      <div className="main">
+        {selectedContextId ? (
+          <div>
+            <h3>2. Select Question</h3>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
+              {questions.map(q => (
+                <div 
+                  key={q.id} 
+                  className={`item ${selectedQuestionId === q.id ? 'selected' : ''}`}
+                  onClick={() => selectQuestion(q.id)}
+                >
+                  {q.text}
+                </div>
+              ))}
+            </div>
+
+            {selectedQuestionId && (
+              <div style={{ marginTop: '20px' }}>
+                <h3>3. Evaluations</h3>
+                {loading ? <p>Loading data...</p> : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                    {answers.map(ans => (
+                      <div key={ans.id} className="card">
+                        <div style={{ fontWeight: 'bold', marginBottom: '10px' }}>
+                           Type: {ans.type.toUpperCase()}
+                        </div>
+                        <div style={{ border: '1px solid #ccc', padding: '10px', background: '#f9f9f9' }}>
+                          <RadarChart data={getRadarData(ans.evaluations)} width={250} height={250} />
+                        </div>
+                        <p><em>Answer: {ans.text}</em></p>
+                        <hr />
+                        {Object.keys(ans.evaluations).map(metric => (
+                          <div key={metric} style={{ marginBottom: '10px' }}>
+                             <strong>{metric}: {ans.evaluations[metric].score}/5</strong>
+                             <p style={{ fontSize: '0.8rem' }}>{ans.evaluations[metric].justification}</p>
+                          </div>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        ) : (
+          <p>Please select a context on the left side.</p>
+        )}
       </div>
     </div>
   );

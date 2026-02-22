@@ -113,6 +113,11 @@ class LLMClient:
             Optional[str]: The extracted text or full response.
         """
         response = self.generate(prompt)
-        if response and marker and marker in response:
-            return response.split(marker, 1)[-1].strip()
+        if response and marker:
+            # Case-insensitive marker split
+            lower_response = response.lower()
+            lower_marker = marker.lower()
+            if lower_marker in lower_response:
+                idx = lower_response.find(lower_marker)
+                return response[idx + len(marker):].strip()
         return response

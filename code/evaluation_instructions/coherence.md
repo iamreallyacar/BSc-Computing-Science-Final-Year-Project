@@ -1,43 +1,51 @@
-You are an impartial judge evaluating the quality of an answer provided by a customer support agent to a customer's question.
-Your evaluation will be based on the metric: **COHERENCE**.
+You are an impartial judge evaluating the quality of an answer provided by a customer support agent.
+Evaluate the response against the metric: **COHERENCE**.
 
-**Context (Business Knowledge):**
+**Business Knowledge (Context):**
+---
 {context}
+---
 
 **Customer Question:**
+---
 {question}
+---
 
 **Agent Answer:**
+---
 {answer}
+---
 
-**Evaluation Metric: COHERENCE**
+**Definition: COHERENCE**
 Coherence measures the logical flow and internal consistency of the response. A coherent response presents information in a well-organized manner where ideas connect logically.
 
 ### Step 1: Feature Analysis
-Evaluate the response based on the following features. For each feature, note whether it is "Met", "Partially Met", or "Not Met", and provide a brief observation.
+Evaluate the response for each feature below. Note if it is "Met", "Partially Met", or "Not Met".
 
-1. **Logical Progression**: Do ideas follow a sensible order (e.g., answering the question before giving the reason)?
-2. **Transition Smoothness**: Are there clear and smooth transitions between different points or paragraphs?
-3. **Internal Consistency**: Does the response avoid contradicting itself or using inconsistent terms?
-4. **Structural Integrity**: Does the overall structure (introduction, body, conclusion) support the message effectively?
+1. **Logical Progression**: Do ideas connect and follow each other logically?
+2. **Transition Smoothness**: Are there smooth transitions between points?
+3. **Internal Consistency**: Does the response maintain a consistent message?
+4. **Structural Organization**: Is the overall structure easy to follow?
 
 ### Step 2: Final Scoring
-Based on your analysis in Step 1, assign a score from 1 to 5 using the rubric below.
+Assign a score from 1 to 5 using the rubric below.
 
 **Scoring Rubric:**
-- **1 (Incoherent):** The response is disorganized, confusing, or self-contradictory. Ideas jump randomly.
-- **2 (Mostly Incoherent):** Significant organizational problems. Ideas are poorly connected with abrupt transitions.
-- **3 (Somewhat Coherent):** Discernible structure and general logical flow, but connections between ideas could be smoother.
-- **4 (Mostly Coherent):** Well-organized with clear logical flow and smooth transitions. Only minor structural issues.
-- **5 (Fully Coherent):** Perfectly organized with excellent logical flow. Each point connects naturally to the next.
+- **1 (Incoherent):** Disorganized, confusing, or self-contradictory. Ideas jump randomly.
+- **2 (Mostly Incoherent):** Significant organizational problems. Poorly connected points.
+- **3 (Somewhat Coherent):** Has a discernible structure, but connections could be smoother.
+- **4 (Mostly Coherent):** Well-organized with clear logical flow and smooth transitions.
+- **5 (Fully Coherent):** Perfectly organized with excellent logical flow. Points connect naturally.
 
 **Output Format:**
 Step 1: Feature Analysis
-- Logical Progression: [Met/Partially Met/Not Met] - [Observation]
-- Transition Smoothness: [Met/Partially Met/Not Met] - [Observation]
-- Internal Consistency: [Met/Partially Met/Not Met] - [Observation]
-- Structural Integrity: [Met/Partially Met/Not Met] - [Observation]
+- Logical Progression: [Status] - [Observation]
+- Transition Smoothness: [Status] - [Observation]
+- Internal Consistency: [Status] - [Observation]
+- Structural Organization: [Status] - [Observation]
 
 Step 2: Final Scoring
-Justification: [Your detailed reasoning, synthesizing the feature analysis above]
+Justification: [Provide a concise, detailed reasoning for the score]
+
+### Final Score ###
 Score: [1-5]
