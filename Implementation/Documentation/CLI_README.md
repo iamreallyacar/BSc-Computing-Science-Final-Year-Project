@@ -25,9 +25,9 @@ python -m code.main
 | :--- | :--- | :--- |
 | `--limit <int>` | Overrides the number of questions to generate per context document. Useful for quick testing. | `None` (uses `config.py` default) |
 | `--output <filename>` | Specifies the filename for the output CSV results. | `evaluation_results.csv` |
-| `--question "<text>"` | **Manual Mode:** Input a single specific question instead of generating them. Requires `--context`. | `None` |
-| `--context <path>` | **Manual Mode:** Path to the markdown file containing the context for the manual question. | `None` |
-| `--fake` | **Testing Mode:** Uses random fake data instead of calling the LLM. Useful for quick pipeline verification without GPU usage. | `False` |
+| `--question "<text>"` | Manual Mode: Input a single specific question instead of generating them. Requires `--context`. | `None` |
+| `--context <path>` | Manual Mode: Path to the markdown file containing the context for the manual question. | `None` |
+| `--fake` | Testing Mode: Uses random fake data instead of calling the LLM. Useful for quick pipeline verification without GPU usage. | `False` |
 
 ## Examples
 
@@ -65,6 +65,6 @@ This will:
 
 ## Output Files
 
-* **`evaluation_results.csv`** (or your custom name): Detailed row-by-row evaluation scores.
-* **`statistics.json`**: Aggregated metrics (mean, median, std dev) and correlations.
-* **`data/evaluation.db`**: SQLite database containing all persistent history.
+ `evaluation_results.csv` (or your custom name): Detailed row-by-row evaluation scores.
+ `statistics.json`: Aggregated metrics (mean, median, std dev) and correlations.
+ `data/evaluation.db`: SQLite database containing all persistent history.
