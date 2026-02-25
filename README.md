@@ -1,43 +1,53 @@
-# Dissertation LaTeX Template
+# Automated Evaluation of LLM Outputs
 
-> Authors: Pierre Le Bras with input from Stefano Padilla and Manuel Maarek
-> Heriot-Watt University, Computer Science Department
-> Last update: September 2025
+BSc (Hons) Computing Science Final Year Project by Yang Tang.
 
-> Original ACM template: Association for Computing Machinery (ACM), used under [LaTeX Project Public License v1.3 (LPPL-1.3)](https://www.latex-project.org/lppl.txt)
-> The ACM template was used as the styling basis and modified in `main.tex` and `format.tex` to make it correspond with the Computer Science Department's dissertation format.
+## Project Overview
+This project develops an automated "LLM-as-judge" framework to evaluate Large Language Model (LLM) generated customer support responses against quality metrics grounded in customer satisfaction literature.
 
-## Structure
+## Project Structure
 
-The template project is structured as follows:
- - `main.tex` is the main file, pulling content from other files to create the full document for your submission. This is the default rendered file. **This is the main file that you should edit**.
- - `template` is a folder containing several files used to create the template (pulling packages, laying out the title page, etc.). These files are then pulled into `main.tex`. **You should not modify `main.tex` where a template file is imported** (with the `\input` command). **You also must not modify the content of files in the `template` directory**.
- - `acm_format` is a folder containing files produced by the ACM to format their conference and journal submissions. **You must not modify the content of files in the `acm_format` directory**.
- - The `images` and `code` directories should be used to store, respectively, images or code snippets used in `main.tex`.
- - `references.bib` is where you must add the BibTex entries for your list of references.
- - `examples.tex` contains LaTeX examples that you can reuse in the dissertation.
+The repository is organized into the following main directories:
+
+*   **`Dissertation/`**: Contains the LaTeX source files, chapters, and the compiled PDF of the research report.
+    *   To compile: `cd Dissertation && ./compile.sh`
+*   **`Implementation/`**: The core technical realization of the project.
+    *   `Backend/`: Python/FastAPI/SQLModel backend and evaluation pipeline.
+    *   `Frontend/`: React/TypeScript (Vite) dashboard for result visualization.
+    *   `Output/`: Generated evaluation results (CSV/JSON).
+    *   `Scripts/`: Automation and server startup scripts.
+    *   `venv/`: Python virtual environment.
+*   **`Feasibility/`**: Prototype study conducted to validate the core concepts.
+*   **`Resources/`**: Research papers, style guides, and other supporting materials.
+
+## Status
+For the current status of the project, see [progress.md](./progress.md).
+For the restructuring plan and future steps, see [plan.md](./plan.md).
 
 ## Getting Started
 
- 1. Create a copy of this project in Overleaf: Menu -> Copy Project. (Alternatively, you can download the sources and use them offline)
- 2. Edit the macros at the top of `main.tex` to change the author name, title of dissertation, name of supervisor, etc.
- 3. Write the dissertation in `main.tex`. Refer to the examples file to learn how to include specific elements (figures, code listings, tables, cross-references, etc.).
-    - The sample chapters should be a good starting point to structure the dissertation
-    - Add appendices at the end of `main.tex`
-    - Add references to `references.bib`
- 4. Complete the abstract and acknowledgements sections
- 5. Read through the document to check everything is in order
+### Prerequisites
+- Python 3.12+
+- Node.js & npm (for frontend)
+- Ollama (running Llama 3.1:8b)
+- TeX Live (for dissertation compilation)
 
-The `examples.tex` file includes examples of the following LaTeX features:
- - Text
- - Section structure
- - Lists, numbered and unnumbered
- - Tables
- - Figures, including having subfigures
- - Equations
- - Pseudo-code
- - Code listing (directly from code files)
- - Labelling and cross-referencing
- - Citations
-
-To change the referencing style, go to `template/references.tex` and comment/uncomment lines to switch between ACM, Harvard, or APA styles. You can switch between ACM Author-Year or ACM Numeric in `template/acm_settings.tex`.
+### Quick Start
+1.  **Backend:**
+    ```bash
+    cd Implementation/Backend
+    # Activate venv and run main pipeline
+    source ../venv/bin/activate
+    python -m main
+    ```
+2.  **Frontend:**
+    ```bash
+    cd Implementation/Frontend
+    npm install
+    npm run dev
+    ```
+3.  **Dissertation:**
+    ```bash
+    cd Dissertation
+    ./compile.sh
+    ```

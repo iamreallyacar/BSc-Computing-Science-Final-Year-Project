@@ -13,7 +13,7 @@ CONTEXT_DIR = os.path.join(BASE_DIR, "context")
 QUESTION_PROMPTS_DIR = os.path.join(BASE_DIR, "question_instructions")
 ANSWER_PROMPTS_DIR = os.path.join(BASE_DIR, "answer_instructions")
 EVAL_PROMPTS_DIR = os.path.join(BASE_DIR, "evaluation_instructions")
-OUTPUT_DIR = os.path.join(PROJECT_ROOT, "output")
+OUTPUT_DIR = os.path.join(PROJECT_ROOT, "Output")
 
 # Generation settings
 QUESTIONS_PER_CONTEXT = 2

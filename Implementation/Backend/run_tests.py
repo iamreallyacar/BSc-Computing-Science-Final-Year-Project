@@ -80,7 +80,7 @@ def run_pipeline(test_name, extra_args=None):
     """Runs the main pipeline as a subprocess."""
     print(f"\n========== RUNNING: {test_name} ==========")
     python_exe = os.path.join(ROOT_DIR, "venv", "bin", "python3")
-    cmd = [python_exe, "-m", "code.main"]
+    cmd = [python_exe, "-m", "Backend.main"]
     if extra_args:
         cmd.extend(extra_args)
 
@@ -140,7 +140,7 @@ def main():
                      context_files=["01_account_management.md"])
         manual_args = [
             "--question", "How do I reset my password?", "--context",
-            "code/context/01_account_management.md", "--fake"
+            "Backend/context/01_account_management.md", "--fake"
         ]
         if not run_pipeline("Test 3: Manual Input Feature",
                             extra_args=manual_args):
