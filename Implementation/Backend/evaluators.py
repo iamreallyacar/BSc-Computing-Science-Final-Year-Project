@@ -58,34 +58,59 @@ class Evaluator:
         feature_analysis = (analysis_match.group(1).strip()
                             if analysis_match else "Analysis not found.")
 
+        # Split text into Analysis and Scoring sections to avoid cross-matching
+        scoring_part = text
+        if "Step 2: Final Scoring" in text:
+            scoring_part = text.split("Step 2: Final Scoring")[-1]
+        elif "Final Score" in text:
+            scoring_part = text.split("Final Score")[-1]
+
         # 2. Regex to find Justification
         # It should be after "Step 2: Final Scoring" and "Justification:"
-        just_pattern = r"Justification:?(?:\*\*|)?\s*(.*?)(?=Score:|$)"
-        just_match = re.search(just_pattern, text, re.DOTALL | re.IGNORECASE)
+        # We search in the scoring_part primarily
+        just_pattern = r"Justification:?(?:\*\*|)?\s*(.*?)(?=Score:|\d\s*out of 5|###|$)"
+        just_match = re.search(just_pattern, scoring_part, re.DOTALL | re.IGNORECASE)
+        
+        # If not found in scoring_part, try the whole text
+        if not just_match:
+            just_match = re.search(just_pattern, text, re.DOTALL | re.IGNORECASE)
+            
         justification_text = (just_match.group(1).strip()
                               if just_match else "Justification not found.")
 
         # 3. Regex to find Score
-        # Try finding "Score: X" first
-        score_match = re.search(r"Score:?\s*(?:\*\*)?(\d)", text, re.IGNORECASE)
-        
-        # If not found, try "score this response a X out of 5" or "X out of 5"
-        if not score_match:
-            score_match = re.search(r"score.*?(\d)\s*(?:out of 5|/5)", text, re.IGNORECASE)
-        
-        # Last resort: just find the first digit that looks like a standalone score
-        if not score_match:
-            # Look for a number 1-5 that's either at the end or has a space around it
-            score_match = re.search(r"\b([1-5])\b(?![^/]*5)", text)
-
+        # We prioritize the scoring_part and look for the LAST match if multiple exist
         score_val = None
-        if score_match:
-            try:
-                s = int(score_match.group(1))
-                if 1 <= s <= 5:
-                    score_val = s
-            except ValueError:
-                pass
+        
+        # Try finding "Score: X" with various formatting
+        # This handles: "Score: 5", "Score: **5**", "Score**: 5", "Final Score: 5"
+        score_patterns = [
+            r"(?i)Score\D*([1-5])",              # "Score" followed by non-digits then a digit 1-5
+            r"(?i)(\d)\s*(?:out of 5|/5)",      # "X out of 5" or "X/5"
+            r"\b([1-5])\b"                       # Standalone digit 1-5 (last resort)
+        ]
+
+        # Search in scoring_part first
+        for pattern in score_patterns:
+            matches = list(re.finditer(pattern, scoring_part))
+            if matches:
+                # Take the last match in the scoring section
+                try:
+                    score_val = int(matches[-1].group(1))
+                    break
+                except (ValueError, IndexError):
+                    continue
+        
+        # If still not found, search in the full text but be more restrictive
+        if score_val is None:
+            for pattern in score_patterns[:2]: # Only use the more specific patterns
+                matches = list(re.finditer(pattern, text))
+                if matches:
+                    try:
+                        score_val = int(matches[-1].group(1))
+                        break
+                    except (ValueError, IndexError):
+                        continue
 
         return Evaluation(answer_id=answer_id,
                           judge_model=JUDGE_MODEL,

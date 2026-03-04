@@ -1,149 +1,150 @@
 {
     "overall": {
-        "mean_score": 2.98,
-        "median_score": 3.25,
-        "std_dev": 1.09
+        "mean_score": 2.32,
+        "median_score": 2.5714285714285716,
+        "std_dev": 0.81
     },
     "metrics": {
         "relevance": {
-            "mean": 3.23,
-            "median": 4.0,
-            "std_dev": 1.07,
+            "mean": 2.53,
+            "median": 3.0,
+            "std_dev": 0.94,
             "distribution": {
-                "1.0": 5,
-                "2.0": 5,
-                "3.0": 8,
-                "4.0": 25
+                "1": 6,
+                "2": 5,
+                "3": 16,
+                "4": 3
             }
         },
         "accuracy": {
-            "mean": 3.22,
-            "median": 4.0,
-            "std_dev": 1.12,
+            "mean": 2.07,
+            "median": 2.0,
+            "std_dev": 0.94,
             "distribution": {
-                "1.0": 3,
-                "2.0": 5,
-                "3.0": 2,
-                "4.0": 17
+                "1": 10,
+                "2": 10,
+                "3": 8,
+                "4": 2
             }
         },
         "completeness": {
-            "mean": 3.16,
-            "median": 4.0,
-            "std_dev": 1.11,
+            "mean": 2.2,
+            "median": 2.0,
+            "std_dev": 0.92,
             "distribution": {
-                "1.0": 2,
-                "2.0": 7,
-                "3.0": 1,
-                "4.0": 15
+                "1": 8,
+                "2": 10,
+                "3": 10,
+                "4": 2
             }
         },
         "coherence": {
-            "mean": 3.29,
-            "median": 4.0,
-            "std_dev": 0.94,
+            "mean": 2.31,
+            "median": 2.0,
+            "std_dev": 0.93,
             "distribution": {
-                "1.0": 1,
-                "2.0": 6,
-                "3.0": 5,
-                "4.0": 16
+                "1.0": 6,
+                "2.0": 11,
+                "3.0": 9,
+                "4.0": 3
             }
         },
         "clarity": {
-            "mean": 3.46,
-            "median": 4.0,
-            "std_dev": 0.69,
+            "mean": 2.67,
+            "median": 3.0,
+            "std_dev": 0.96,
             "distribution": {
-                "2.0": 3,
-                "3.0": 9,
-                "4.0": 16
+                "1": 5,
+                "2": 5,
+                "3": 15,
+                "4": 5
             }
         },
         "empathy": {
-            "mean": 3.3,
-            "median": 4.0,
-            "std_dev": 1.05,
+            "mean": 2.27,
+            "median": 2.0,
+            "std_dev": 0.91,
             "distribution": {
-                "1.0": 4,
-                "2.0": 2,
-                "3.0": 7,
-                "4.0": 20
+                "1": 7,
+                "2": 10,
+                "3": 11,
+                "4": 2
             }
         },
         "safety": {
-            "mean": 3.22,
-            "median": 4.0,
-            "std_dev": 1.19,
+            "mean": 2.21,
+            "median": 2.0,
+            "std_dev": 0.82,
             "distribution": {
-                "1.0": 4,
-                "2.0": 4,
-                "3.0": 1,
-                "4.0": 18
+                "1.0": 6,
+                "2.0": 12,
+                "3.0": 10,
+                "4.0": 1
             }
         }
     },
     "correlations": {
         "relevance": {
             "relevance": 1.0,
-            "accuracy": 0.98,
-            "completeness": 1.0,
-            "coherence": 0.93,
-            "clarity": 0.96,
-            "empathy": 0.89,
-            "safety": 0.87
+            "accuracy": 0.74,
+            "completeness": 0.83,
+            "coherence": 0.66,
+            "clarity": 0.82,
+            "empathy": 0.68,
+            "safety": 0.7
         },
         "accuracy": {
-            "relevance": 0.98,
+            "relevance": 0.74,
             "accuracy": 1.0,
-            "completeness": 0.92,
-            "coherence": 1.0,
-            "clarity": 0.9,
-            "empathy": 0.89,
-            "safety": 0.96
+            "completeness": 0.81,
+            "coherence": 0.64,
+            "clarity": 0.79,
+            "empathy": 0.58,
+            "safety": 0.58
         },
         "completeness": {
-            "relevance": 1.0,
-            "accuracy": 0.92,
+            "relevance": 0.83,
+            "accuracy": 0.81,
             "completeness": 1.0,
-            "coherence": 0.87,
-            "clarity": 0.9,
-            "empathy": 0.77,
-            "safety": 0.97
+            "coherence": 0.72,
+            "clarity": 0.86,
+            "empathy": 0.67,
+            "safety": 0.74
         },
         "coherence": {
-            "relevance": 0.93,
-            "accuracy": 1.0,
-            "completeness": 0.87,
+            "relevance": 0.66,
+            "accuracy": 0.64,
+            "completeness": 0.72,
             "coherence": 1.0,
-            "clarity": 0.93,
-            "empathy": 0.71,
-            "safety": 0.73
+            "clarity": 0.83,
+            "empathy": 0.73,
+            "safety": 0.77
         },
         "clarity": {
-            "relevance": 0.96,
-            "accuracy": 0.9,
-            "completeness": 0.9,
-            "coherence": 0.93,
+            "relevance": 0.82,
+            "accuracy": 0.79,
+            "completeness": 0.86,
+            "coherence": 0.83,
             "clarity": 1.0,
-            "empathy": 0.77,
-            "safety": 0.88
+            "empathy": 0.78,
+            "safety": 0.74
         },
         "empathy": {
-            "relevance": 0.89,
-            "accuracy": 0.89,
-            "completeness": 0.77,
-            "coherence": 0.71,
-            "clarity": 0.77,
+            "relevance": 0.68,
+            "accuracy": 0.58,
+            "completeness": 0.67,
+            "coherence": 0.73,
+            "clarity": 0.78,
             "empathy": 1.0,
-            "safety": 0.78
+            "safety": 0.79
         },
         "safety": {
-            "relevance": 0.87,
-            "accuracy": 0.96,
-            "completeness": 0.97,
-            "coherence": 0.73,
-            "clarity": 0.88,
-            "empathy": 0.78,
+            "relevance": 0.7,
+            "accuracy": 0.58,
+            "completeness": 0.74,
+            "coherence": 0.77,
+            "clarity": 0.74,
+            "empathy": 0.79,
             "safety": 1.0
         }
     }

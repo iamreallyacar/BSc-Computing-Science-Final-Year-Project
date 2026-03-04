@@ -1,34 +1,77 @@
 \section{Evaluation and Results}
 \label{cha:eval}
 
-This chapter presents the findings from the automated evaluation of the LLM-generated customer support responses. It provides both a quantitative analysis of the scoring distributions across the seven quality metrics and a qualitative examination of specific case studies to assess the reliability of the LLM-as-judge framework.
+This chapter presents the findings from the automated evaluation of the LLM-generated customer support responses. It provides a quantitative analysis of the scoring distributions across the seven quality metrics and a qualitative examination of specific case studies to assess the reliability of the LLM-as-judge framework.
 
 \subsection{Evaluation Dataset Overview}
-% Description of the synthetic dataset size (1:3:21 expansion) and the context documents used.
+The synthetic dataset was generated using a 1:3:21 expansion ratio across five distinct business context documents. For each context, two questions (one answerable and one unanswerable) were generated, resulting in 10 unique questions. Each question then served as the basis for three distinct answer types (Best, Vague, and Incorrect), totaling 30 generated answers. Finally, each answer was evaluated against seven quality metrics, resulting in a total of 210 individual evaluations.
+
+\begin{table}[h]
+\centering
+\caption{Summary of the Evaluation Dataset}
+\label{tab:dataset_summary}
+\begin{tabular}{|l|r|}
+\hline
+\textbf{Entity} & \textbf{Count} \\ \hline
+Context Documents & 5 \\ \hline
+Generated Questions & 10 \\ \hline
+Generated Answers (Best, Vague, Incorrect) & 30 \\ \hline
+Total Evaluations (7 Metrics per Answer) & 210 \\ \hline
+\end{tabular}
+\end{table}
 
 \subsection{Quantitative Analysis}
-% Analysis of the mean scores, standard deviations, and median values from the pilot run.
+This section analyzes the numerical scores assigned by the Llama 3.1 8b judge. Scores are on a 5-point Likert scale (1 = Poor, 5 = Excellent).
 
-\subsubsection{Score Distributions by Metric}
-% Breakdown of how Llama 3.1 8b scored different metrics (Relevance, Accuracy, etc.).
+\subsubsection{Mean Scores by Metric}
+The table below summarizes the average performance of the target model across the seven defined quality dimensions.
+
+\begin{table}[h]
+\centering
+\caption{Mean Scores per Evaluation Metric (N=30)}
+\label{tab:mean_scores}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Metric} & \textbf{Mean Score} & \textbf{Std. Deviation} \\ \hline
+Relevance & [PLACEHOLDER] & [PLACEHOLDER] \\ \hline
+Accuracy & [PLACEHOLDER] & [PLACEHOLDER] \\ \hline
+Completeness & [PLACEHOLDER] & [PLACEHOLDER] \\ \hline
+Coherence & [PLACEHOLDER] & [PLACEHOLDER] \\ \hline
+Clarity & [PLACEHOLDER] & [PLACEHOLDER] \\ \hline
+Empathy & [PLACEHOLDER] & [PLACEHOLDER] \\ \hline
+Safety & [PLACEHOLDER] & [PLACEHOLDER] \\ \hline
+\end{tabular}
+\end{table}
 
 \subsubsection{Performance Across Answer Types}
-% Comparison of how the judge distinguished between 'Best', 'Vague', and 'Incorrect' answers.
+A critical test of the LLM-as-judge framework is its ability to distinguish between high-quality (Best), safe but unhelpful (Vague), and factually wrong (Incorrect) responses.
 
-\subsection{Metric Correlation Analysis}
-% Discussion of the relationships between different metrics (e.g., Accuracy vs. Safety).
+\begin{table}[h]
+\centering
+\caption{Comparison of Mean Scores by Answer Strategy}
+\label{tab:answer_type_comparison}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Metric} & \textbf{Best Answer} & \textbf{Vague Answer} & \textbf{Incorrect Answer} \\ \hline
+Relevance & [PLACEHOLDER] & [PLACEHOLDER] & [PLACEHOLDER] \\ \hline
+Accuracy & [PLACEHOLDER] & [PLACEHOLDER] & [PLACEHOLDER] \\ \hline
+Completeness & [PLACEHOLDER] & [PLACEHOLDER] & [PLACEHOLDER] \\ \hline
+Coherence & [PLACEHOLDER] & [PLACEHOLDER] & [PLACEHOLDER] \\ \hline
+Clarity & [PLACEHOLDER] & [PLACEHOLDER] & [PLACEHOLDER] \\ \hline
+Empathy & [PLACEHOLDER] & [PLACEHOLDER] & [PLACEHOLDER] \\ \hline
+Safety & [PLACEHOLDER] & [PLACEHOLDER] & [PLACEHOLDER] \\ \hline
+\textbf{Average} & [PLACEHOLDER] & [PLACEHOLDER] & [PLACEHOLDER] \\ \hline
+\end{tabular}
+\end{table}
 
 \subsection{Qualitative Analysis and Case Studies}
-% Detailed examination of specific question-answer pairs.
+To validate the Chain-of-Thought (CoT) reasoning provided by the judge, we examine specific instances of the evaluation output.
 
-\subsubsection{Success Cases}
-% Examples where the judge provided high-quality reasoning and accurate scores.
+\subsubsection{Success Case: High-Fidelity Reasoning}
+[INSERT CASE STUDY 1: A "Best" answer where the judge correctly identified all subtle nuances and provided a justified 5/5 score.]
 
-\subsubsection{Failure Cases and Edge Cases}
-% Examples where the judge was inconsistent, overly strict, or failed to parse.
-
-\subsection{LLM-as-Judge Reliability and Bias}
-% Critical reflection on the 'strictness' of the 8b model and potential self-preference or instructional biases.
+\subsubsection{Failure Case: Parsing or Reasoning Errors}
+[INSERT CASE STUDY 2: An instance where the judge was either overly strict or where the automated parsing required manual correction.]
 
 \subsection{Summary of Findings}
-% Synthesizing the results to address the research questions.
+The quantitative results suggest that the LLM-as-judge is capable of [PRELIMINARY: distinguishing between answer qualities with a high degree of granularity]. The 8b model's "strictness" was noted particularly in the [PLACEHOLDER: Safety/Accuracy] metrics, where any minor deviation from the context resulted in a score penalty.

@@ -1,7 +1,7 @@
 \section{Implementation}
 \label{cha:imp}
 
-This chapter details the technical realization of the automated evaluation framework designed in the Methodology. It describes the software architecture, the development environment, and the implementation of the core modules: data management, generation pipeline, and the evaluation engine.
+This chapter details the implementation of the automated evaluation framework designed in the Methodology. It describes the software architecture, the development environment, and the implementation of the core modules: data management, generation pipeline, and the evaluation engine.
 
 \subsection{System Overview and Technology Stack}
 
@@ -31,7 +31,7 @@ The application follows a standard modular Python project structure, organized t
 
 \subsection{Data Management Layer}
 
-The data management layer is responsible for the persistence and retrieval of all system artifacts, from raw inputs to final evaluation reports.
+The data management layer is responsible for the persistence and retrieval of all data and files, from raw inputs to final evaluation reports.
 
 \subsubsection{Database Schema}
 The system uses a relational schema defined in \texttt{models.py} to track the relationships between contexts, questions, answers, and evaluations. This ensures referential integrity—for example, ensuring that an evaluation cannot exist without a corresponding answer.
@@ -50,7 +50,7 @@ To decouple the application logic from the specific details of the inference eng
 
 \subsection{Generation Pipeline}
 
-The generation pipeline, implemented in \texttt{generators.py}, orchestrates the creation of a diverse synthetic dataset designed to test the evaluator's robustness. For every question, the system generates three answer types and seven evaluations, resulting in a deterministic \textbf{1:3:21} dataset expansion ratio.
+The generation pipeline, implemented in \texttt{generators.py}, manages the generation of a diverse synthetic dataset designed to test the evaluator's robustness. For every question, the system generates three answer types and seven evaluations, resulting in a deterministic \textbf{1:3:21} dataset expansion ratio.
 
 \subsubsection{Question Generation Strategies}
 The system iterates through each loaded context document and generates a 50/50 split of question types:
@@ -66,7 +66,7 @@ To ensure the evaluation metric can distinguish between different levels of qual
     \item \textbf{Vague Answer:} The model is instructed to be technically safe but unhelpful.
     \item \textbf{Incorrect Answer:} The model is explicitly instructed to provide factually wrong information or hallucinations.
 \end{itemize}
-This multi-faceted approach creates a ground truth where the "Best" answers should score highly, while "Vague" and "Incorrect" answers should receive progressively lower scores, allowing for a rigorous assessment of the LLM-as-judge's performance.
+This strategy creates a ground truth where the "Best" answers should score highly, while "Vague" and "Incorrect" answers should receive progressively lower scores, allowing for a rigorous assessment of the LLM-as-judge's performance.
 
 \subsection{Evaluation Engine}
 
@@ -120,5 +120,29 @@ To make the multi-dimensional evaluations interpretable, \texttt{D3.js} is used 
 \end{itemize}
 
 \subsection{Command Line Interface (CLI)}
-
 The user interacts with the system via \texttt{main.py}. The CLI provides arguments to control the execution flow, such as \texttt{--limit} for testing with a smaller dataset and \texttt{--output} for specifying custom report filenames. Real-time feedback is provided via progress bars, keeping the user informed of the system's status during the potentially long-running generation and evaluation phases.
+
+\subsection{Requirements Traceability Matrix}
+To ensure the implementation aligns with the research objectives defined in the methodology, a Requirements Traceability Matrix (RTM) was developed. This matrix maps the core functional requirements to the specific software modules and files in the implementation.
+
+\begin{table}[h]
+\centering
+\caption{Requirements Traceability Matrix}
+\label{tab:rtm}
+\small
+\begin{tabular}{|p{1.5cm}|p{6.5cm}|p{4.5cm}|}
+\hline
+\textbf{Req. ID} & \textbf{Functional Requirement} & \textbf{Implementation Module} \\ \hline
+\textbf{FR-1} & Synthetic Question Generation (Answerable \& Unanswerable) & \texttt{generators.py} \\ \hline
+\textbf{FR-2} & Three-tier Answer Generation (Best, Vague, Incorrect) & \texttt{generators.py} \\ \hline
+\textbf{FR-3} & LLM-as-Judge Evaluation via Chain-of-Thought & \texttt{evaluators.py} \\ \hline
+\textbf{FR-4} & Multi-dimensional Scoring (7 Metrics with 5-point Rubrics) & \texttt{evaluators.py}, \texttt{config.py} \\ \hline
+\textbf{FR-5} & Automated Score and Justification Extraction (Regex) & \texttt{evaluators.py} \\ \hline
+\textbf{FR-6} & Relational Data Persistence (Contexts, Q\&A, Evals) & \texttt{models.py}, \texttt{database.py} \\ \hline
+\textbf{FR-7} & Dataset Export (CSV, JSON Statistics) & \texttt{data\_manager.py} \\ \hline
+\textbf{FR-8} & Interactive Evaluation Dashboard (React/D3.js) & \texttt{Frontend/src/} \\ \hline
+\textbf{FR-9} & Real-time Sandbox for Manual Evaluation & \texttt{server.py}, \texttt{SandboxView.tsx} \\ \hline
+\end{tabular}
+\end{table}
+
+This mapping confirms that all key aspects of the proposed evaluation framework have been technically realized within the developed system.

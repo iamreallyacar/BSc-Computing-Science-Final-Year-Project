@@ -31,6 +31,17 @@ app.add_middleware(
 # 1. READ-ONLY ENDPOINTS (Dataset Explorer)
 # ---------------------------------------------------------
 
+@app.get("/api/stats")
+def get_global_stats():
+    """Returns the aggregated statistics from the most recent run."""
+    stats_path = os.path.join(config.OUTPUT_DIR, "statistics.json")
+    if not os.path.exists(stats_path):
+        raise HTTPException(status_code=404, detail="Statistics file not found")
+    
+    import json
+    with open(stats_path, "r") as f:
+        return json.load(f)
+
 @app.get("/api/contexts")
 def get_all_contexts():
     """Returns all context documents in the database."""

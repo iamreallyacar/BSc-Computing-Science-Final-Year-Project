@@ -1,5 +1,5 @@
 \section{Methodology}
-\subsection{Recap of Introduction}
+\subsection{Context and Objectives}
 
 The introduction established that online customer support quality affects customer satisfaction and business success. Human agents face challenges with consistency, scalability, and cost. LLMs offer automation potential but present reliability concerns including hallucinations and accuracy issues. The background research identified seven quality dimensions from customer satisfaction literature: solution quality, service attitude, responsiveness, reliability, empathy, trust, and clarity. However, no existing framework evaluates LLM-generated customer service responses against these customer-centric quality metrics using automated methods. This project addresses this gap by developing an automated LLM-as-judge evaluation framework that assesses responses across these dimensions.
 
@@ -157,7 +157,7 @@ This section details the manual preparation of the various inputs required for t
 \textbf{Design Philosophy:} Each prompt uses a standardized, two-step "Chain-of-Thought" (CoT) structure. To prevent the model from merging qualitative reasoning with quantitative scores—a common failure mode in smaller LLMs—the prompts use strict structural delimiters (e.g., \texttt{\#\#\# Final Score \#\#\#}). The wording is simplified to prioritize clarity and directness, adhering to technical documentation standards.
 \subsection{Evaluation Framework Definition}
 
-The evaluation framework defines seven key metrics for assessing LLM-generated customer service responses. These metrics are grounded in customer satisfaction research reviewed in Section~\ref{cha:back} and operationalize the quality dimensions identified as critical for effective customer support interactions. Each metric is scored independently on a 5-point scale (1 = Poor, 5 = Excellent) to enable multi-dimensional evaluation, consistent with best practices from LLM evaluation literature \cite{minghaowe2023,percyliang2023}.
+The evaluation framework defines seven key metrics for assessing LLM-generated customer service responses. These metrics are grounded in customer satisfaction research reviewed in Section~\ref{cha:back} and define the quality dimensions identified as critical for effective customer support interactions. Each metric is scored independently on a 5-point scale (1 = Poor, 5 = Excellent) to enable multi-dimensional evaluation, consistent with best practices from LLM evaluation literature \cite{minghaowe2023,percyliang2023}.
 
 \textbf{Note:} The rubrics presented in this section represent version 1.0 of the evaluation framework. These scoring criteria may be refined during implementation based on pilot testing results, inter-rater reliability analysis, and validation against human judgements. Any modifications will be documented to ensure reproducibility.
 
@@ -302,7 +302,7 @@ Accuracy measures the factual correctness of the information provided in the res
 
 \paragraph{Completeness}
 
-Completeness assesses whether the response provides all necessary information to fully resolve the customer's inquiry. This metric operationalizes the solution quality dimension identified by \citet{ichingchen2025} as the most important factor for customer satisfaction.
+Completeness assesses whether the response provides all necessary information to fully resolve the customer's inquiry. This metric addresses the solution quality dimension identified by \citet{ichingchen2025} as the most important factor for customer satisfaction.
 
 \begin{adjustwidth}{-1in}{-1in}
     \begin{center}
@@ -431,7 +431,7 @@ Clarity assesses how easily the response can be understood. This includes approp
 
 \paragraph{Empathy}
 
-Empathy measures how well the response demonstrates understanding of and care for the customer's situation, emotions, and needs. This metric directly operationalizes the empathy and service attitude dimensions emphasized by \citet{parsuparasuraman1988}, \citet{ichingchen2025}, and \citet{demokaandemirel2022}.
+Empathy measures how well the response demonstrates understanding of and care for the customer's situation, emotions, and needs. This metric addresses the empathy and service attitude dimensions emphasized by \citet{parsuparasuraman1988}, \citet{ichingchen2025}, and \citet{demokaandemirel2022}.
 
 \begin{adjustwidth}{-1in}{-1in}
     \begin{center}
@@ -540,7 +540,7 @@ The system generates two categories of questions to evaluate the model's ability
 \end{itemize}
 
 \subsubsection{Answer Types (3 Units)}
-For every single question (regardless of type), the system generates three distinct answer variations. This "ground truth" variety allows for a controlled assessment of whether the judge can distinguish between varying levels of quality:
+For every single question (regardless of type), the system generates three distinct answer variations. This "ground truth" variety allows for testing whether the judge can distinguish between varying levels of quality:
 \begin{itemize}
     \item \textbf{Best Answer:} An optimal response that follows all instructions and maximizes accuracy.
     \item \textbf{Vague Answer:} A technically safe but unhelpful response that avoids specific details (e.g., "Refer to the manual").
