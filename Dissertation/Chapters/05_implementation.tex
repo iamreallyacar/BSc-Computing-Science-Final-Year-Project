@@ -15,6 +15,27 @@ The system is implemented as a modular full-stack application designed to run lo
     \item \textbf{Database:} \texttt{SQLite} is used for persistence, storing the complete evaluation dataset in a relational format.
 \end{itemize}
 
+\subsection{Development Environment and System Startup}
+
+To ensure reproducibility and ease of deployment across different local environments (including remote access via Tailscale), the system follows a specific configuration and startup procedure.
+
+\subsubsection{Environment Configuration}
+The system requires Python 3.12+ and Node.js (v20+). A Python virtual environment (\texttt{venv}) is used to isolate backend dependencies, which are managed via \texttt{requirements.txt}. Frontend dependencies are managed using \texttt{npm}.
+
+\subsubsection{Network and Connectivity}
+A critical implementation detail for cross-device accessibility is the network binding and Cross-Origin Resource Sharing (CORS) configuration. 
+\begin{itemize}
+    \item \textbf{Binding:} Both the FastAPI backend and the Vite development server are configured to bind to \texttt{0.0.0.0} rather than \texttt{localhost}. This allows the services to be reachable via the machine's Tailscale IP address from other authorized devices on the private network.
+    \item \textbf{CORS:} The backend implements a permissive CORS policy (\texttt{allow\_origins=["*"]}) during development to facilitate communication between the frontend (on port 5173) and the backend API (on port 8000) when accessed via different hostnames.
+\end{itemize}
+
+\subsubsection{Startup Procedure}
+The system is designed to run as two concurrent processes. A unified shell script, \texttt{start\_servers.sh}, was developed to automate the background execution of both layers:
+\begin{enumerate}
+    \item \textbf{Backend:} Started as a Python module to correctly handle relative imports: \\ \texttt{python -m Backend.server}.
+    \item \textbf{Frontend:} Started using the Vite development server with explicit network flags: \\ \texttt{npm run dev -- --host 0.0.0.0 --port 5173}.
+\end{enumerate}
+
 \subsection{Project Structure}
 
 The application follows a standard modular Python project structure, organized to separate concerns between data handling, business logic, and user interaction. The key components are:

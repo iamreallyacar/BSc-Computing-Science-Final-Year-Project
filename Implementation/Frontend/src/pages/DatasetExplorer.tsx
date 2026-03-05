@@ -10,7 +10,7 @@ const DatasetExplorer = () => {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    fetch('http://localhost:8000/api/contexts')
+    fetch('http://100.66.66.110:8000/api/contexts')
       .then(res => res.json())
       .then(data => setContexts(data))
       .catch(err => console.error("Error loading contexts:", err));
@@ -21,7 +21,7 @@ const DatasetExplorer = () => {
     setQuestions([]);
     setSelectedQuestionId(null);
     setAnswers([]);
-    fetch(`http://localhost:8000/api/questions/${id}`)
+    fetch(`http://100.66.66.110:8000/api/questions/${id}`)
       .then(res => res.json())
       .then(data => setQuestions(data));
   };
@@ -30,7 +30,7 @@ const DatasetExplorer = () => {
     setSelectedQuestionId(id);
     setLoading(true);
     setAnswers([]);
-    fetch(`http://localhost:8000/api/answers/${id}`)
+    fetch(`http://100.66.66.110:8000/api/answers/${id}`)
       .then(res => res.json())
       .then(data => {
         setAnswers(data);

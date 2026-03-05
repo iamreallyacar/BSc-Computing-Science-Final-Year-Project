@@ -6,7 +6,7 @@ const Summary = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('http://localhost:8000/api/stats')
+    fetch('http://100.66.66.110:8000/api/stats')
       .then(res => res.json())
       .then(data => {
         setStats(data);

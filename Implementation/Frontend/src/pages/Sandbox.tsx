@@ -35,7 +35,7 @@ const Sandbox = () => {
   const [result, setResult] = useState<EvaluationResult | null>(null);
 
   useEffect(() => {
-    fetch('http://localhost:8000/api/contexts')
+    fetch('http://100.66.66.110:8000/api/contexts')
       .then(res => res.json())
       .then(data => setContexts(data));
   }, []);
@@ -50,7 +50,7 @@ const Sandbox = () => {
     setResult(null);
 
     try {
-      const response = await fetch(`http://localhost:8000/api/evaluate/manual?context_id=${selectedContextId}&question_text=${encodeURIComponent(question)}`, {
+      const response = await fetch(`http://100.66.66.110:8000/api/evaluate/manual?context_id=${selectedContextId}&question_text=${encodeURIComponent(question)}`, {
         method: 'POST'
       });
       const data = await response.json();
