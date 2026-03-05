@@ -206,7 +206,7 @@ class DataManager:
         with get_session() as session:
             answers = session.exec(select(Answer)).all()
             for answer in answers:
-                row = {}
+                row = {"type": answer.type}
                 for metric in MetricType:
                     eval_found = next((e for e in answer.evaluations
                                        if e.metric_name == metric), None)
@@ -221,9 +221,10 @@ class DataManager:
         if df.empty:
             return None
 
-        stats = {"overall": {}, "metrics": {}, "correlations": {}}
+        stats = {"overall": {}, "metrics": {}, "correlations": {}, "by_type": {}}
 
         # 1. Metric-level statistics
+        # (existing loop)
         for metric in MetricType:
             col = metric.value
             if col in df.columns and not df[col].isnull().all():
@@ -239,15 +240,32 @@ class DataManager:
                 }
 
         # 2. Overall statistics (Average of averages)
-        # Calculate row-wise average first
-        df["row_avg"] = df.mean(axis=1)
+        # Calculate row-wise average first (excluding 'type' column)
+        numeric_df = df.drop(columns=['type']) if 'type' in df.columns else df
+        df["row_avg"] = numeric_df.mean(axis=1)
         stats["overall"] = {
             "mean_score": round(df["row_avg"].mean(), 2),
             "median_score": float(df["row_avg"].median()),
             "std_dev": round(df["row_avg"].std(), 2)
         }
 
-        # 3. Correlations
+        # 3. Breakdown by Answer Type
+        if "type" in df.columns:
+            for type_name in df["type"].unique():
+                type_df = df[df["type"] == type_name]
+                if not type_df.empty:
+                    stats["by_type"][type_name] = {
+                        "mean_score": round(type_df["row_avg"].mean(), 2),
+                        "count": int(len(type_df)),
+                        "metrics": {}
+                    }
+                    # Add metric-level mean for each type
+                    for metric in MetricType:
+                        col = metric.value
+                        if col in type_df.columns and not type_df[col].isnull().all():
+                            stats["by_type"][type_name]["metrics"][col] = round(type_df[col].mean(), 2)
+
+        # 4. Correlations
         # Select only numeric columns for metrics
         metric_cols = [m.value for m in MetricType if m.value in df.columns]
         corr_matrix = df[metric_cols].corr().round(2)

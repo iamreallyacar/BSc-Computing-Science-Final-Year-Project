@@ -19,8 +19,8 @@ nohup "$VENV_PYTHON" -m Backend.server > "$BACKEND_DIR/backend_server.log" 2>&1 
 
 echo "Starting Frontend (Vite) on port 5173..."
 cd "$FRONTEND_DIR"
-# The exact command that worked earlier
-nohup npm run dev -- --host 0.0.0.0 --port 5173 > "$FRONTEND_DIR/frontend_server.log" 2>&1 &
+# CI=true prevents Vite from suspending in background when non-interactive
+nohup env CI=true npm run dev -- --host 0.0.0.0 --port 5173 > "$FRONTEND_DIR/frontend_server.log" 2>&1 &
 
 echo "Servers are starting in the background."
 echo "Backend Log: $BACKEND_DIR/backend_server.log"

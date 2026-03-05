@@ -30,11 +30,23 @@ A critical implementation detail for cross-device accessibility is the network b
 \end{itemize}
 
 \subsubsection{Startup Procedure}
-The system is designed to run as two concurrent processes. A unified shell script, \texttt{start\_servers.sh}, was developed to automate the background execution of both layers:
+The system is designed to run as two concurrent processes. To maintain a stable connection for remote evaluation via Tailscale, the following startup procedure is implemented:
 \begin{enumerate}
-    \item \textbf{Backend:} Started as a Python module to correctly handle relative imports: \\ \texttt{python -m Backend.server}.
-    \item \textbf{Frontend:} Started using the Vite development server with explicit network flags: \\ \texttt{npm run dev -- --host 0.0.0.0 --port 5173}.
+    \item \textbf{Backend:} The FastAPI server is started as a Python module to correctly handle the project's internal package structure and relative imports: \\ 
+    \texttt{python3 -m Backend.server}
+    \item \textbf{Frontend:} The Vite development server is started in a non-interactive environment using the \texttt{CI=true} flag. This prevents the process from suspending when moved to the background in a non-TTY shell: \\ 
+    \texttt{CI=true npm run dev -- --host 0.0.0.0 --port 5173}
 \end{enumerate}
+
+\subsection{Implementation Challenges and Solutions}
+
+During the development and deployment phase, several technical challenges regarding state management and process isolation were encountered and resolved.
+
+\subsubsection{Cross-Session Object Persistence}
+A significant challenge in the interactive Sandbox mode was the collision of database sessions. When an answer generated in the FastAPI request session was passed to the evaluation engine (which initially attempted to create its own internal session), SQLAlchemy raised an \texttt{InvalidRequestError}, as the object was already "attached" to a different identity. This was resolved by implementing a \texttt{merge()} strategy in \texttt{evaluators.py}. This allows the evaluator to safely reconcile the state of an existing answer object with its current database transaction, regardless of the object's origin.
+
+\subsubsection{Non-Interactive Background Execution}
+As the system is often managed via remote CLI environments, the Vite development server's default behavior of requesting user input for port collisions or network visibility caused the process to suspend (SIGTTOU) when backgrounded. By enforcing a Continuous Integration (\texttt{CI=true}) environment variable and using proper process decoupling, the frontend was made resilient to background execution, ensuring the dashboard remains reachable for remote mobile testing.
 
 \subsection{Project Structure}
 

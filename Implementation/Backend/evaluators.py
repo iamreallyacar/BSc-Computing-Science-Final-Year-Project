@@ -119,11 +119,12 @@ class Evaluator:
                           feature_analysis=feature_analysis,
                           justification=justification_text)
 
-    def evaluate_dataset(self, answers: List[Answer]) -> List[FinalResult]:
+    def evaluate_dataset(self, answers: List[Answer], session: Optional[Session] = None) -> List[FinalResult]:
         """Evaluates a list of answers using the judge LLM.
 
         Args:
             answers: A list of Answer objects to be evaluated.
+            session: Optional existing SQLModel session.
 
         Returns:
             List[FinalResult]: A list of combined answer and evaluation data.
@@ -140,46 +141,55 @@ class Evaluator:
             m: DataManager.get_evaluation_prompt(m) for m in active_metrics
         }
 
-        with get_session() as session:
-            for answer in tqdm(answers, desc="Evaluations"):
-                # Re-bind the answer to the current session
-                session.add(answer)
+        # If no session provided, create a new one
+        if session is None:
+            from .database import get_session
+            with get_session() as new_session:
+                return self._run_evaluation_loop(answers, active_metrics, metric_prompts, new_session)
+        else:
+            return self._run_evaluation_loop(answers, active_metrics, metric_prompts, session)
 
-                profile = EvaluationProfile()
+    def _run_evaluation_loop(self, answers, active_metrics, metric_prompts, session):
+        results = []
+        for answer in tqdm(answers, desc="Evaluations"):
+            # Use merge to reconcile the answer state with the current session
+            # This handles cases where the answer might be attached to another session
+            answer = session.merge(answer)
 
-                if not answer.text or "Error" in answer.text:
-                    continue
+            profile = EvaluationProfile()
 
-                for metric in active_metrics:
-                    base_prompt = metric_prompts[metric]
+            if not answer.text or "Error" in answer.text:
+                continue
 
-                    # Ensure we have the question context available
-                    context_text = (answer.question.context_text
-                                    if answer.question else "")
-                    question_text = (answer.question.text
-                                     if answer.question else "")
+            for metric in active_metrics:
+                base_prompt = metric_prompts[metric]
 
-                    final_prompt = (base_prompt.replace(
-                        "{context}", context_text).replace(
-                            "{question}", question_text).replace(
-                                "{answer}", answer.text))
+                # Ensure we have the question context available
+                context_text = (answer.question.context_text
+                                if answer.question else "")
+                question_text = (answer.question.text
+                                 if answer.question else "")
 
-                    response = self.llm.query(final_prompt)
+                final_prompt = (base_prompt.replace(
+                    "{context}", context_text).replace(
+                        "{question}", question_text).replace(
+                            "{answer}", answer.text))
 
-                    # Parse and Save to DB
-                    eval_obj = self._parse_response(response, metric, answer.id)
-                    session.add(eval_obj)
+                response = self.llm.query(final_prompt)
 
-                    # Update in-memory profile
-                    profile.results[metric] = eval_obj
+                # Parse and Save to DB
+                eval_obj = self._parse_response(response, metric, answer.id)
+                session.add(eval_obj)
 
-                session.commit()  # Commit after each answer
+                # Update in-memory profile
+                profile.results[metric] = eval_obj
 
-                # Finalize Result Object for return
-                final_res = FinalResult(answer=answer,
-                                        evaluation=profile,
-                                        target_model=TARGET_MODEL,
-                                        judge_model=JUDGE_MODEL)
-                results.append(final_res)
+            session.commit()  # Commit after each answer
 
+            # Finalize Result Object for return
+            final_res = FinalResult(answer=answer,
+                                    evaluation=profile,
+                                    target_model=TARGET_MODEL,
+                                    judge_model=JUDGE_MODEL)
+            results.append(final_res)
         return results

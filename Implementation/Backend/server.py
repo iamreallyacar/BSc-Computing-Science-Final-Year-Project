@@ -13,6 +13,7 @@ from sqlmodel import select, Session
 from .database import engine, get_session
 from .models import Context, Question, Answer, Evaluation, MetricType, FinalResult, EvaluationProfile
 from .generators import Generator
+from .data_manager import DataManager
 from .evaluators import Evaluator
 from . import config
 
@@ -95,7 +96,8 @@ def get_answers_with_evals(question_id: str):
 @app.post("/api/evaluate/manual")
 def evaluate_manual_input(context_id: int, question_text: str):
     """Generates a 'Best' answer and evaluates it for a manual question."""
-    with get_session() as session:
+    session = Session(engine)
+    try:
         # 1. Fetch Context
         db_context = session.get(Context, context_id)
         if not db_context:
@@ -110,14 +112,10 @@ def evaluate_manual_input(context_id: int, question_text: str):
         )
         q.context = db_context
         session.add(q)
-        session.commit()
-        session.refresh(q)
         
         # 3. Generate 'Best' Answer
         gen = Generator()
-        # We simulate the generation logic from generators.py
-        # but for a single manual question
-        prompt_template = config.DataManager.load_prompt("answer_instructions", "best.md")
+        prompt_template = DataManager.load_prompt("answer_instructions", "best.md")
         prompt = prompt_template.replace("{context}", q.context_text).replace("{question}", q.text)
         
         ans_text = gen.llm.query(prompt, marker="Answer:")
@@ -133,12 +131,11 @@ def evaluate_manual_input(context_id: int, question_text: str):
         )
         answer.question = q
         session.add(answer)
-        session.commit()
-        session.refresh(answer)
+        session.flush() # Sync with DB but don't commit yet
         
         # 4. Run Evaluation
         evaluator = Evaluator()
-        eval_results = evaluator.evaluate_dataset([answer])
+        eval_results = evaluator.evaluate_dataset([answer], session=session)
         
         if not eval_results:
             raise HTTPException(status_code=500, detail="Evaluation failed")
@@ -146,6 +143,11 @@ def evaluate_manual_input(context_id: int, question_text: str):
         # 5. Return JSON format for frontend
         res = eval_results[0]
         return res.to_csv_row()
+    except Exception as e:
+        session.rollback()
+        raise e
+    finally:
+        session.close()
 
 if __name__ == "__main__":
     import uvicorn

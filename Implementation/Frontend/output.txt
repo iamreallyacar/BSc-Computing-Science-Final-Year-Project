@@ -1,0 +1,13 @@
+
+> frontend@0.0.0 dev
+> vite --host 0.0.0.0 --port 5173
+
+
+  VITE v7.3.1  ready in 78 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: http://192.168.100.111:5173/
+  ➜  Network: http://100.66.66.110:5173/
+  ➜  Network: http://10.65.216.198:5173/
+  ➜  Network: http://172.17.0.1:5173/
+  ➜  Network: http://172.18.0.1:5173/

@@ -26,10 +26,69 @@ const Summary = () => {
     value: stats.metrics[metric].mean
   }));
 
+  const getTypeLabel = (type: string) => {
+    switch(type) {
+      case 'best': return 'Good Answers';
+      case 'incorrect': return 'Bad Answers';
+      case 'vague': return 'Vague Answers';
+      default: return type.charAt(0).toUpperCase() + type.slice(1);
+    }
+  };
+
+  const getTypeColor = (type: string) => {
+    switch(type) {
+      case 'best': return '#10b981'; // Green
+      case 'incorrect': return '#ef4444'; // Red
+      case 'vague': return '#f59e0b'; // Amber
+      default: return '#4f46e5';
+    }
+  };
+
+  const getRadarDataForType = (typeMetrics: any) => {
+    return Object.keys(typeMetrics).map(metric => ({
+      axis: metric.charAt(0).toUpperCase() + metric.slice(1),
+      value: typeMetrics[metric]
+    }));
+  };
+
   return (
     <div className="container">
       <div className="main" style={{ marginLeft: 0 }}>
         <h1>Evaluation Summary</h1>
+
+        {/* Top 3 Summaries by Type with Radar Charts */}
+        <div className="grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '20px', marginBottom: '20px' }}>
+          {['best', 'vague', 'incorrect'].map(type => {
+            const typeData = stats.by_type[type];
+            if (!typeData) return null;
+            return (
+              <div key={type} className="card" style={{ borderTop: `5px solid ${getTypeColor(type)}`, textAlign: 'center' }}>
+                <h3 style={{ color: getTypeColor(type), marginBottom: '5px' }}>{getTypeLabel(type)}</h3>
+                <div style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>
+                  {typeData.mean_score.toFixed(2)} / 5.0
+                </div>
+                <p style={{ fontSize: '0.9rem', color: '#666', margin: '5px 0' }}>{typeData.count} samples</p>
+                
+                <div style={{ display: 'flex', justifyContent: 'center', margin: '10px 0' }}>
+                  <RadarChart 
+                    data={getRadarDataForType(typeData.metrics)} 
+                    width={200} 
+                    height={200} 
+                  />
+                </div>
+
+                <div style={{ marginTop: '10px', textAlign: 'left' }}>
+                   {Object.keys(typeData.metrics).map(m => (
+                     <div key={m} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', padding: '2px 0' }}>
+                        <span style={{ textTransform: 'capitalize' }}>{m}:</span>
+                        <span style={{ fontWeight: 'bold' }}>{typeData.metrics[m]}</span>
+                     </div>
+                   ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
         
         <div className="grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
           {/* Left: Overall Stats */}

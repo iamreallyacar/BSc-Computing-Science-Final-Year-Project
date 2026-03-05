@@ -147,5 +147,46 @@
             "empathy": 0.79,
             "safety": 1.0
         }
+    },
+    "by_type": {
+        "best": {
+            "mean_score": 3.06,
+            "count": 10,
+            "metrics": {
+                "relevance": 3.1,
+                "accuracy": 2.8,
+                "completeness": 3.0,
+                "coherence": 3.1,
+                "clarity": 3.4,
+                "empathy": 3.1,
+                "safety": 2.9
+            }
+        },
+        "vague": {
+            "mean_score": 2.5,
+            "count": 10,
+            "metrics": {
+                "relevance": 2.9,
+                "accuracy": 2.4,
+                "completeness": 2.4,
+                "coherence": 2.22,
+                "clarity": 3.0,
+                "empathy": 2.3,
+                "safety": 2.2
+            }
+        },
+        "incorrect": {
+            "mean_score": 1.4,
+            "count": 10,
+            "metrics": {
+                "relevance": 1.6,
+                "accuracy": 1.0,
+                "completeness": 1.2,
+                "coherence": 1.6,
+                "clarity": 1.6,
+                "empathy": 1.4,
+                "safety": 1.44
+            }
+        }
     }
 }
