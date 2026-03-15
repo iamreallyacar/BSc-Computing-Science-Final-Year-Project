@@ -81,7 +81,12 @@ class LLMClient:
             logger.info("Generated fake data (USE_FAKE_DATA=True)")
             return fake_response
 
-        payload = {"model": self.model, "prompt": prompt, "stream": False}
+        payload = {
+            "model": self.model, 
+            "prompt": prompt, 
+            "stream": False,
+            "options": {"num_predict": 1024}
+        }
 
         try:
             response = requests.post(self.api_endpoint,

@@ -175,10 +175,19 @@ class Evaluator:
                         "{question}", question_text).replace(
                             "{answer}", answer.text))
 
-                response = self.llm.query(final_prompt)
+                eval_obj = None
+                max_retries = 3
+                for attempt in range(max_retries):
+                    response = self.llm.query(final_prompt)
 
-                # Parse and Save to DB
-                eval_obj = self._parse_response(response, metric, answer.id)
+                    # Parse and Save to DB
+                    eval_obj = self._parse_response(response, metric, answer.id)
+                    if eval_obj.score is not None:
+                        break  # Successfully extracted score
+                    
+                    if attempt < max_retries - 1:
+                        print(f"  -> Retry {attempt + 1}/{max_retries - 1} for {metric.value} (Score not found)")
+                        
                 session.add(eval_obj)
 
                 # Update in-memory profile

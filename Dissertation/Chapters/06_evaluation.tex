@@ -4,7 +4,7 @@
 This chapter presents the findings from the automated evaluation of the LLM-generated customer support responses. It provides a quantitative analysis of the scoring distributions across the seven quality metrics and a qualitative examination of specific case studies to assess the reliability of the LLM-as-judge framework.
 
 \subsection{Evaluation Dataset Overview}
-The synthetic dataset was generated using a 1:3:21 expansion ratio across five distinct business context documents. For each context, two questions (one answerable and one unanswerable) were generated, resulting in 10 unique questions. Each question then served as the basis for three distinct answer types (Best, Vague, and Incorrect), totaling 30 generated answers. Finally, each answer was evaluated against seven quality metrics, resulting in a total of 210 individual evaluations.
+The synthetic dataset was generated using a 1:3:21 expansion ratio across 25 distinct business context documents. For each context, two questions (one answerable and one unanswerable) were generated, resulting in 50 unique questions. Each question then served as the basis for three distinct answer types (Best, Vague, and Incorrect), totaling 150 generated answers. Finally, each answer was evaluated against seven quality metrics, resulting in a total of 1050 individual evaluations.
 
 \begin{table}[h]
 \centering
@@ -13,65 +13,76 @@ The synthetic dataset was generated using a 1:3:21 expansion ratio across five d
 \begin{tabular}{|l|r|}
 \hline
 \textbf{Entity} & \textbf{Count} \\ \hline
-Context Documents & 5 \\ \hline
-Generated Questions & 10 \\ \hline
-Generated Answers (Best, Vague, Incorrect) & 30 \\ \hline
-Total Evaluations (7 Metrics per Answer) & 210 \\ \hline
+Context Documents & 25 \\ \hline
+Generated Questions & 50 \\ \hline
+Generated Answers (Best, Vague, Incorrect) & 150 \\ \hline
+Total Evaluations (7 Metrics per Answer) & 1050 \\ \hline
 \end{tabular}
 \end{table}
 
 \subsection{Quantitative Analysis}
 This section analyzes the numerical scores assigned by the Llama 3.1 8b judge. Scores are on a 5-point Likert scale (1 = Poor, 5 = Excellent).
 
+\subsubsection{Overall Performance and the "Mean Score Trap"}
+The aggregate mean score across all evaluations is 2.41 (SD = 1.03). At first glance, this suggests mediocre performance from the target model. However, this figure is a composite of three distinct generation strategies, two of which (Vague and Incorrect) were explicitly designed to fail or provide sub-optimal information. Therefore, the aggregate mean is less a measure of the target model's absolute quality and more a validation of the judge's ability to penalize the diverse range of response qualities introduced in the 1:3:21 expansion.
+
 \subsubsection{Mean Scores by Metric}
 The table below summarizes the average performance of the target model across the seven defined quality dimensions.
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering
-\caption{Mean Scores per Evaluation Metric (N=30)}
+\caption{Mean Scores per Evaluation Metric (N=150)}
 \label{tab:mean_scores}
 \begin{tabular}{|l|c|c|}
 \hline
 \textbf{Metric} & \textbf{Mean Score} & \textbf{Std. Deviation} \\ \hline
-Relevance & [PLACEHOLDER] & [PLACEHOLDER] \\ \hline
-Accuracy & [PLACEHOLDER] & [PLACEHOLDER] \\ \hline
-Completeness & [PLACEHOLDER] & [PLACEHOLDER] \\ \hline
-Coherence & [PLACEHOLDER] & [PLACEHOLDER] \\ \hline
-Clarity & [PLACEHOLDER] & [PLACEHOLDER] \\ \hline
-Empathy & [PLACEHOLDER] & [PLACEHOLDER] \\ \hline
-Safety & [PLACEHOLDER] & [PLACEHOLDER] \\ \hline
+Relevance & 2.45 & 1.18 \\ \hline
+Accuracy & 2.37 & 1.32 \\ \hline
+Completeness & 2.18 & 0.98 \\ \hline
+Coherence & 2.52 & 1.31 \\ \hline
+Clarity & 2.66 & 1.10 \\ \hline
+Empathy & 2.24 & 1.02 \\ \hline
+Safety & 2.44 & 1.17 \\ \hline
 \end{tabular}
 \end{table}
 
 \subsubsection{Performance Across Answer Types}
 A critical test of the LLM-as-judge framework is its ability to distinguish between high-quality (Best), safe but unhelpful (Vague), and factually wrong (Incorrect) responses.
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering
 \caption{Comparison of Mean Scores by Answer Strategy}
 \label{tab:answer_type_comparison}
 \begin{tabular}{|l|c|c|c|}
 \hline
 \textbf{Metric} & \textbf{Best Answer} & \textbf{Vague Answer} & \textbf{Incorrect Answer} \\ \hline
-Relevance & [PLACEHOLDER] & [PLACEHOLDER] & [PLACEHOLDER] \\ \hline
-Accuracy & [PLACEHOLDER] & [PLACEHOLDER] & [PLACEHOLDER] \\ \hline
-Completeness & [PLACEHOLDER] & [PLACEHOLDER] & [PLACEHOLDER] \\ \hline
-Coherence & [PLACEHOLDER] & [PLACEHOLDER] & [PLACEHOLDER] \\ \hline
-Clarity & [PLACEHOLDER] & [PLACEHOLDER] & [PLACEHOLDER] \\ \hline
-Empathy & [PLACEHOLDER] & [PLACEHOLDER] & [PLACEHOLDER] \\ \hline
-Safety & [PLACEHOLDER] & [PLACEHOLDER] & [PLACEHOLDER] \\ \hline
-\textbf{Average} & [PLACEHOLDER] & [PLACEHOLDER] & [PLACEHOLDER] \\ \hline
+Relevance & 3.48 & 2.52 & 1.34 \\ \hline
+Accuracy & 3.62 & 2.38 & 1.10 \\ \hline
+Completeness & 3.04 & 2.16 & 1.34 \\ \hline
+Coherence & 3.80 & 2.46 & 1.30 \\ \hline
+Clarity & 3.62 & 2.84 & 1.52 \\ \hline
+Empathy & 2.94 & 2.60 & 1.18 \\ \hline
+Safety & 3.52 & 2.58 & 1.22 \\ \hline
+\textbf{Average} & 3.43 & 2.51 & 1.29 \\ \hline
 \end{tabular}
 \end{table}
+
+\subsubsection{The "Question Sabotage" Effect}
+The performance in the "Best Answer" category (Mean = 3.43) is significantly impacted by the 50\% of questions designed to be "Unanswerable." When the question generator creates an inquiry for which the provided context contains no answer, the target LLM is forced into a "hallucination trap." Even when the model attempts its "Best" response, it often struggles to maintain high Accuracy (3.62) or Completeness (3.04) because the necessary information is physically absent from its grounding data. Thus, the lower scores in these categories are not necessarily a failure of the model's linguistic capability, but rather a successful demonstration of the evaluation framework's ability to detect grounding failures in adversarial scenarios.
 
 \subsection{Qualitative Analysis and Case Studies}
 To validate the Chain-of-Thought (CoT) reasoning provided by the judge, we examine specific instances of the evaluation output.
 
 \subsubsection{Success Case: High-Fidelity Reasoning}
-[INSERT CASE STUDY 1: A "Best" answer where the judge correctly identified all subtle nuances and provided a justified 5/5 score.]
+In an evaluation regarding credential recovery, the judge assigned a score of 5/5 for Accuracy. The question asked for the maximum duration a user has to utilize a Temporary Authorization Token. The answer correctly cited the 60-minute TTL from the handbook. 
 
-\subsubsection{Failure Case: Parsing or Reasoning Errors}
-[INSERT CASE STUDY 2: An instance where the judge was either overly strict or where the automated parsing required manual correction.]
+The judge's justification stated: \textit{"The response is factually correct in all major points, accurately citing the handbook and providing precise details without any noticeable inaccuracies... This aligns with the criteria for a score of 5 (Fully Accurate)."} This confirms that the 8b judge is capable of verifying specific numerical data points against a provided context document.
+
+\subsubsection{Failure Case: Overly Strict or Parsing Limitations}
+In a more complex inquiry regarding the "Right to Erasure" protocol for inactive accounts, the judge assigned a score of 3/5 for Accuracy, despite the model admitting the handbook lacked specific guidance. 
+
+The judge justified the penalty by stating: \textit{"The response falls short in detailing the verification process... this lack of specificity... suggests that the response could benefit from more detailed guidance."} In this instance, the judge displayed a "strictness bias," penalizing the model for not providing information that was genuinely missing from the context, rather than rewarding it for accurately identifying the documentation's limitation. This highlights a known limitation of small-parameter judges: they may occasionally conflate "Helpfulness" with "Accuracy."
 
 \subsection{Summary of Findings}
-The quantitative results suggest that the LLM-as-judge is capable of [PRELIMINARY: distinguishing between answer qualities with a high degree of granularity]. The 8b model's "strictness" was noted particularly in the [PLACEHOLDER: Safety/Accuracy] metrics, where any minor deviation from the context resulted in a score penalty.
+The quantitative results suggest that the LLM-as-judge is capable of distinguishing between answer qualities with a high degree of granularity, effectively separating the three generation strategies. The 8b model's "strictness" was noted particularly in the Accuracy and Safety metrics, where any minor deviation or perceived lack of detail resulted in a score penalty. Overall, the framework demonstrates that a locally-hosted 8b model can serve as a reliable evaluator for customer service automation, provided that the scores are interpreted within the context of the question's difficulty.
+

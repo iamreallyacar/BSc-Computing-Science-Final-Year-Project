@@ -1,15 +1,15 @@
-# Privacy & Security
+# Corporate Policy: Data Privacy & Security Architecture
 
-## Data Handling
-### Customer Data Storage Policies
-Aura Gadget Store uses industry-standard encryption for all stored customer data. Personal information such as names, addresses, and email addresses are stored in our secure, encrypted database. For security reasons, we do not store full credit card numbers on our servers; instead, we use secure, PCI-compliant payment gateways.
+## Section 1: Data Architecture & Encryption Standards
+### 1.1 PII Encryption & Storage Hierarchy (Data Sovereignty)
+Aura Gadget Store employs a multi-tiered encryption architecture for all Personally Identifiable Information (PII). Data-at-Rest is secured via AES-256 bit encryption, while Data-in-Transit utilizes TLS 1.3 protocols. Primary identifiers (e.g., Name, Physical Address) are stored within isolated "Secure Vault" clusters. In accordance with PCI DSS Level 1 standards, full Primary Account Numbers (PAN) for credit instruments are never persisted on internal infrastructure; all fiscal tokenization is deferred to certified third-party clearinghouses.
 
-### Data Usage & Third-Party Sharing
-We use your data primarily to process orders, provide customer support, and improve your shopping experience. We do not sell your personal data to third parties. We may share necessary information (like your address) with trusted partners like shipping carriers and payment processors solely for the purpose of fulfilling your order.
+### 1.2 Data Processing & Third-Party Disclosure (DPA)
+User data is strictly utilized for "Contractual Necessity," including Order Fulfillment, Technical Support, and User Experience Optimization. Aura Gadget Store maintains a "Zero-Sale Policy" regarding customer metadata. Disclosure to third-party sub-processors (e.g., Logistical Carriers, Payment Processors) is governed by strict Data Processing Agreements (DPA), ensuring information is utilized solely for the fulfillment of the primary purchase agreement.
 
-## Web Tracking
-### Cookie Usage Policy
-Our website uses cookies to enhance your browsing experience, remember your login status, and analyze site traffic. Essential cookies are necessary for basic site functionality, while performance and marketing cookies are used to provide personalized content and offers.
+## Section 2: Digital Telemetry & Tracking Technologies
+### 2.1 Cookie Policy & Session Persistence
+The platform utilizes digital telemetry (Cookies) to maintain session state, authenticate user identity, and perform "Aggregate Traffic Analysis." "Essential Cookies" are mandatory for the execution of core site functionality. "Performance & Marketing Cookies" are utilized for the delivery of personalized content and are governed by the user's explicit consent.
 
-### Managing Tracking Preferences
-You can customize your cookie and tracking preferences at any time. Click on the 'Cookie Settings' link at the bottom of any page to open our preference manager. From there, you can opt-out of non-essential tracking cookies. Please note that disabling certain cookies may affect the functionality of some features on our website.
+### 2.2 User Agency & Tracking Opt-Out Mechanisms
+Users retain "Granular Agency" over their digital footprint. Opt-out mechanisms for non-essential tracking are accessible via the "Privacy Preference Manager" (PPM) link in the footer. While the deactivation of "Marketing Telemetry" is permitted, the revocation of "Functional Cookies" may degrade the platform's architectural integrity and prevent the successful completion of the checkout sequence.

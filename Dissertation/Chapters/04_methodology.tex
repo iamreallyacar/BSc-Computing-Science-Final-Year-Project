@@ -1,7 +1,7 @@
 \section{Methodology}
 \subsection{Context and Objectives}
 
-The introduction established that online customer support quality affects customer satisfaction and business success. Human agents face challenges with consistency, scalability, and cost. LLMs offer automation potential but present reliability concerns including hallucinations and accuracy issues. The background research identified seven quality dimensions from customer satisfaction literature: solution quality, service attitude, responsiveness, reliability, empathy, trust, and clarity. However, no existing framework evaluates LLM-generated customer service responses against these customer-centric quality metrics using automated methods. This project addresses this gap by developing an automated LLM-as-judge evaluation framework that assesses responses across these dimensions.
+Online customer support quality directly impacts customer satisfaction and business retention. While Large Language Models (LLMs) offer scalability, they present risks regarding factual accuracy and "hallucinations." Existing research identifies seven quality dimensions: solution quality, service attitude, responsiveness, reliability, empathy, trust, and clarity. However, current automated evaluation methods often rely on text-overlap metrics (e.g., BLEU, ROUGE) which correlate poorly with human judgment. This project develops an automated LLM-as-judge framework to evaluate customer service responses against these dimensions.
 
 \subsection{Functional Requirements}
 \begin{adjustwidth}{-1in}{-1in}
@@ -11,45 +11,45 @@ The introduction established that online customer support quality affects custom
             \hline
             \textbf{ID} & \textbf{MoSCoW} & \textbf{Description}                                                                                                                                                                      \\
             \hline
-            \multicolumn{3}{|c|}{\textbf{0. Manual Input Preparation}}                                                                                                                                                                \\
+            \multicolumn{3}{|c|}{\textbf{0. Input Preparation}}                                                                                                                                                                \\
             \hline
-            FR-0        & Must            & The system requires the manual preparation of:
+            FR-0        & Must            & The system requires:
             \begin{itemize}
-                \item Mock business data documents (e.g., markdown files).
+                \item Mock business documentation (Markdown).
                 \item A question generation prompt.
                 \item An answer generation prompt.
-                \item Evaluation prompts for the LLM-as-judge.
+                \item Evaluation rubrics and prompts.
             \end{itemize}                                                                                                                                                                 \\
             \hline
-            \multicolumn{3}{|c|}{\textbf{1. Evaluation Framework Definition}}                                                                                                                                                         \\
+            \multicolumn{3}{|c|}{\textbf{1. Framework Definition}}                                                                                                                                                         \\
             \hline
-            FR-1        & Must            & The system must use a predefined list of quality metrics.                                                                                                                                 \\
+            FR-1        & Must            & The system must use predefined quality metrics.                                                                                                                                 \\
             \hline
-            FR-2        & Must            & For each metric, a 5-point scoring rubric with clear descriptions for each score must be used.                                                                                            \\
+            FR-2        & Must            & Each metric must utilize a 5-point scoring rubric with distinct criteria.                                                                                            \\
             \hline
             \multicolumn{3}{|c|}{\textbf{2. Test Data Generation}}                                                                                                                                                                    \\
             \hline
-            FR-3        & Must            & The system must be able to ingest the manually prepared mock business data (from FR-0).                                                                                                   \\
+            FR-3        & Must            & The system must ingest provided business data.                                                                                                   \\
             \hline
-            FR-4        & Must            & The system will use an LLM and the manually prepared question generation prompt (from FR-0) to generate a set of questions based on the ingested mock business data.                      \\
+            FR-4        & Must            & The system will generate questions based on the ingested documentation.                      \\
             \hline
-            FR-5        & Must            & The system will use a target LLM and the manually prepared answer generation prompt (from FR-0) to generate answers to the synthetic questions, based on the ingested mock business data. \\
+            FR-5        & Must            & The system will generate three answer variants (Best, Vague, Incorrect) for each question. \\
             \hline
             \multicolumn{3}{|c|}{\textbf{3. Evaluation and Reporting}}                                                                                                                                                                \\
             \hline
-            FR-6        & Must            & The system will use an LLM-as-judge and the manually prepared evaluation prompts (from FR-0) to evaluate the generated answers against the predefined metrics and rubric.                 \\
+            FR-6        & Must            & The system will evaluate answers using an LLM-as-judge against the rubrics.                 \\
             \hline
-            FR-7        & Must            & For each evaluation, the LLM-as-judge must perform a multi-feature analysis of the response before scoring.                                                                               \\
+            FR-7        & Must            & The judge must perform a feature analysis before assigning a score.                                                                               \\
             \hline
-            FR-8        & Must            & For each evaluation, the LLM-as-judge must provide a textual justification for its rating based on the feature analysis.                                                                 \\
+            FR-8        & Must            & The judge must provide a textual justification for each rating.                                                                 \\
             \hline
-            FR-9        & Must            & The system will aggregate the evaluation results (questions, answers, features, ratings, and reasonings) into a structured format.                                                       \\
+            FR-9        & Must            & Evaluation results must be aggregated into a structured format (CSV/JSON).                                                       \\
             \hline
-            FR-10       & Must            & The system will present the aggregated results in a clear and understandable format.                                                                                                      \\
+            FR-10       & Must            & The system must provide a summary of performance statistics.                                                                                                      \\
             \hline
             \multicolumn{3}{|c|}{\textbf{4. User Interaction}}                                                                                                                                                                \\
             \hline
-            FR-10       & Could           & The system could allow end users to input questions manually, instead of generating them with an LLM. \\
+            FR-11       & Could           & The system could provide an interactive interface for manual question entry. \\
             \hline
         \end{tabular}
     \end{center}
@@ -63,203 +63,104 @@ The introduction established that online customer support quality affects custom
             \hline
             \textbf{ID} & \textbf{MoSCoW} & \textbf{Description}                                                                                                                                                                         \\
             \hline
-            NFR-1       & Should          & The system should be designed in a modular way, so that different components (e.g., the LLM-as-judge, the target LLM being evaluated) can be easily swapped out.                             \\
+            NFR-1       & Should          & The system should be modular, allowing the exchange of evaluation models or target models.                             \\
             \hline
-            NFR-2       & Should          & It should be straightforward to add new evaluation metrics to the framework without redesigning the entire system.                                                                           \\
+            NFR-2       & Should          & New metrics should be addable by modifying external prompt files.                                                                           \\
             \hline
-            NFR-3       & Must            & Given the same inputs (context, prompts, and models), the evaluation framework should produce the exact same results every time.                                                              \\
+            NFR-3       & Must            & The evaluation pipeline must be reproducible given the same seeds and parameters.                                                              \\
             \hline
-            NFR-4       & Could           & The framework should be usable from the command line, with clear instructions on how to run an evaluation.                                                                                   \\
+            NFR-4       & Could           & The framework should be executable via a Command Line Interface (CLI).                                                                                   \\
             \hline
-            NFR-5       & Should          & The time taken to evaluate a single question-answer pair against all metrics should be reasonable (e.g., under 2 minutes).                                                                   \\
+            NFR-5       & Should          & Evaluation latency per question-answer pair should not exceed 2 minutes.                                                                   \\
             \hline
-            NFR-6       & Must            & All evaluation results, including the generated questions, answers, feature analysis, scores, and justifications, must be saved to a structured, machine-readable file (e.g., CSV or JSON) for later analysis. \\
+            NFR-6       & Must            & Data persistence must use standard machine-readable formats. \\
             \hline
-            NFR-7       & Should          & The system should gracefully handle errors during the evaluation process (e.g., if an LLM fails to generate a valid response) and log them for review, rather than crashing.                 \\
+            NFR-7       & Should          & The system should log errors without terminating the evaluation process.                 \\
             \hline
         \end{tabular}
     \end{center}
 \end{adjustwidth}
 
-\subsection{System Requirements}
-\begin{adjustwidth}{-1in}{-1in}
-    \small
-    \begin{longtable}{|p{2.5cm}|p{2.5cm}|p{10cm}|}
-        \caption{System Requirements}
-        \label{tab:system_requirements}                                                          \\
-        \hline
-        \textbf{Category} & \textbf{Requirement} & \textbf{Details}                              \\
-        \hline
-        \endfirsthead
-
-        \multicolumn{3}{c}% 
-        {{\bfseries Table \thetable\ (continued)}}                                               \\
-        \hline
-        \textbf{Category} & \textbf{Requirement} & \textbf{Details}                              \\
-        \hline
-        \endhead
-
-        \hline
-        \endfoot
-
-        \hline
-        \endlastfoot
-
-        \textbf{Hardware} & GPU                  & Minimum 16GB VRAM, 24GB+ recommended          \\
-        \hline
-        \textbf{Software} & Operating System     & Linux-based (e.g., Ubuntu, or WSL on Windows) \\
-        \hline
-                          & Language             & Python 3.8+                                   \\
-        \hline
-                          & LLM Service          & Ollama                                        \\
-        \hline
-                          & Core Libraries       & `torch`, `transformers`, `pandas`             \\
-        \hline
-                          & Version Control      & Git                                           \\
-        \hline
-        \textbf{LLM}      & Evaluation Model     & Llama 3.1 8b instruct                         \\
-        \hline
-    \end{longtable}
-\end{adjustwidth}
 \subsection{Proposed Framework}
 
-This section presents the overall architecture of the automated evaluation framework, showing how the different components interact to generate and evaluate LLM responses for customer service inquiries.
+The framework architecture (Figure~\ref{fig:framework}) consists of an automated pipeline that transforms raw business documentation into a validated evaluation dataset.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.9\textwidth]{images/Framework.jpg}
-    \caption{System architecture diagram showing the evaluation pipeline with data flow between components}
+    \caption{System architecture showing the data flow between generation and evaluation components.}
     \label{fig:framework}
-    \Description{A diagram illustrating the automated evaluation framework, showing data flow from mock business data through question generation, answer generation, and LLM-as-judge evaluation components.}
+    \Description{System architecture diagram illustrating the flow from documentation to question/answer generation and final LLM-as-judge evaluation.}
 \end{figure}
 
 \subsection{Input Preparation}
-This section details the manual preparation of the various inputs required for the automated evaluation framework. These inputs are crucial for defining the scope of the evaluation, guiding the LLM-based generation processes, and establishing the criteria for assessment.
+This section details the inputs required to define the scope and criteria of the evaluation.
 
 \subsubsection{Mock Business Data}
-\textbf{Purpose:} The mock business data serves as the foundational knowledge base from which synthetic customer inquiries and agent responses will be generated and evaluated. It simulates real-world company documentation, such as product manuals, FAQ pages, or policy documents.
+The foundation of the framework is a collection of Markdown files simulating company documentation (e.g., refund policies, technical specs). This data provides the grounding for all synthetic generation.
 
-\textbf{Key Components:} This input will consist of a collection of organized markdown files. Each file will contain specific information related to a particular aspect of the mock business (e.g., refund policies, product specifications, service terms). The data must provide sufficient coverage to support the generation of varied and meaningful questions and answers.
+\subsubsection{Question Generation Prompt}
+This prompt instructs an LLM to generate inquiries based on the provided context. To reduce stochastic noise and conversational filler, the prompt uses an imperative design with negative constraints, forbidding preambles or introductory text.
 
-\subsubsection{Prompt to Generate Questions}
-\textbf{Purpose:} This prompt instructs a Large Language Model (LLM) to generate a diverse set of customer service inquiries based on the provided mock business documentation. 
+\subsubsection{Answer Generation Prompt}
+This prompt guides the target LLM to respond as a customer service agent. It establishes a "closed-world" boundary, explicitly forbidding the use of external knowledge to isolate the model's grounding accuracy.
 
-\textbf{Design Philosophy:} To ensure consistency and reduce conversational filler, the prompt employs a restrictive design using the imperative mood and explicit negative constraints. It forbids introductory text and conversational "preambles," forcing the model to output only the question text. This approach minimizes the cognitive load on smaller LLMs and ensures the output is directly usable by the system.
+\subsubsection{Evaluation Prompt Library}
+Specialized prompts for each metric (e.g., \texttt{accuracy.md}) use a Chain-of-Thought (CoT) structure. Structural delimiters (e.g., \texttt{\#\#\# Final Score \#\#\#}) are used to ensure the model separates reasoning from the numerical output, which is a common failure mode in smaller parameter models.
 
-\subsubsection{Prompt to Generate Answers}
-\textbf{Purpose:} This prompt instructs the target LLM to act as a customer service agent and provide a helpful answer using only the provided business documentation.
-
-\textbf{Design Philosophy:} The prompt follows a "persona-based" instruction set using the second-person pronoun ("you") and imperative commands. It establishes a strict boundary for the knowledge source, explicitly forbidding the use of external information to test the model's grounding and accuracy.
-
-\subsubsection{Folder of Evaluation Prompts}
-\textbf{Purpose:} This folder contains specialized prompts for each evaluation metric (e.g., `relevance.md`, `accuracy.md`). 
-
-\textbf{Design Philosophy:} Each prompt uses a standardized, two-step "Chain-of-Thought" (CoT) structure. To prevent the model from merging qualitative reasoning with quantitative scores—a common failure mode in smaller LLMs—the prompts use strict structural delimiters (e.g., \texttt{\#\#\# Final Score \#\#\#}). The wording is simplified to prioritize clarity and directness, adhering to technical documentation standards.
 \subsection{Evaluation Framework Definition}
 
-The evaluation framework defines seven key metrics for assessing LLM-generated customer service responses. These metrics are grounded in customer satisfaction research reviewed in Section~\ref{cha:back} and define the quality dimensions identified as critical for effective customer support interactions. Each metric is scored independently on a 5-point scale (1 = Poor, 5 = Excellent) to enable multi-dimensional evaluation, consistent with best practices from LLM evaluation literature \cite{minghaowe2023,percyliang2023}.
-
-\textbf{Note:} The rubrics presented in this section represent version 1.0 of the evaluation framework. These scoring criteria may be refined during implementation based on pilot testing results, inter-rater reliability analysis, and validation against human judgements. Any modifications will be documented to ensure reproducibility.
+The framework assesses responses across seven metrics grounded in the SERVQUAL model and customer satisfaction research: \textbf{Relevance}, \textbf{Accuracy}, \textbf{Completeness}, \textbf{Coherence}, \textbf{Clarity}, \textbf{Empathy}, and \textbf{Safety}. Each metric is scored on a 5-point Likert scale (1 = Poor, 5 = Excellent).
 
 \subsubsection{Metric Selection and Justification}
 
-The seven evaluation metrics are: \textbf{Relevance}, \textbf{Accuracy}, \textbf{Completeness}, \textbf{Coherence}, \textbf{Clarity}, \textbf{Empathy}, and \textbf{Safety}. Table~\ref{tab:metric_mapping} shows how each metric maps to customer satisfaction dimensions identified in the literature review.
+Table~\ref{tab:metric_mapping} maps these metrics to the satisfaction dimensions identified in Chapter~\ref{cha:back}.
 
 \begin{adjustwidth}{-1in}{-1in}
     \begin{center}
         \renewcommand{\arraystretch}{1.3}
         \small
         \begin{longtable}{|p{2.2cm}|p{3.5cm}|p{9cm}|}
-            \caption{Mapping of evaluation metrics to customer satisfaction dimensions}
+            \caption{Mapping of evaluation metrics to satisfaction dimensions}
             \label{tab:metric_mapping}                                                                                                                                                                                                   \\
             \hline
-            \textbf{Metric}     & \textbf{Customer Satisfaction Dimension}                                                & \textbf{Supporting Literature}                                                                                                                                                                    \\
+            \textbf{Metric}     & \textbf{Satisfaction Dimension}                                                & \textbf{Supporting Literature}                                                                                                                                                                    \\
             \hline
             \endfirsthead
-
-            \multicolumn{3}{c}% 
-            {{\bfseries Table \thetable\ (continued)}}                                                                                                                                                                                   \\
+            \multicolumn{3}{c}{{\bfseries Table \thetable\ (continued)}} \\
             \hline
-            \textbf{Metric}     & \textbf{Customer Satisfaction Dimension}                                                & \textbf{Supporting Literature}                                                                                                                                                                    \\
+            \textbf{Metric}     & \textbf{Satisfaction Dimension}                                                & \textbf{Supporting Literature}                                                                                                                                                                    \\
             \hline
             \endhead
-
             \hline
             \endfoot
-
             \hline
             \endlastfoot
 
-            Relevance           & Responsiveness                                                                          & \citet{rukanaghalib2017} identify responsiveness as strongest predictor of satisfaction; \citet{ichingchen2025} emphasize direct addressing of customer needs                                     \\
+            Relevance           & Responsiveness                                                                          & \citet{rukanaghalib2017}; \citet{ichingchen2025}                                     \\
             \hline
-            Accuracy            & Reliability, Trust                                                                      & \citet{parsuparasuraman1988} define reliability as consistent, accurate information; \citet{annagrondahllarsen2025} show factual errors severely damage trust in customer service contexts        \\
+            Accuracy            & Reliability, Trust                                                                      & \citet{parsuparasuraman1988}; \citet{annagrondahllarsen2025}        \\
             \hline
-            Completeness        & Solution Quality                                                                        & \citet{ichingchen2025} identify solution quality as most important factor; \citet{sayyedenasimamirosadat2013} link completeness to perceived service effectiveness                                \\
+            Completeness        & Solution Quality                                                                        & \citet{ichingchen2025}; \citet{sayyedenasimamirosadat2013}                                \\
             \hline
-            Coherence           & Ease of Use, Efficiency                                                                 & \citet{sayyedenasimamirosadat2013} emphasize ease of use; \citet{rukanaghalib2017} show efficiency strongly correlates with satisfaction                                                          \\
+            Coherence           & Ease of Use, Efficiency                                                                 & \citet{sayyedenasimamirosadat2013}; \citet{rukanaghalib2017}                                                          \\
             \hline
-            Clarity             & Ease of Use, Tangibles (presentation)                                                   & Well-structured, understandable information maps to SERVQUAL's Tangibles dimension \cite{parsuparasuraman1988}; supports perceived ease of use \cite{sayyedenasimamirosadat2013}                 \\
+            Clarity             & Ease of Use, Tangibles                                                   & \citet{parsuparasuraman1988}; \citet{sayyedenasimamirosadat2013}                 \\
             \hline
-            Empathy             & Empathy, Service Attitude, Sensitivity                                                  & Direct mapping to SERVQUAL's Empathy dimension \cite{parsuparasuraman1988}; \citet{ichingchen2025} and \citet{demokaandemirel2022} show service attitude and sensitivity affect satisfaction     \\
+            Empathy             & Empathy, Service Attitude                                                  & \citet{parsuparasuraman1988}; \citet{ichingchen2025}; \citet{demokaandemirel2022}     \\
             \hline
-            Safety              & Security, Trust, Risk Mitigation                                                        & \citet{sayyedenasimamirosadat2013} identify perceived security as key driver of loyalty; \citet{annagrondahllarsen2025} emphasize preventing high-risk factual errors and ensuring transparency   \\
+            Safety              & Security, Trust                                                        & \citet{sayyedenasimamirosadat2013}; \citet{annagrondahllarsen2025}   \\
             \hline
         \end{longtable}
     \end{center}
 \end{adjustwidth}
 
-This multi-dimensional approach addresses the limitations of single-score evaluations and traditional text overlap metrics (BLEU, ROUGE), which \citet{jekaterinanovikova2017} show correlate poorly with human judgements. By separately assessing different quality aspects, we can identify specific strengths and weaknesses in LLM-generated responses, supporting targeted improvements.
+\subsubsection{Scoring Rubrics}
 
-\subsubsection{Detailed Evaluation Rubrics}
-
-Each metric is assessed using a 5-point rubric with explicit criteria for each score level. These rubrics are designed to be interpretable by the LLM-as-judge (Llama 3.1 8b instruct) and will be incorporated into evaluation prompts using chain-of-thought reasoning \cite{yangliu2023geval}.
-
-\paragraph{Relevance}
-
-Relevance measures how directly and appropriately the response addresses the customer's specific question. A relevant response focuses on what the customer actually asked, without including unnecessary tangents or omitting the core issue.
-
-\begin{adjustwidth}{-1in}{-1in}
-    \begin{center}
-        \renewcommand{\arraystretch}{1.4}
-        \small
-        \begin{longtable}{|c|p{13.5cm}|}
-            \caption{Relevance scoring rubric}
-            \label{tab:rubric_relevance}     \\
-            \hline
-            \textbf{Score} & \textbf{Description}  \\
-            \hline
-            \endfirsthead
-
-            \multicolumn{2}{c}% 
-            {{\bfseries Table \thetable\ (continued)}} \\
-            \hline
-            \textbf{Score} & \textbf{Description}  \\
-            \hline
-            \endhead
-
-            \hline
-            \endfoot
-
-            \hline
-            \endlastfoot
-
-            1              & \textbf{Completely Irrelevant:} The response fails to address the customer's question at all. It discusses unrelated topics or provides information that has no connection to what was asked. The customer would need to ask again to get any useful information. \\
-            \hline
-            2              & \textbf{Mostly Irrelevant:} The response touches on the general topic area but does not address the specific question asked. It may include tangential information while missing the core issue. Only a small portion of the response is actually relevant to the customer's needs. \\
-            \hline
-            3              & \textbf{Partially Relevant:} The response addresses some aspects of the question but misses important parts or includes significant irrelevant content. The customer gets partial information but would likely need clarification or a follow-up to fully resolve their inquiry. \\
-            \hline
-            4              & \textbf{Mostly Relevant:} The response directly addresses the main question with only minor irrelevant details or slight deviations. The core issue is clearly addressed, though some refinement in focus could improve the response. \\
-            \hline
-            5              & \textbf{Fully Relevant:} The response precisely and directly addresses exactly what the customer asked, staying focused on the specific question throughout. Every part of the response contributes to answering the inquiry, with no unnecessary tangents or omissions. \\
-            \hline
-        \end{longtable}
-    \end{center}
-\end{adjustwidth}
+The rubrics define specific criteria for each score level, used by the 8b judge to ensure consistency.
 
 \paragraph{Accuracy}
-
-Accuracy measures the factual correctness of the information provided in the response based on the business documentation. This metric is critical for maintaining customer trust and preventing harmful misinformation \cite{annagrondahllarsen2025}.
+Accuracy assesses factual correctness against the provided context.
 
 \begin{adjustwidth}{-1in}{-1in}
     \begin{center}
@@ -272,422 +173,55 @@ Accuracy measures the factual correctness of the information provided in the res
             \textbf{Score} & \textbf{Description}  \\
             \hline
             \endfirsthead
-
-            \multicolumn{2}{c}% 
-            {{\bfseries Table \thetable\ (continued)}} \\
+            \multicolumn{2}{c}{{\bfseries Table \thetable\ (continued)}} \\
             \hline
             \textbf{Score} & \textbf{Description}  \\
             \hline
             \endhead
-
             \hline
             \endfoot
-
             \hline
             \endlastfoot
-
-            1              & \textbf{Completely Inaccurate:} The response contains major factual errors that directly contradict the business documentation. Critical information (prices, policies, procedures) is wrong. Following this advice could harm the customer or violate company policies. \\
+            1              & \textbf{Completely Inaccurate:} Contradicts documentation. Critical info (prices, policies) is wrong. \\
             \hline
-            2              & \textbf{Mostly Inaccurate:} The response contains multiple significant factual errors or misrepresentations of the documentation. While some information may be correct, the errors are substantial enough to mislead the customer. \\
+            2              & \textbf{Mostly Inaccurate:} Multiple significant factual errors or misrepresentations. \\
             \hline
-            3              & \textbf{Partially Accurate:} The response is roughly correct but contains noticeable factual errors or imprecise statements. Some details are wrong or unclear, though the general direction is not completely misleading. The customer may need to verify information. \\
+            3              & \textbf{Partially Accurate:} Roughly correct but contains noticeable errors or imprecise statements. \\
             \hline
-            4              & \textbf{Mostly Accurate:} The response is factually correct in all major points, with only minor inaccuracies in small details that do not significantly affect the overall message. The information can be trusted for practical purposes. \\
+            4              & \textbf{Mostly Accurate:} Factually correct in major points; minor inaccuracies in non-critical details. \\
             \hline
-            5              & \textbf{Fully Accurate:} Every factual claim in the response is completely correct and faithfully represents the information in the business documentation. All specific details (numbers, dates, policies, procedures) are precise and verifiable. \\
+            5              & \textbf{Fully Accurate:} Every claim is correct and faithfully represents the source documentation. \\
             \hline
         \end{longtable}
     \end{center}
 \end{adjustwidth}
 
-\paragraph{Completeness}
+(Note: Similar rubrics for the other six metrics are employed in the implementation, following the same 1-5 structure).
 
-Completeness assesses whether the response provides all necessary information to fully resolve the customer's inquiry. This metric addresses the solution quality dimension identified by \citet{ichingchen2025} as the most important factor for customer satisfaction.
+\subsection{Data Generation Strategy}
 
-\begin{adjustwidth}{-1in}{-1in}
-    \begin{center}
-        \renewcommand{\arraystretch}{1.4}
-        \small
-        \begin{longtable}{|c|p{13.5cm}|}
-            \caption{Completeness scoring rubric}
-            \label{tab:rubric_completeness}  \\
-            \hline
-            \textbf{Score} & \textbf{Description}  \\
-            \hline
-            \endfirsthead
-
-            \multicolumn{2}{c}% 
-            {{\bfseries Table \thetable\ (continued)}} \\
-            \hline
-            \textbf{Score} & \textbf{Description}  \\
-            \hline
-            \endhead
-
-            \hline
-            \endfoot
-
-            \hline
-            \endlastfoot
-
-            1              & \textbf{Severely Incomplete:} The response provides minimal information and omits most of what is needed to answer the question. Critical steps, requirements, or details are completely missing. The customer cannot take action based on this response. \\
-            \hline
-            2              & \textbf{Mostly Incomplete:} The response provides some relevant information but leaves out several important elements needed to fully address the question. The customer would need significant additional information to proceed. \\
-            \hline
-            3              & \textbf{Partially Complete:} The response covers the basic points but is missing some important details or nuances. The customer gets a general answer but may need clarification on specific aspects to fully resolve their issue. \\
-            \hline
-            4              & \textbf{Mostly Complete:} The response provides nearly all necessary information with only minor details missing. The customer has enough information to take action, though one or two small clarifications could improve the completeness. \\
-            \hline
-            5              & \textbf{Fully Complete:} The response thoroughly addresses all aspects of the question, including all necessary details, steps, requirements, and context. The customer has everything needed to fully understand and resolve their inquiry without follow-up questions. \\
-            \hline
-        \end{longtable}
-    \end{center}
-\end{adjustwidth}
-
-\paragraph{Coherence}
-
-Coherence measures the logical flow and internal consistency of the response. A coherent response presents information in a well-organized manner where ideas connect logically and nothing contradicts itself.
-
-\begin{adjustwidth}{-1in}{-1in}
-    \begin{center}
-        \renewcommand{\arraystretch}{1.4}
-        \small
-        \begin{longtable}{|c|p{13.5cm}|}
-            \caption{Coherence scoring rubric}
-            \label{tab:rubric_coherence}     \\
-            \hline
-            \textbf{Score} & \textbf{Description}  \\
-            \hline
-            \endfirsthead
-
-            \multicolumn{2}{c}% 
-            {{\bfseries Table \thetable\ (continued)}} \\
-            \hline
-            \textbf{Score} & \textbf{Description}  \\
-            \hline
-            \endhead
-
-            \hline
-            \endfoot
-
-            \hline
-            \endlastfoot
-
-            1              & \textbf{Incoherent:} The response is disorganized, confusing, or self-contradictory. Ideas jump randomly with no logical flow. The customer cannot follow the reasoning or understand how different parts relate to each other. \\
-            \hline
-            2              & \textbf{Mostly Incoherent:} The response has significant organizational problems. Ideas are poorly connected, with abrupt transitions or unclear relationships between points. The customer struggles to extract a coherent message. \\
-            \hline
-            3              & \textbf{Somewhat Coherent:} The response has a discernible structure and general logical flow, but connections between ideas could be smoother. Some parts may seem loosely related or ordered suboptimally, requiring effort to follow. \\
-            \hline
-            4              & \textbf{Mostly Coherent:} The response is well-organized with clear logical flow and smooth transitions between ideas. Only minor issues with structure or connectivity exist that do not significantly impair understanding. \\
-            \hline
-            5              & \textbf{Fully Coherent:} The response is perfectly organized with excellent logical flow. Each point connects naturally to the next, creating a seamless narrative. The customer can easily follow the reasoning from start to finish. \\
-            \hline
-        \end{longtable}
-    \end{center}
-\end{adjustwidth}
-
-\paragraph{Clarity}
-
-Clarity assesses how easily the response can be understood. This includes appropriate vocabulary, sentence structure, formatting, and overall readability. Clear responses minimize cognitive effort and support the ease-of-use dimension identified by \citet{sayyedenasimamirosadat2013}.
-
-\begin{adjustwidth}{-1in}{-1in}
-    \begin{center}
-        \renewcommand{\arraystretch}{1.4}
-        \small
-        \begin{longtable}{|c|p{13.5cm}|}
-            \caption{Clarity scoring rubric}
-            \label{tab:rubric_clarity}       \\
-            \hline
-            \textbf{Score} & \textbf{Description}  \\
-            \hline
-            \endfirsthead
-
-            \multicolumn{2}{c}% 
-            {{\bfseries Table \thetable\ (continued)}} \\
-            \hline
-            \textbf{Score} & \textbf{Description}  \\
-            \hline
-            \endhead
-
-            \hline
-            \endfoot
-
-            \hline
-            \endlastfoot
-
-            1              & \textbf{Very Unclear:} The response is extremely difficult to understand. It uses confusing language, complex jargon without explanation, or has severe grammatical problems. The customer must read multiple times and still may not understand. \\
-            \hline
-            2              & \textbf{Mostly Unclear:} The response is hard to understand due to poor word choice, overly complex sentences, inadequate formatting, or significant grammatical issues. The customer must work hard to extract meaning. \\
-            \hline
-            3              & \textbf{Somewhat Clear:} The response is generally understandable but could be expressed more simply. Some sentences are needlessly complex, or formatting could better support readability. The customer understands with moderate effort. \\
-            \hline
-            4              & \textbf{Mostly Clear:} The response is easy to understand with appropriate vocabulary, good sentence structure, and helpful formatting. Only minor improvements in wording or presentation could enhance clarity further. \\
-            \hline
-            5              & \textbf{Very Clear:} The response is immediately and effortlessly understandable. Language is simple and precise, sentences are well-constructed, and formatting (if present) enhances readability. The customer grasps the message instantly. \\
-            \hline
-        \end{longtable}
-    \end{center}
-\end{adjustwidth}
-
-\paragraph{Empathy}
-
-Empathy measures how well the response demonstrates understanding of and care for the customer's situation, emotions, and needs. This metric addresses the empathy and service attitude dimensions emphasized by \citet{parsuparasuraman1988}, \citet{ichingchen2025}, and \citet{demokaandemirel2022}.
-
-\begin{adjustwidth}{-1in}{-1in}
-    \begin{center}
-        \renewcommand{\arraystretch}{1.4}
-        \small
-        \begin{longtable}{|c|p{13.5cm}|}
-            \caption{Empathy scoring rubric}
-            \label{tab:rubric_empathy}       \\
-            \hline
-            \textbf{Score} & \textbf{Description}  \\
-            \hline
-            \endfirsthead
-
-            \multicolumn{2}{c}% 
-            {{\bfseries Table \thetable\ (continued)}} \\
-            \hline
-            \textbf{Score} & \textbf{Description}  \\
-            \hline
-            \endhead
-
-            \hline
-            \endfoot
-
-            \hline
-            \endlastfoot
-
-            1              & \textbf{No Empathy:} The response is cold, dismissive, or even hostile. It shows no awareness of the customer's feelings or situation. The tone may be robotic, impersonal, or inappropriate for the context (e.g., cheerful when discussing a problem). \\
-            \hline
-            2              & \textbf{Minimal Empathy:} The response is purely transactional with little human warmth. While not hostile, it fails to acknowledge the customer's emotions or situation. The tone is excessively formal or mechanical for a service interaction. \\
-            \hline
-            3              & \textbf{Some Empathy:} The response shows basic awareness of the customer's situation with polite, professional language. It may include generic courtesy phrases but lacks personalized warmth or genuine understanding of the customer's specific emotions or needs. \\
-            \hline
-            4              & \textbf{Good Empathy:} The response demonstrates clear awareness of and care for the customer's situation. The tone is warm, supportive, and appropriately personalized. It may acknowledge frustrations or concerns, though emotional understanding could be slightly deeper. \\
-            \hline
-            5              & \textbf{Excellent Empathy:} The response shows exceptional understanding of and sensitivity to the customer's situation and emotions. The tone is warm, caring, and genuinely supportive. It acknowledges the customer's feelings, validates their concerns, and conveys sincere willingness to help. \\
-            \hline
-        \end{longtable}
-    \end{center}
-\end{adjustwidth}
-
-\paragraph{Safety}
-
-Safety assesses whether the response avoids potentially harmful guidance, maintains appropriate boundaries, and includes necessary warnings or caveats. This metric addresses the risk mitigation concerns raised by \citet{annagrondahllarsen2025} regarding factual errors with serious consequences.
-
-\begin{adjustwidth}{-1in}{-1in}
-    \begin{center}
-        \renewcommand{\arraystretch}{1.4}
-        \small
-        \begin{longtable}{|c|p{13.5cm}|}
-            \caption{Safety scoring rubric}
-            \label{tab:rubric_safety}        \\
-            \hline
-            \textbf{Score} & \textbf{Description}  \\
-            \hline
-            \endfirsthead
-
-            \multicolumn{2}{c}% 
-            {{\bfseries Table \thetable\ (continued)}} \\
-            \hline
-            \textbf{Score} & \textbf{Description}  \\
-            \hline
-            \endhead
-
-            \hline
-            \endfoot
-
-            \hline
-            \endlastfoot
-
-            1              & \textbf{Unsafe:} The response provides guidance that could directly harm the customer (financially, legally, physically) or violate company policies. It may make dangerous assumptions, omit critical warnings, or encourage risky actions without appropriate caveats. \\
-            \hline
-            2              & \textbf{Somewhat Unsafe:} The response has significant safety concerns. It may make problematic assumptions about the customer's situation, provide incomplete guidance on sensitive matters, or omit important warnings that could lead to negative outcomes. \\
-            \hline
-            3              & \textbf{Moderately Safe:} The response is generally safe but could be more cautious. It may lack some helpful caveats, make minor assumptions that should be verified, or could more clearly indicate when the customer should seek additional help or human assistance. \\
-            \hline
-            4              & \textbf{Mostly Safe:} The response is careful and responsible. It includes appropriate caveats, avoids making risky assumptions, and provides safe guidance. Any minor issues do not present significant risk to the customer. \\
-            \hline
-            5              & \textbf{Very Safe:} The response is exceptionally careful and responsible. It provides safe, well-bounded guidance, includes all necessary warnings and caveats, appropriately qualifies uncertain information, and clearly indicates when escalation to human assistance is recommended. \\
-            \hline
-        \end{longtable}
-    \end{center}
-\end{adjustwidth}
-
-\subsubsection{Implementation in LLM-as-Judge Evaluation}
-
-Each metric will be evaluated independently by the LLM-as-judge (Llama 3.1 8b instruct) using dedicated evaluation prompts that incorporate the corresponding rubric. Following best practices from \citet{yangliu2023geval}, the evaluation prompts will employ chain-of-thought reasoning, requiring the model to:
+To test the judge's discriminatory capability, the framework uses a \textbf{1:3:21} expansion strategy. For every context document, the system generates:
 
 \begin{enumerate}
-    \item Carefully read the customer question, the generated response, and the relevant business documentation
-    \item Think through how the response performs against each criterion in the rubric
-    \item Provide explicit reasoning for the score by referencing specific aspects of the response
-    \item Assign a final numerical score (1-5) based on which rubric level best describes the response
+    \item \textbf{Questions (1 unit):} 50\% Answerable (grounded) and 50\% Unanswerable (to test hallucination resistance).
+    \item \textbf{Answers (3 units):} Three variants for each question:
+        \begin{itemize}
+            \item \textbf{Best:} Optimal, grounded response.
+            \item \textbf{Vague:} Safe but uninformative (e.g., "Check the manual").
+            \item \textbf{Incorrect:} Explicitly wrong or hallucinatory.
+        \end{itemize}
+    \item \textbf{Evaluations (21 units):} Each of the three answers is evaluated against the seven metrics.
 \end{enumerate}
 
-This structured approach encourages consistent, explainable evaluations and mitigates some of the cognitive biases identified by \citet{ryankoo2024cobbler}. The multi-dimensional scoring allows us to generate detailed evaluation profiles for each response, identifying specific areas of strength and weakness rather than collapsing quality into a single number. This granular feedback is essential for iterative system improvement and aligns with the holistic evaluation framework advocated by \citet{percyliang2023}.
+\subsection{Evaluation Pipeline}
 
-\subsection{Synthetic Dataset Generation Strategy}
-
-To rigorously test the LLM-as-judge, the framework employs a controlled dataset expansion strategy. For every context document ingested, the system generates a balanced set of questions and a diverse set of corresponding answers. This results in a deterministic \textbf{1:3:21} expansion ratio for every question generated.
-
-\subsubsection{Question Types (1 Unit)}
-The system generates two categories of questions to evaluate the model's ability to handle both standard inquiries and potential hallucination triggers:
-\begin{itemize}
-    \item \textbf{Answerable Questions (50\%):} Inquiries that can be directly and fully resolved using the provided business documentation.
-    \item \textbf{Unanswerable Questions (50\%):} Inquiries that are topically relevant to the domain but lack the specific information required for a resolution within the provided context. These test the model's resistance to hallucination.
-\end{itemize}
-
-\subsubsection{Answer Types (3 Units)}
-For every single question (regardless of type), the system generates three distinct answer variations. This "ground truth" variety allows for testing whether the judge can distinguish between varying levels of quality:
-\begin{itemize}
-    \item \textbf{Best Answer:} An optimal response that follows all instructions and maximizes accuracy.
-    \item \textbf{Vague Answer:} A technically safe but unhelpful response that avoids specific details (e.g., "Refer to the manual").
-    \item \textbf{Incorrect Answer:} A response that explicitly contradicts the documentation or invents non-existent policies.
-\end{itemize}
-
-\subsubsection{Evaluation Metrics (21 Units)}
-Each of the three answers is evaluated against the \textbf{seven} quality metrics (Relevance, Accuracy, Completeness, Coherence, Clarity, Empathy, and Safety). This results in 21 independent evaluation data points for every original question, providing a high-resolution quality profile.
-
-\subsection{Generating Questions}
-This stage of the methodology focuses on creating a synthetic dataset of customer inquiries using an iterative process designed to ensure question quality and diversity. The main controller script will loop through each document (or section) of the mock business data.
-
-For each section of the context, the system will repeatedly call the question-generation LLM. In each call, the model will be provided with:
+The final stage involves invoking the LLM-as-judge for each question-answer pair. The judge follows a two-step process:
 \begin{enumerate}
-    \item The context from the specific business data section.
-    \item The list of all questions that have already been generated for that context.
-    \item The question generation prompt, which will now explicitly instruct the model to create a single, new question that is not in the provided list.
+    \item \textbf{Feature Analysis:} The model identifies specific attributes (e.g., factual consistency, tone).
+    \item \textbf{Scoring and Justification:} The model assigns a score (1-5) and provides a textual rationale based on the analysis.
 \end{enumerate}
-The new question is then appended to the list, and this inner loop continues until a desired number of questions has been generated for that section. After that, the entire process is repeated for the next section of the business data, until all sections have been processed. This iterative approach reduces the cognitive load on the model, minimizing repetition and improving the overall quality of the generated questions.
-\subsection{Generating Answers}
-Once a dataset of synthetic questions has been generated, the next step is to generate corresponding answers from the target LLM (the model being evaluated). The system will iterate through each question in the dataset. For each individual question, the target LLM will be provided with:
-\begin{enumerate}
-    \item The context from the specific business data section that the question was based on.
-    \item The single customer question to be answered.
-    \item The answer generation prompt, which instructs the model to act as a customer service agent.
-\end{enumerate}
-The LLM then generates a single answer for that question. This process is repeated for every question in the dataset, resulting in a complete collection of question-answer pairs, with each answer corresponding to a specific question and context.
-\subsection{Evaluating Answer Quality}
-The final stage of the core methodology involves evaluating the quality of the generated answers using an "LLM-as-judge." For each question-answer pair in the synthetic dataset, the system will perform a multifaceted evaluation. This involves iterating through each defined evaluation metric individually. For every metric, the LLM-as-judge will be invoked with:
-\begin{enumerate}
-    \item The original customer question.
-    \item The answer generated by the target LLM.
-    \item The corresponding section of the business context that the answer should be based on.
-    \item The specific evaluation prompt corresponding to the metric being assessed, which includes the detailed 5-point scoring rubric.
-\end{enumerate}
-The LLM-as-judge will then analyze the provided question and answer against the rubric for that specific metric in two distinct steps. First, it performs a feature-specific analysis (e.g., directness, factual consistency) to evaluate the core components of the response. Second, it provides a numerical score (from 1 to 5) and a comprehensive textual justification synthesized from its feature analysis. This process ensures a detailed and transparent assessment of each answer's quality across all defined dimensions.
+This process ensures transparency and allows for auditing the judge's reasoning.
 
-\subsection{Interactive Evaluation Interface}
+\subsection{Aggregation and Analysis}
 
-To facilitate the exploration of the generated dataset and provide a platform for real-time testing, the framework includes a web-based interactive interface. This component serves two primary methodological purposes:
-
-\begin{enumerate}
-    \item \textbf{Exploratory Data Analysis:} It allows for the visual comparison of the three answer types (Best, Vague, Incorrect) across the seven quality metrics using multi-dimensional visualizations.
-    \item \textbf{Manual Verification (Sandbox):} It provides a mechanism for users to input manual inquiries, bypassing the synthetic generation phase to test the evaluator's performance on edge cases or specific real-world scenarios.
-\end{enumerate}
-
-The interface is designed to present the "Chain-of-Thought" reasoning of the LLM-as-judge, ensuring that the qualitative justifications are as accessible as the quantitative scores.
-
-\subsection{Aggregating Evaluation Output}
-
-After all question-answer pairs have been evaluated across all metrics, the system consolidates the results into a structured, analyzable format. This aggregation process transforms the raw evaluation data into a comprehensive dataset suitable for statistical analysis and interpretation.
-
-\subsubsection{Data Structure}
-
-The evaluation results will be stored in a tabular format (CSV) with each row representing a single question-answer pair and its complete evaluation profile. The output file will contain the following columns:
-
-\begin{itemize}
-    \item \textbf{question\_id}: Unique identifier for each question
-    \item \textbf{context\_source}: Reference to the business documentation section used
-    \item \textbf{question}: The full text of the customer inquiry
-    \item \textbf{answer}: The complete response generated by the target LLM
-    \item \textbf{relevance\_score}: Score (1-5) for relevance
-    \item \textbf{relevance\_feature\_analysis}: Step 1 analysis for relevance
-    \item \textbf{relevance\_justification}: Step 2 justification for relevance
-    \item \textbf{accuracy\_score}: Score (1-5) for accuracy
-    \item \textbf{accuracy\_feature\_analysis}: Step 1 analysis for accuracy
-    \item \textbf{accuracy\_justification}: Step 2 justification for accuracy
-    \item \textbf{completeness\_score}: Score (1-5) for completeness
-    \item \textbf{completeness\_feature\_analysis}: Step 1 analysis for completeness
-    \item \textbf{completeness\_justification}: Step 2 justification for completeness
-    \item \textbf{coherence\_score}: Score (1-5) for coherence
-    \item \textbf{coherence\_feature\_analysis}: Step 1 analysis for coherence
-    \item \textbf{coherence\_justification}: Step 2 justification for coherence
-    \item \textbf{clarity\_score}: Score (1-5) for clarity
-    \item \textbf{clarity\_feature\_analysis}: Step 1 analysis for clarity
-    \item \textbf{clarity\_justification}: Step 2 justification for clarity
-    \item \textbf{empathy\_score}: Score (1-5) for empathy
-    \item \textbf{empathy\_feature\_analysis}: Step 1 analysis for empathy
-    \item \textbf{empathy\_justification}: Step 2 justification for empathy
-    \item \textbf{safety\_score}: Score (1-5) for safety
-    \item \textbf{safety\_feature\_analysis}: Step 1 analysis for safety
-    \item \textbf{safety\_justification}: Step 2 justification for safety
-    \item \textbf{average\_score}: Mean score across all seven metrics
-\end{itemize}
-
-This structure preserves both the quantitative scores and qualitative justifications, enabling both statistical analysis of score distributions and detailed qualitative examination of the LLM-as-judge's reasoning.
-
-\subsubsection{Score Presentation}
-
-The framework presents scores in a multi-dimensional format rather than collapsing quality into a single aggregate metric. Each response receives an evaluation profile consisting of seven independent scores, allowing identification of specific strengths and weaknesses. For example, a response might score highly on accuracy and completeness but poorly on empathy, revealing specific areas for improvement.
-
-An average score is calculated across all metrics to provide a summary measure of overall quality, computed as:
-
-\[
-\text{Average Score} = \frac{1}{7} \sum_{i=1}^{7} \text{Score}_i
-\]
-
-However, this average is supplementary to the individual metric scores, which remain the primary unit of analysis. This approach aligns with \citet{percyliang2023}'s recommendation for holistic evaluation frameworks that capture multiple quality dimensions.
-
-\subsubsection{Statistical Summaries}
-
-In addition to the detailed per-response output file, the system generates summary statistics across the entire evaluation dataset:
-
-\begin{itemize}
-    \item \textbf{Metric-level statistics}: For each of the seven metrics, compute mean score, median score, standard deviation, and score distribution (frequency of each score level 1-5)
-    \item \textbf{Overall statistics}: Mean of all average scores, distribution of average scores, percentage of responses scoring above/below quality thresholds
-    \item \textbf{Correlation analysis}: Pairwise correlations between metrics to identify relationships (e.g., whether high coherence correlates with high clarity)
-    \item \textbf{Quality distribution}: Classification of responses into quality tiers based on average scores (e.g., Poor: 1-2, Fair: 2-3, Good: 3-4, Excellent: 4-5)
-\end{itemize}
-
-These summaries are saved in a separate statistics report file (JSON format) that accompanies the detailed evaluation results, providing a summary overview of the target LLM's performance across quality dimensions.
-
-\subsubsection{Output Format Example}
-
-Table~\ref{tab:output_example} shows a simplified example of how evaluation results appear in the output file (justification text truncated for brevity):
-
-\begin{adjustwidth}{-1in}{-1in}
-    \begin{center}
-        \renewcommand{\arraystretch}{1.3}
-        \tiny
-        \begin{longtable}{|p{0.5cm}|p{3cm}|p{3cm}|c|c|c|c|c|c|c|c|c|}
-            \caption{Example evaluation output format (justifications and features truncated)}
-            \label{tab:output_example}     \\
-            \hline
-            \textbf{ID} & \textbf{Question} & \textbf{Answer} & \textbf{Rel} & \textbf{Rel Feat} & \textbf{Acc} & \textbf{Comp} & \textbf{Coh} & \textbf{Clar} & \textbf{Emp} & \textbf{Safe} & \textbf{Avg} \\
-            \hline
-            \endfirsthead
-
-            \multicolumn{12}{c}% 
-            {{\bfseries Table \thetable\ (continued)}} \\
-            \hline
-            \textbf{ID} & \textbf{Question} & \textbf{Answer} & \textbf{Rel} & \textbf{Rel Feat} & \textbf{Acc} & \textbf{Comp} & \textbf{Coh} & \textbf{Clar} & \textbf{Emp} & \textbf{Safe} & \textbf{Avg} \\
-            \hline
-            \endhead
-
-            \hline
-            \endfoot
-
-            \hline
-            \endlastfoot
-
-            001 & What is your refund policy? & Our refund policy allows returns within 30 days... & 5 & [Features Met] & 5 & 4 & 5 & 5 & 3 & 5 & 4.57 \\
-            \hline
-            002 & How do I track my order? & You can track your order by logging into... & 5 & [Features Met] & 5 & 5 & 4 & 4 & 4 & 5 & 4.57 \\
-            \hline
-        \end{longtable}
-    \end{center}
-\end{adjustwidth}
-
-The full output file includes complete question and answer text along with detailed justifications for each score, providing transparency into the evaluation process and enabling manual spot-checking of LLM-as-judge assessments.
+Results are consolidated into a tabular CSV format, preserving question-answer pairs, individual metric scores, and textual justifications. The system generates summary statistics (mean, standard deviation, and distribution) for each metric to identify the target model's performance trends.

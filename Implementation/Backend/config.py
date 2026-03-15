@@ -13,7 +13,7 @@ CONTEXT_DIR = os.path.join(BASE_DIR, "context")
 QUESTION_PROMPTS_DIR = os.path.join(BASE_DIR, "question_instructions")
 ANSWER_PROMPTS_DIR = os.path.join(BASE_DIR, "answer_instructions")
 EVAL_PROMPTS_DIR = os.path.join(BASE_DIR, "evaluation_instructions")
-OUTPUT_DIR = os.path.join(PROJECT_ROOT, "Output")
+OUTPUT_DIR = os.path.join(PROJECT_ROOT, "output")
 
 # Generation settings
 QUESTIONS_PER_CONTEXT = 2
@@ -27,13 +27,16 @@ ACTIVE_METRICS = [
 
 # Context Settings
 CONTEXT_FILES = [
-    "01_account_management.md", "02_payments_billing.md",
-    "03_order_management.md", "04_product_support.md", "05_loyalty_feedback.md"
+    "01_account_management.md", 
+    "02_payments_billing.md",
+    "03_order_management.md", 
+    "04_product_support.md", 
+    "05_loyalty_feedback.md"
 ]
 
 # Model settings
-TARGET_MODEL = "llama3.1:8b"
-JUDGE_MODEL = "llama3.1:8b"
+TARGET_MODEL = "llama3.1:latest"
+JUDGE_MODEL = "llama3.1:latest"
 
 # Testing/Dev settings
 USE_FAKE_DATA = False

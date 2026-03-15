@@ -2,50 +2,45 @@
 
 \subsection{Work Completed This Semester}
 
-This section documents the tasks accomplished during the current semester.
+This section summarizes the development milestones achieved during the current academic period.
 
-\subsubsection{List of Completed Tasks}
+\subsubsection{Completed Tasks}
 
 \begin{adjustwidth}{-1in}{-1in}
     \small
     \begin{longtable}{|p{1.5cm}|p{10cm}|p{2cm}|}
-        \caption{Completed Tasks This Semester}
+        \caption{Completed Tasks and Effort Estimation}
         \label{tab:completed_tasks}                                                                                                                                                                                                                                   \\
         \hline
-        \textbf{Task ID} & \textbf{Description}                                                                                                                                                                                                        & \textbf{Hours} \\
+        \textbf{ID} & \textbf{Description}                                                                                                                                                                                                        & \textbf{Hours} \\
         \hline
         \endfirsthead
-
-        \multicolumn{3}{c}%
-        {{\bfseries Table \thetable\ (continued)}}                                                                                                                                                                                                                   \\
+        \multicolumn{3}{c}{{\bfseries Table \thetable\ (continued)}} \\
         \hline
-        \textbf{Task ID} & \textbf{Description}                                                                                                                                                                                                        & \textbf{Hours} \\
+        \textbf{ID} & \textbf{Description}                                                                                                                                                                                                        & \textbf{Hours} \\
         \hline
         \endhead
-
         \hline
         \endfoot
-
         \hline
         \endlastfoot
 
-        PP-1              & Deciding research topic                                                                                                                                                                                                         & 5             \\
+        PP-1              & Research topic selection and definition                                                                                                                                                                                                         & 5             \\
         \hline
-        PP-2              & Refining research topic                                                                                                                                                                                                         & 10             \\
+        PP-2              & Refining research objectives and scope                                                                                                                                                                                                         & 10             \\
         \hline
-        LR-1              & Background study on LLM                                                                                                                                                                                                         & 8             \\
+        LR-1              & Background study on LLM architectures and evaluation                                                                                                                                                                                                         & 8             \\
         \hline
-        DOC-1             & D1 Research Document                                                                                                                                                                                                         & 15             \\
+        DOC-1             & D1 Research Document preparation                                                                                                                                                                                                         & 15             \\
         \hline
-        EXP-1             & Experimenting with local LLM and agentic framework                                                                                                                                                                                                         & 12             \\
+        EXP-1             & Initial experimentation with local LLMs (Ollama)                                                                                                                                                                                                         & 12             \\
         \hline
-        LR-2              & Research paper studying                                                                                                                                                                                                         & 25             \\
+        LR-2              & Literature review of customer satisfaction metrics                                                                                                                                                                                                         & 25             \\
         \hline
-        FP-1              & Feasibility prototype                                                                                                                                                                                                         & 10             \\
+        FP-1              & Feasibility prototype development                                                                                                                                                                                                         & 10             \\
         \hline
-        DOC-2             & Ethics form                                                                                                                                                                                                         & 3             \\
+        DOC-2             & Ethical approval and documentation                                                                                                                                                                                                         & 3             \\
         \hline
-
     \end{longtable}
 \end{adjustwidth}
 
@@ -250,78 +245,65 @@ This section documents the tasks accomplished during the current semester.
     \end{ganttchart}
 \end{adjustwidth}
 
-\subsection{Analysis of Risk}
+\subsection{Risk Analysis and Mitigation}
 
-with appropriate mitigation plans for the project.
+This section identifies potential technical and procedural risks associated with the project, alongside proactive mitigation strategies.
 
 \small
 \begin{longtable}{|p{4cm}|p{2cm}|p{1.5cm}|p{7cm}|}
-    \caption{Risk Analysis}
+    \caption{Project Risk Assessment}
     \label{tab:risk_analysis}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             \\
-
     \hline
-    \textbf{Risk Description}                                                                                                                         & \textbf{Probability} & \textbf{Impact} & \textbf{My Mitigation Plan}                                                                                                                                                                                                                                                                                                                                        \\
+    \textbf{Risk}                                                                                                                         & \textbf{Prob.} & \textbf{Impact} & \textbf{Mitigation Strategy}                                                                                                                                                                                                                                                                                                                                        \\
     \hline
     \endfirsthead
-
-    \multicolumn{4}{c}%
-    {{\bfseries Table \thetable\ (continued)}}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            \\
+    \multicolumn{4}{c}{{\bfseries Table \thetable\ (continued)}} \\
     \hline
-    \textbf{Risk Description}                                                                                                                         & \textbf{Probability} & \textbf{Impact} & \textbf{My Mitigation Plan}                                                                                                                                                                                                                                                                                                                                        \\
+    \textbf{Risk}                                                                                                                         & \textbf{Prob.} & \textbf{Impact} & \textbf{Mitigation Strategy}                                                                                                                                                                                                                                                                                                                                        \\
     \hline
     \endhead
-
-    \hline \multicolumn{4}{r}{{Continued on next page}}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   \\
-    \endfoot
-
     \hline
     \endlastfoot
 
-    % Technical Risks
-    \multicolumn{4}{|l|}{\textbf{Technical Risks}}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        \\
+    \multicolumn{4}{|l|}{\textbf{Technical Risks}} \\
     \hline
-    The "LLM-as-judge" proves inconsistent or unreliable. & Medium               & High            & \textbf{My Mitigation:} I will start with small-scale validation experiments, comparing LLM-judge outputs against my own evaluations on a small subset of data to measure correlation. \textbf{My Contingency Plan:} If correlation is low, I will pivot to a more structured evaluation approach or use the LLM to assist my evaluation rather than fully automating it. \\
+    LLM-as-judge inconsistency & Medium & High & Pilot testing with manual spot-checks to verify correlation with human judgment. \\
     \hline
-    The generated synthetic data is low-quality or repetitive.          & Medium               & Medium          & \textbf{My Mitigation:} I will refine the data generation prompts iteratively, introduce mechanisms to ensure diversity in the generated questions (e.g., by providing varied examples in the prompt), and manually review samples of the generated data.                                                                                                                   \\
+    Synthetic data repetition & Medium & Medium & Refine generation prompts with negative constraints and temperature adjustments. \\
     \hline
-    My local hardware (e.g., insufficient VRAM) is not powerful enough to run the chosen LLMs efficiently.    & Medium                  & Medium            & \textbf{My Mitigation:} My computer has good specifications for running LLMs. \textbf{My Contingency Plan:} If my local hardware proves insufficient, I have access to the university's high-performance GPU resources which provide substantial computational power for model-intensive tasks.                                                                                        \\
+    Hardware limitations & Low & Medium & The local development machine (32GB RAM) meets requirements for CPU-based inference of 8b models. \\
     \hline
-    I encounter unexpected software/library compatibility issues or environmental setup complexities. & Low & Medium & \textbf{My Mitigation Plan:} Initial testing has already verified software compatibility. I maintain a detailed setup guide for my development environment, use a virtual environment (like `venv` or `conda`) to manage dependencies, and keep a `requirements.txt` file to lock package versions. \\
-    \hline
-    I face challenges in interpreting or debugging the nuanced outputs and reasoning of the LLMs. & Medium & Medium & \textbf{My Mitigation Plan:} I will create a personal log of diverse LLM outputs and their interpretations to build my intuition. I will also schedule sessions with my peers to collaboratively debug and better understand the LLM's behavior. \\
+    Environment setup complexity & Low & Medium & Maintain a virtual environment (\texttt{venv}) and a locked \texttt{requirements.txt} for dependency parity. \\
     \hline
 
-    % Project Management Risks
-    \multicolumn{4}{|l|}{\textbf{Project Management Risks}}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               \\
+    \multicolumn{4}{|l|}{\textbf{Project Management Risks}} \\
     \hline
-    The time required for implementation and experimentation is underestimated.                                    & High                 & High            & \textbf{My Mitigation:} I will follow the detailed task breakdown and set realistic deadlines for each subtask. I will prioritize a Minimum Viable Product (MVP) that fulfills the core objectives, leaving secondary features for later.                                                                                                                                   \\
+    Effort underestimation & High & High & Adhere to a modular task breakdown and prioritize the Minimum Viable Product (MVP). \\
     \hline
-    Scope creep occurs, with new features being added late in the project.                 & Medium               & High            & \textbf{My Mitigation:} I will adhere strictly to the defined functional requirements and objectives. Any proposed changes will be formally discussed with my supervisor and evaluated against the project timeline.                                                                                                                                                                    \\
+    Scope creep & Medium & High & Adhere strictly to the defined functional requirements and research objectives. \\
     \hline
-    I struggle with LaTeX and academic writing conventions. & Medium & Medium & \textbf{My Mitigation Plan:} I will find and utilize online LaTeX templates and tutorials early in the project. To improve my writing, I will make use of the university's writing support services and ask my peers for feedback and proofreading. \\
-    \hline
-    I face a lack of effective communication or timely feedback from my project supervisor. & Low & High & \textbf{My Mitigation Plan:} My supervisor provides good guidance and support. I will maintain clear communication protocols and be proactive in scheduling regular check-ins to ensure I get the feedback and clarification needed to stay on track. \\
+    Writing & Medium & Medium & Utilize institutional support services and early peer feedback for draft reviews. \\
     \hline
 
-    % Personal Risks
-    \multicolumn{4}{|l|}{\textbf{Personal Risks}}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         \\
+    \multicolumn{4}{|l|}{\textbf{Personal Risks}} \\
     \hline
-    Overlapping deadlines and a heavy workload from other courses reduce the time available for the project.                                 & High                 & High            & \textbf{My Mitigation:} I will use a detailed calendar to plan and allocate time for all academic commitments. I will break down project tasks into smaller, manageable chunks that can be completed in shorter work sessions.                                                                                                                                              \\
+    Academic workload & High & High & Allocate dedicated project slots in the weekly schedule to maintain steady progress. \\
     \hline
-    I experience stress or burnout from academic pressure. & High                 & High            & \textbf{My Mitigation:} I will maintain a sustainable work schedule with regular breaks and practice stress-management techniques. \textbf{My Contingency Plan:} If my productivity is significantly impacted, I will discuss re-scoping the project with my supervisor to focus on the most critical deliverables.                                                                                        \\
+    Stress/Burnout & High & High & Follow a sustainable work schedule with regular breaks. Maintain communication with supervisor for early re-scoping if necessary. \\
     \hline
 \end{longtable}
 
-\subsection{PLES}
+\subsection{PLES Analysis}
 
 \subsubsection{Professional}
-This research adheres to the BCS Code of Conduct, specifically the principles of public interest, professional competence, and duty to relevant authority. All sources, including datasets, software libraries, and foundation models, are cited according to academic standards. The methodology is documented in sufficient detail to allow replication by other researchers. The research maintains integrity by acknowledging limitations and avoiding claims beyond what the data supports.
+This research adheres to the BCS Code of Conduct. All external resources, including software libraries and foundation models, are cited. The methodology is documented to ensure reproducibility, and the project maintains professional integrity by explicitly stating the limitations of automated evaluation.
 
 \subsubsection{Legal}
-The project uses only synthetic data generated for this research. No personal information is collected or processed. This approach eliminates concerns related to GDPR and other data protection regulations. All third-party models and tools are used in accordance with their respective licenses. The copyright status of LLM-generated content remains an open legal question, as current frameworks do not clearly address AI-generated works. This research does not claim copyright over generated content but treats it as experimental output for evaluation purposes. The training data of foundation models may contain copyrighted material, which raises questions about derivative works that are beyond the scope of this project.
+The project utilizes only synthetic data, eliminating GDPR concerns related to personal information. Third-party models are used in accordance with their respective licenses. While the copyright status of AI-generated content remains an evolving area of law, this research treats such content as experimental output rather than proprietary intellectual property.
 
 \subsubsection{Ethical}
-Language models may contain biases related to gender, culture, or other factors. While bias detection is not the focus of this research, the presence of such biases in generated content is acknowledged. The use of an LLM as an evaluator raises questions about the objectivity of automated assessment. These limitations are documented in the evaluation framework. The research follows responsible AI principles by prioritizing transparency, documenting potential harms, and avoiding deployment in real customer service contexts without further validation. The environmental cost of training and running large models is recognized, though minimizing computational resources is not a primary objective of this research.
+The project acknowledges the potential for inherent biases in foundation models. The evaluation framework documents these limitations rather than claiming absolute objectivity. The research follows responsible AI principles by prioritizing transparency and avoiding deployment in production environments without further human-in-the-loop validation.
 
 \subsubsection{Social}
-Customer support automation affects employment in service sectors. This research examines the technical capabilities of LLMs in this domain. Understanding these capabilities is necessary for organizations and workers to make informed decisions about technology adoption. The deployment of automated systems may create accessibility barriers for users who lack digital literacy or prefer human interaction. Conversely, LLM-based systems could improve access to support for users with disabilities if designed appropriately. The concentration of LLM development in large technology companies raises concerns about power asymmetries and the potential for these tools to reinforce existing inequalities in service quality across different customer segments.
+Automation in customer support impacts employment and service accessibility. This research provides technical insight into the reliability of such systems, informing organizational decisions on technology adoption. The work considers the social implications of AI, including potential accessibility barriers and power asymmetries in the technology sector.
+

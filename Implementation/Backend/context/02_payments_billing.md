@@ -1,25 +1,25 @@
-# Payments & Billing
+# Financial Policy: Transactional Protocols & Billing Standards
 
-## Payment Methods
-### Accepted Credit & Debit Cards
-We accept major credit and debit cards, including Visa, Mastercard, American Express, and Discover. Your card will be charged once your order has been confirmed. All transactions are processed through our secure payment gateway to ensure your information is protected.
+## Section 1: Payment Instrumentation & Authorization
+### 1.1 Acceptable Tender & Card Processing
+The Aura Gadget Store maintains a PCI DSS-compliant gateway for the authorization of credit and debit instruments. Supported issuers include Visa, Mastercard, American Express, and Discover. Transactional authorization occurs at the "Order Finalization" stage; funds are captured upon confirmation of the request.
 
-### Digital Wallets (PayPal, Apple Pay, etc.)
-For your convenience, we also support popular digital wallets. You can use PayPal, Apple Pay, Google Pay, and Samsung Pay for quick and secure checkouts. Simply select your preferred wallet during the payment step.
+### 1.2 Alternative Payment Methods (APM)
+In addition to conventional banking instruments, the platform supports E-Wallet integrations via PayPal, Apple Pay, Google Pay, and Samsung Pay. Users utilizing APMs are subject to the underlying terms and conditions of the respective provider's service agreement.
 
-### Buy Now, Pay Later Options
-Aura Gadget Store partners with Klarna and Afterpay to offer flexible payment options. Depending on your eligibility, you can split your purchase into four interest-free payments or choose to pay later within 30 days.
+### 1.3 Deferred Payment Facilities (BNPL)
+Deferred payment options are provisioned via third-party financing partners, including Klarna and Afterpay. Eligibility is determined via a real-time soft credit inquiry. Users may opt for an interest-free "Pay in 4" installment structure or a "Pay in 30" (net-30) deferred billing cycle, subject to the partner's internal underwriting criteria.
 
-## Billing & Invoices
-### Resolving Billing Disputes & Double Charges
-If you notice a double charge or have a billing dispute, please contact our support team immediately with your order number and a screenshot of the transaction. We will investigate the issue and process a refund if an error has occurred.
+## Section 2: Fiscal Documentation & Dispute Mitigation
+### 2.1 Receipting & Invoicing Procedures
+Upon successful transaction completion, an official fiscal invoice is generated and transmitted to the primary electronic mail address on file. Historical transactional documentation remains accessible for download via the "Account Ledger" (Order History) for a minimum of seven (7) years.
 
-### Requesting Official Invoices/Receipts
-Official invoices and receipts are automatically sent to your registered email address once your order has been processed. You can also download them at any time from your account's 'Order History' section.
+### 2.2 Billing Dispute Protocols
+Should a customer identify a discrepant or duplicate charge, they must submit a "Dispute Ticket" inclusive of the unique Transaction ID and verifiable evidence (e.g., banking portal screenshot). Aura Gadget Store reserves a fourteen (14) day window to investigate and reconcile the ledger before issuing an adjustment or reversal.
 
-## Promotions & Credits
-### Applying Coupon Codes
-You can apply coupon codes at the 'Checkout' page. Enter your code into the 'Promotion Code' field and click 'Apply'. Only one coupon code can be used per order, and certain exclusions may apply to promotional offers.
+## Section 3: Value Redemptions & Stored Value Instruments (SVI)
+### 3.1 Promotional Discount Logic (Coupons)
+Promotional codes are redeemable at the "Checkout" node. System logic enforces a "Single-Use Policy" (one code per transaction) and automatically excludes items categorized as "Limited Edition" or "Final Sale."
 
-### Checking & Using Gift Card Balances
-To check your gift card balance, visit the 'Gift Cards' section in your account. To use a gift card, enter the code at the checkout page. If the gift card balance is less than the total order amount, you will need to pay the remaining balance using another payment method.
+### 3.2 Stored Value Instruments (Gift Cards)
+Gift cards are classified as Stored Value Instruments. Balance inquiries are performed via the "Digital Wallet" section of the user profile. In the event of a partial balance redemption, the customer is required to fulfill the remaining fiscal obligation using an authorized secondary payment instrument.

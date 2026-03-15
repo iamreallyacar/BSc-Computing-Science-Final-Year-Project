@@ -1,162 +1,109 @@
 \section{Implementation}
 \label{cha:imp}
 
-This chapter details the implementation of the automated evaluation framework designed in the Methodology. It describes the software architecture, the development environment, and the implementation of the core modules: data management, generation pipeline, and the evaluation engine.
+This chapter describes the technical realization of the automated evaluation framework. It details the software architecture, the local development environment, and the implementation of the core modules for data management, synthetic generation, and the evaluation engine.
 
-\subsection{System Overview and Technology Stack}
+\subsection{System Architecture and Technology Stack}
 
-The system is implemented as a modular full-stack application designed to run locally, ensuring data privacy and eliminating the need for paid API credits. The core technology stack includes:
+The system is a modular full-stack application designed for local execution to ensure data privacy and minimize latency.
 
 \begin{itemize}
-    \item \textbf{Backend:} Python 3.12, using \texttt{FastAPI} for serving data and \texttt{SQLModel} for database management.
-    \item \textbf{LLM Backend:} \texttt{Ollama}, a local inference engine, is used to host and serve the Large Language Models (specifically Llama 3.1 8b).
-    \item \textbf{Frontend:} A modern web dashboard built with \texttt{React} (TypeScript) and \texttt{Vite}.
-    \item \textbf{Visualization:} \texttt{D3.js} is used for custom, interactive data visualizations (e.g., Radar charts and heatmaps) to represent evaluation profiles.
-    \item \textbf{Database:} \texttt{SQLite} is used for persistence, storing the complete evaluation dataset in a relational format.
+    \item \textbf{Backend:} Python 3.12 using \texttt{FastAPI} for API services and \texttt{SQLModel} (SQLAlchemy wrapper) for database abstraction.
+    \item \textbf{Inference Engine:} \texttt{Ollama} hosts the Llama 3.1 8b instruct model locally.
+    \item \textbf{Frontend:} A web dashboard built with \texttt{React} (TypeScript) and \texttt{Vite}.
+    \item \textbf{Visualization:} \texttt{D3.js} renders interactive radar charts and heatmaps for evaluation profiles.
+    \item \textbf{Database:} \texttt{SQLite} provides relational persistence for the evaluation dataset.
 \end{itemize}
 
-\subsection{Development Environment and System Startup}
+\subsection{Development Environment and Networking}
 
-To ensure reproducibility and ease of deployment across different local environments (including remote access via Tailscale), the system follows a specific configuration and startup procedure.
+The system requires Python 3.12+ and Node.js v20+. Dependencies are managed via a virtual environment (\texttt{venv}) and \texttt{npm}.
 
-\subsubsection{Environment Configuration}
-The system requires Python 3.12+ and Node.js (v20+). A Python virtual environment (\texttt{venv}) is used to isolate backend dependencies, which are managed via \texttt{requirements.txt}. Frontend dependencies are managed using \texttt{npm}.
-
-\subsubsection{Network and Connectivity}
-A critical implementation detail for cross-device accessibility is the network binding and Cross-Origin Resource Sharing (CORS) configuration. 
+\subsubsection{Remote Access and CORS}
+To facilitate testing across different devices (e.g., mobile preview via Tailscale), the following network configurations are implemented:
 \begin{itemize}
-    \item \textbf{Binding:} Both the FastAPI backend and the Vite development server are configured to bind to \texttt{0.0.0.0} rather than \texttt{localhost}. This allows the services to be reachable via the machine's Tailscale IP address from other authorized devices on the private network.
-    \item \textbf{CORS:} The backend implements a permissive CORS policy (\texttt{allow\_origins=["*"]}) during development to facilitate communication between the frontend (on port 5173) and the backend API (on port 8000) when accessed via different hostnames.
+    \item \textbf{Service Binding:} The FastAPI and Vite servers bind to \texttt{0.0.0.0}, making them accessible via the machine's Tailscale IP address.
+    \item \textbf{CORS Policy:} The backend implements a permissive Cross-Origin Resource Sharing (CORS) policy to allow communication between the frontend (port 5173) and the API (port 8000) across different hostnames.
 \end{itemize}
 
 \subsubsection{Startup Procedure}
-The system is designed to run as two concurrent processes. To maintain a stable connection for remote evaluation via Tailscale, the following startup procedure is implemented:
+The system runs as two concurrent processes:
 \begin{enumerate}
-    \item \textbf{Backend:} The FastAPI server is started as a Python module to correctly handle the project's internal package structure and relative imports: \\ 
-    \texttt{python3 -m Backend.server}
-    \item \textbf{Frontend:} The Vite development server is started in a non-interactive environment using the \texttt{CI=true} flag. This prevents the process from suspending when moved to the background in a non-TTY shell: \\ 
-    \texttt{CI=true npm run dev -- --host 0.0.0.0 --port 5173}
+    \item \textbf{Backend:} Started as a Python module to handle relative imports: \texttt{python3 -m Backend.server}.
+    \item \textbf{Frontend:} Started with the \texttt{CI=true} flag to ensure non-interactive background execution during remote SSH sessions: \texttt{CI=true npm run dev -- --host 0.0.0.0 --port 5173}.
 \end{enumerate}
 
-\subsection{Implementation Challenges and Solutions}
+\subsection{Implementation Challenges}
 
-During the development and deployment phase, several technical challenges regarding state management and process isolation were encountered and resolved.
+Two primary technical challenges were addressed during development:
 
-\subsubsection{Cross-Session Object Persistence}
-A significant challenge in the interactive Sandbox mode was the collision of database sessions. When an answer generated in the FastAPI request session was passed to the evaluation engine (which initially attempted to create its own internal session), SQLAlchemy raised an \texttt{InvalidRequestError}, as the object was already "attached" to a different identity. This was resolved by implementing a \texttt{merge()} strategy in \texttt{evaluators.py}. This allows the evaluator to safely reconcile the state of an existing answer object with its current database transaction, regardless of the object's origin.
+\subsubsection{Database Session Collisions}
+In the interactive Sandbox mode, a collision occurred between the FastAPI request session and the evaluation engine's internal session, resulting in an \texttt{InvalidRequestError}. This was resolved by implementing a \texttt{merge()} strategy in \texttt{evaluators.py}, allowing the evaluator to reconcile the state of existing objects with the current database transaction.
 
-\subsubsection{Non-Interactive Background Execution}
-As the system is often managed via remote CLI environments, the Vite development server's default behavior of requesting user input for port collisions or network visibility caused the process to suspend (SIGTTOU) when backgrounded. By enforcing a Continuous Integration (\texttt{CI=true}) environment variable and using proper process decoupling, the frontend was made resilient to background execution, ensuring the dashboard remains reachable for remote mobile testing.
+\subsubsection{Process Isolation in Remote Shells}
+The Vite server's default interactive prompts caused process suspension (\texttt{SIGTTOU}) when backgrounded in non-TTY environments. Enforcing a \texttt{CI=true} environment variable suppressed these prompts, ensuring continuous service availability during remote testing.
 
-\subsection{Project Structure}
+\subsection{Module Overview}
 
-The application follows a standard modular Python project structure, organized to separate concerns between data handling, business logic, and user interaction. The key components are:
-
+The codebase is organized into functional modules:
 \begin{itemize}
-    \item \texttt{main.py}: The entry point of the CLI application.
-    \item \texttt{config.py}: Centralized configuration for model names, file paths, and active metrics.
-    \item \texttt{database.py} \& \texttt{models.py}: Database schema definitions and session management.
-    \item \texttt{data\_manager.py}: Utilities for file I/O and data export.
-    \item \texttt{llm\_client.py}: Interface for communicating with the Ollama API.
-    \item \texttt{generators.py}: Logic for generating the 1:3:21 synthetic dataset.
-    \item \texttt{evaluators.py}: The core LLM-as-judge evaluation logic using chain-of-thought prompts.
+    \item \texttt{main.py}: CLI entry point.
+    \item \texttt{database.py} \& \texttt{models.py}: Schema definitions and relational mappings.
+    \item \texttt{llm\_client.py}: Abstraction for the Ollama HTTP API.
+    \item \texttt{generators.py}: Logic for the 1:3 synthetic data expansion.
+    \item \texttt{evaluators.py}: The LLM-as-judge engine using CoT prompts.
 \end{itemize}
 
-\subsection{Data Management Layer}
+\subsection{Data Management and Persistence}
 
-The data management layer is responsible for the persistence and retrieval of all data and files, from raw inputs to final evaluation reports.
-
-\subsubsection{Database Schema}
-The system uses a relational schema defined in \texttt{models.py} to track the relationships between contexts, questions, answers, and evaluations. This ensures referential integrity—for example, ensuring that an evaluation cannot exist without a corresponding answer.
-
-\subsubsection{Context Loading}
-The \texttt{DataManager} class handles the ingestion of mock business data. It recursively scans the \texttt{context/} directory for Markdown files, allowing the knowledge base to be easily expanded by simply adding new files.
-
-\subsection{LLM Client Interface}
-
-To decouple the application logic from the specific details of the inference engine, the \texttt{LLMClient} class wraps the HTTP communication with the Ollama API. This abstraction handles:
-\begin{itemize}
-    \item Constructing the JSON payloads for the API.
-    \item Managing timeouts and connection errors gracefully.
-    \item providing a clean `query()` method that other modules use to get text completions.
-\end{itemize}
+The system uses a relational schema to maintain referential integrity between contexts, questions, answers, and evaluations. The \texttt{DataManager} class handles recursive file ingestion from the \texttt{context/} directory, allowing for dynamic knowledge base expansion.
 
 \subsection{Generation Pipeline}
 
-The generation pipeline, implemented in \texttt{generators.py}, manages the generation of a diverse synthetic dataset designed to test the evaluator's robustness. For every question, the system generates three answer types and seven evaluations, resulting in a deterministic \textbf{1:3:21} dataset expansion ratio.
+The pipeline in \texttt{generators.py} manages the \textbf{1:3} expansion of the dataset (Best, Vague, and Incorrect answers for every question).
 
-\subsubsection{Question Generation Strategies}
-The system iterates through each loaded context document and generates a 50/50 split of question types:
-\begin{itemize}
-    \item \textbf{Answerable Questions:} The model is prompted to generate questions that can be explicitly answered using the provided text.
-    \item \textbf{Unanswerable Questions:} The model is prompted to generate questions that appear relevant to the domain but cannot be answered using the provided context. This tests the system's ability to handle hallucinations.
-\end{itemize}
+\subsubsection{Adversarial Question Generation}
+The system generates a 50/50 split of \textbf{Answerable} and \textbf{Unanswerable} questions. The latter serves as an adversarial test to evaluate the model's resistance to hallucinations when grounded in incomplete information.
 
-\subsubsection{Answer Generation Strategies}
-To ensure the evaluation metric can distinguish between different levels of quality, the system generates three types of answers for every question:
+\subsubsection{Answer Variants}
+To test the judge's discriminatory accuracy, three answer variants are produced for every question:
 \begin{itemize}
-    \item \textbf{Best Answer:} The model attempts to provide the most accurate and helpful response possible.
-    \item \textbf{Vague Answer:} The model is instructed to be technically safe but unhelpful.
-    \item \textbf{Incorrect Answer:} The model is explicitly instructed to provide factually wrong information or hallucinations.
+    \item \textbf{Best:} High-fidelity, grounded response.
+    \item \textbf{Vague:} Technically safe but uninformative (e.g., "Refer to the policy").
+    \item \textbf{Incorrect:} Intentionally hallucinatory or factually wrong.
 \end{itemize}
-This strategy creates a ground truth where the "Best" answers should score highly, while "Vague" and "Incorrect" answers should receive progressively lower scores, allowing for a rigorous assessment of the LLM-as-judge's performance.
 
 \subsection{Evaluation Engine}
 
-The evaluation engine (\texttt{evaluators.py}) implements the "LLM-as-a-Judge" methodology.
+The engine (\texttt{evaluators.py}) implements the LLM-as-judge logic using the Llama 3.1 8b model.
 
-\subsubsection{Prompt Engineering and Formatting Constraints}
-To ensure reliable performance from the Llama 3.1 8b model, the prompts were engineered with specific technical constraints:
+\subsubsection{Prompt Engineering Constraints}
+To maximize instruction-following, prompts utilize:
 \begin{itemize}
-    \item \textbf{Imperative Mood:} All instructions were rewritten as direct commands, as per standard technical documentation style guides, to maximize instruction-following accuracy.
-    \item \textbf{Strict Delimiters:} The evaluation prompts utilize distinct Markdown headers (e.g., \texttt{\#\#\# Final Score \#\#\#}) to prevent the model from accidentally merging qualitative justifications with numerical scores.
-    \item \textbf{Negative Constraints:} To eliminate conversational "filler," the generation prompts explicitly forbid preambles, forcing the model to output only the target data.
+    \item \textbf{Imperative Mood:} Direct commands to reduce ambiguity.
+    \item \textbf{Structural Delimiters:} Explicit Markdown headers (e.g., \texttt{\#\#\# Final Score \#\#\#}) to facilitate parsing.
+    \item \textbf{Negative Constraints:} Forbidding preambles to minimize conversational filler in the output.
 \end{itemize}
 
-\subsubsection{Scoring Logic}
-For each generated answer, the evaluator iterates through the active metrics (Relevance, Accuracy, Completeness, etc.). For every answer, **seven evaluations** are performed. 
- It constructs a dynamic prompt containing:
-\begin{enumerate}
-    \item The scoring rubric for that specific metric.
-    \item The question, answer, and reference context.
-    \item Instructions to think step-by-step (Chain of Thought).
-\end{enumerate}
+\subsubsection{Result Extraction}
+The system uses Regular Expressions (Regex) to extract numerical scores and textual justifications from the model's free-text output. Error handling ensures that parsing failures are logged without terminating the evaluation pipeline.
 
-\subsubsection{Result Parsing}
-Since LLMs generate free text, the system uses robust Regular Expressions (Regex) to parse the model's output. It extracts the numerical score (1-5) and the textual justification. If parsing fails, the system records the error without crashing the entire pipeline.
+\subsection{User Interface and Visualization}
 
-\subsection{Interactive Evaluation Interface}
+The web dashboard provides an interface for the SQLite database and the real-time Sandbox.
 
-The interactive interface is implemented as a modern web dashboard that provides a window into the SQLite database.
+\subsubsection{Frontend Architecture}
+Built with React and TypeScript, the dashboard includes a \textbf{Question Gallery} for comparing answer variants and a \textbf{Sandbox View} for live manual testing.
 
-\subsubsection{Backend API (FastAPI)}
-To serve the evaluation data to the frontend, a RESTful API was developed using \texttt{FastAPI}. This layer:
+\subsubsection{D3.js Visualizations}
 \begin{itemize}
-    \item Exposes endpoints for retrieving context files, questions, answers, and the associated evaluation profiles.
-    \item Provides a real-time endpoint for manual testing, which triggers the generation and evaluation pipeline upon receiving a user's question.
-    \item Leverages the existing \texttt{SQLModel} definitions to ensure consistent data structures between the CLI and the web interface.
+    \item \textbf{Radar Charts:} Display the seven-axis evaluation profile for individual answers.
+    \item \textbf{Heatmaps:} Visualize score distributions across the entire dataset to identify evaluation biases.
 \end{itemize}
 
-\subsubsection{Frontend Architecture (React + TypeScript)}
-The user interface is built as a single-page application (SPA) using \texttt{React} and \texttt{TypeScript}. This ensures type safety throughout the data flow from the API to the UI components. Key components include:
-\begin{itemize}
-    \item \textbf{Context Browser:} A sidebar for filtering the dataset by original business document.
-    \item \textbf{Question Gallery:} A master-detail view that displays the three-answer expansion (Best, Vague, Incorrect) for each question.
-    \item \textbf{Sandbox View:} A dedicated interface for manual input, allowing users to trigger a live generation and evaluation of a specific customer inquiry.
-\end{itemize}
+\subsection{Requirements Traceability}
 
-\subsubsection{Data Visualization (D3.js)}
-To make the multi-dimensional evaluations interpretable, \texttt{D3.js} is used to generate custom visualizations:
-\begin{itemize}
-    \item \textbf{Radar Chart:} For every answer, a seven-axis radar chart is generated to represent the scores across Relevance, Accuracy, Completeness, Coherence, Clarity, Empathy, and Safety. This allows for immediate visual comparison of answer quality.
-    \item \textbf{Metric Distribution Heatmap:} An interactive visualization that shows the frequency of scores (1-5) across the entire dataset, helping to identify biases in the LLM-as-judge.
-\end{itemize}
-
-\subsection{Command Line Interface (CLI)}
-The user interacts with the system via \texttt{main.py}. The CLI provides arguments to control the execution flow, such as \texttt{--limit} for testing with a smaller dataset and \texttt{--output} for specifying custom report filenames. Real-time feedback is provided via progress bars, keeping the user informed of the system's status during the potentially long-running generation and evaluation phases.
-
-\subsection{Requirements Traceability Matrix}
-To ensure the implementation aligns with the research objectives defined in the methodology, a Requirements Traceability Matrix (RTM) was developed. This matrix maps the core functional requirements to the specific software modules and files in the implementation.
+The implementation's alignment with methodology is verified via a Requirements Traceability Matrix (Table~\ref{tab:rtm}).
 
 \begin{table}[h]
 \centering
@@ -165,16 +112,15 @@ To ensure the implementation aligns with the research objectives defined in the 
 \small
 \begin{tabular}{|p{1.5cm}|p{6.5cm}|p{4.5cm}|}
 \hline
-\textbf{Req. ID} & \textbf{Functional Requirement} & \textbf{Implementation Module} \\ \hline
-\textbf{FR-1} & Synthetic Question Generation (Answerable \& Unanswerable) & \texttt{generators.py} \\ \hline
-\textbf{FR-2} & Three-tier Answer Generation (Best, Vague, Incorrect) & \texttt{generators.py} \\ \hline
-\textbf{FR-3} & LLM-as-Judge Evaluation via Chain-of-Thought & \texttt{evaluators.py} \\ \hline
-\textbf{FR-4} & Multi-dimensional Scoring (7 Metrics with 5-point Rubrics) & \texttt{evaluators.py}, \texttt{config.py} \\ \hline
-\textbf{FR-5} & Automated Score and Justification Extraction (Regex) & \texttt{evaluators.py} \\ \hline
-\textbf{FR-6} & Relational Data Persistence (Contexts, Q\&A, Evals) & \texttt{models.py}, \texttt{database.py} \\ \hline
-\textbf{FR-7} & Dataset Export (CSV, JSON Statistics) & \texttt{data\_manager.py} \\ \hline
-\textbf{FR-8} & Interactive Evaluation Dashboard (React/D3.js) & \texttt{Frontend/src/} \\ \hline
-\textbf{FR-9} & Real-time Sandbox for Manual Evaluation & \texttt{server.py}, \texttt{SandboxView.tsx} \\ \hline
+\textbf{ID} & \textbf{Requirement} & \textbf{Module} \\ \hline
+FR-1 & Synthetic Question Generation & \texttt{generators.py} \\ \hline
+FR-2 & Three-tier Answer Variants & \texttt{generators.py} \\ \hline
+FR-3 & LLM-as-Judge CoT Evaluation & \texttt{evaluators.py} \\ \hline
+FR-4 & 7-Metric Multi-dimensional Scoring & \texttt{evaluators.py}, \texttt{config.py} \\ \hline
+FR-5 & Automated Data Extraction (Regex) & \texttt{evaluators.py} \\ \hline
+FR-6 & Relational Persistence & \texttt{models.py}, \texttt{database.py} \\ \hline
+FR-7 & Dataset Export (CSV/JSON) & \texttt{data\_manager.py} \\ \hline
+FR-8 & Interactive Dashboard & \texttt{Frontend/src/} \\ \hline
 \end{tabular}
 \end{table}
 
