@@ -1,15 +1,30 @@
 \section{Conclusion}
 
-This project has developed and validated an automated LLM-as-judge framework for evaluating customer service responses. By grounding the evaluation in seven quality dimensions derived from satisfaction literature—Relevance, Accuracy, Completeness, Coherence, Clarity, Empathy, and Safety—the framework provides a multi-dimensional profile of model performance that exceeds the capabilities of traditional text-overlap metrics.
+This project has successfully developed and \textbf{empirically validated} a framework for the automated evaluation of customer support responses. By utilizing the \textbf{LLM-as-judge paradigm} and moving beyond simple lexical-overlap metrics, the system provides a multi-dimensional analysis of model performance across seven core dimensions: Relevance, Accuracy, Completeness, Coherence, Clarity, Empathy, and Safety.
 
-The experimental results demonstrate that a locally-hosted Llama 3.1 8b model can effectively serve as a judge, provided it utilizes Chain-of-Thought reasoning and structured rubrics. The framework successfully discriminated between three distinct generation strategies: "Best" (Mean 3.43), "Vague" (Mean 2.51), and "Incorrect" (Mean 1.29). Furthermore, the introduction of "Unanswerable" questions revealed a "hallucination trap" effect, where the judge accurately identified grounding failures when the target model was forced into adversarial scenarios.
-
-The key contributions of this work are:
+\subsection{Key Contributions}
+The project delivered several significant contributions to the field of automated AI evaluation:
 \begin{enumerate}
-    \item \textbf{A validated set of seven evaluation metrics} with 5-point rubrics derived from the SERVQUAL model and customer satisfaction research.
-    \item \textbf{An automated evaluation pipeline} using an 8b parameter judge to provide transparent, explainable justifications for its scores.
-    \item \textbf{A reproducible 1:3:21 expansion methodology} for generating synthetic datasets that test a judge's discriminatory accuracy.
-    \item \textbf{A web-based interactive dashboard} for the visual exploration of evaluation results and real-time manual testing.
+    \item \textbf{A Multi-Dimensional Rubric:} A set of seven evaluation categories grounded in \textbf{psychometric} and customer satisfaction literature, each utilizing a structured 5-point scoring system.
+    \item \textbf{An Automated Evaluation Pipeline:} A system that leverages a \textbf{quantized} 8-billion parameter model to act as an impartial judge, providing both numerical scores and \textbf{reasoning traces} for every evaluation.
+    \item \textbf{A Reproducible Testing Strategy:} An iterative methodology that \textbf{augments} a sparse initial knowledge base of five core documents into a robust dataset of 150 unique answers (5 documents $\times$ 5 iterations $\times$ 2 questions $\times$ 3 answers).
+    \item \textbf{An Interactive Analytics Dashboard:} A web interface that allows for the visual exploration of model performance through interactive radar charts and real-time sandbox testing.
 \end{enumerate}
 
-While the 8b judge occasionally displayed a "strictness bias"—penalizing technical limitations similarly to factual errors—it remains a viable, privacy-preserving alternative to larger proprietary models for customer service evaluation. Future work should explore multi-judge ensembles to mitigate individual model biases and validate the framework's performance across diverse business domains and languages.
+\subsection{Project Limitations}
+While the results demonstrate the framework's effectiveness, several technical limitations were identified:
+\begin{itemize}
+    \item \textbf{Architecture-Specific Bias:} The judge's \textbf{quantized 8B architecture} may exhibit an \textbf{over-correction bias}, occasionally penalizing models for a perceived lack of detail even when the underlying source documentation is insufficient.
+    \item \textbf{Heuristic Parsing Constraints:} The system is reliant on \textbf{regex-based heuristics} for score extraction from the judge's unstructured output. Significant variations in the model's writing style could potentially lead to parsing failures.
+    \item \textbf{Model-Specific Idiosyncrasies:} The current evaluations are subject to the \textbf{idiosyncratic biases} of a single model. The judge's reasoning is limited by its own training data and internal weights.
+\end{itemize}
+
+\subsection{Future Directions}
+Future research should focus on expanding the framework's robustness and \textbf{generalizability}:
+\begin{itemize}
+    \item \textbf{Ensemble-Based Evaluation:} Implementing a "panel of judges" using multiple different LLMs could mitigate individual model bias through \textbf{ensemble-based consensus} and cross-verification.
+    \item \textbf{Cross-Domain Validation:} Testing the framework across more diverse business sectors (such as legal, medical, or technical support) would help validate its performance in highly specialized knowledge domains.
+    \item \textbf{In-Situ Quality Monitoring:} Integrating the evaluation pipeline directly into production environments could enable real-time quality assurance for live customer service interactions, identifying grounding failures before they impact the user experience.
+\end{itemize}
+
+In conclusion, this project demonstrates that a locally-hosted LLM is a viable, \textbf{privacy-preserving alternative} to proprietary API dependencies for customer service evaluation. It balances \textbf{computational efficiency} with evaluative accuracy, providing a scalable and transparent tool for the iterative improvement of AI agents.

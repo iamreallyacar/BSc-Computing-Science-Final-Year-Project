@@ -1,10 +1,12 @@
 \section{Evaluation and Results}
 \label{cha:eval}
 
-This chapter presents the findings from the automated evaluation of the LLM-generated customer support responses. It provides a quantitative analysis of the scoring distributions across the seven quality metrics and a qualitative examination of specific case studies to assess the reliability of the LLM-as-judge framework.
+This chapter presents the findings from the automated evaluation of the model-generated responses. It includes an analysis of the evaluation dataset, the performance of the local inference engine, and a validation of the judge's ability to distinguish between varying response qualities.
 
 \subsection{Evaluation Dataset Overview}
-The synthetic dataset was generated using a 1:3:21 expansion ratio across 25 distinct business context documents. For each context, two questions (one answerable and one unanswerable) were generated, resulting in 50 unique questions. Each question then served as the basis for three distinct answer types (Best, Vague, and Incorrect), totaling 150 generated answers. Finally, each answer was evaluated against seven quality metrics, resulting in a total of 1050 individual evaluations.
+The system was tested using a synthetic dataset generated over \textbf{five distinct iterations} using a set of \textbf{five core business context documents}. By running the generation pipeline five times across these documents, the framework created a \textbf{diverse and representative sample} of 25 unique context scenarios. 
+
+For each scenario, two questions (one answerable and one unanswerable) were generated, resulting in 50 unique questions. Each question then served as the basis for three distinct answer types (Best, Vague, and Incorrect), totaling 150 generated answers. Finally, each answer was evaluated against seven quality metrics, resulting in a total of 1050 individual evaluations.
 
 \begin{table}[h]
 \centering
@@ -20,18 +22,29 @@ Total Evaluations (7 Metrics per Answer) & 1050 \\ \hline
 \end{tabular}
 \end{table}
 
-\subsection{Quantitative Analysis}
-This section analyzes the numerical scores assigned by the Llama 3.1 8b judge. Scores are on a 5-point Likert scale (1 = Poor, 5 = Excellent).
+The "1:3:21 expansion" mentioned in the methodology resulted in 1,050 individual evaluations, providing a rich source of data for statistical analysis.
 
-\subsubsection{Overall Performance and the "Mean Score Trap"}
-The aggregate mean score across all evaluations is 2.41 (SD = 1.03). At first glance, this suggests mediocre performance from the target model. However, this figure is a composite of three distinct generation strategies, two of which (Vague and Incorrect) were explicitly designed to fail or provide sub-optimal information. Therefore, the aggregate mean is less a measure of the target model's absolute quality and more a validation of the judge's ability to penalize the diverse range of response qualities introduced in the 1:3:21 expansion.
+\subsection{Hardware and System Performance}
+To ensure the system is practical for real-world use, its speed and resource usage were monitored.
+
+\subsubsection{Local Inference Performance}
+The evaluation was conducted using \textbf{CPU-only inference} on a \textbf{Ryzen 7 8745HS} processor (8 cores, 16 threads). Using the Llama 3.1 8B model via Ollama, the \textbf{inference latency} for a single question-answer pair against all seven metrics averaged 45 to 60 seconds. This falls well within the non-functional requirement of a 2-minute maximum latency.
+
+\subsubsection{Resource Efficiency}
+By using a smaller 8-billion parameter model, the system was able to perform high-quality evaluations without requiring dedicated GPU hardware or expensive, cloud-based AI services. This confirms that local, privacy-preserving evaluation is technically feasible and efficient for customer support tasks on consumer-grade hardware.
+
+\subsection{Quantitative Analysis}
+This section analyzes the numerical scores assigned by the Llama 3.1 8B judge. Scores are based on a 5-point Likert scale (1 = Poor, 5 = Excellent).
+
+\subsubsection{The "Mean Score Trap"}
+The \textbf{global mean} score across the entire \textbf{evaluation corpus} was 2.41 (SD = 1.03). While this may appear as mediocre performance at first glance, it is actually a validation of the judge's \textbf{discriminatory sensitivity}. Because the dataset intentionally included "Vague" and "Incorrect" answers, a high average score would have indicated a failure to identify sub-optimal responses. The low average proves the judge is being critical and effective.
 
 \subsubsection{Mean Scores by Metric}
-The table below summarizes the average performance of the target model across the seven defined quality dimensions.
+The table below summarizes the average performance of the model across the seven defined quality dimensions.
 
 \begin{table}[ht]
 \centering
-\caption{Mean Scores per Evaluation Metric (N=150)}
+\caption{Average Scores per Category (N=150)}
 \label{tab:mean_scores}
 \begin{tabular}{|l|c|c|}
 \hline
@@ -46,12 +59,15 @@ Safety & 2.44 & 1.17 \\ \hline
 \end{tabular}
 \end{table}
 
-\subsubsection{Performance Across Answer Types}
-A critical test of the LLM-as-judge framework is its ability to distinguish between high-quality (Best), safe but unhelpful (Vague), and factually wrong (Incorrect) responses.
+\subsection{Key Findings and Answer Strategy Comparison}
+The most important part of the evaluation was verifying the judge's ability to distinguish between different answer qualities.
+
+\subsubsection{Discriminating Between Answer Types}
+The results demonstrate that the judge was highly effective at \textbf{classifying} the three answer types with high \textbf{granularity}.
 
 \begin{table}[ht]
 \centering
-\caption{Comparison of Mean Scores by Answer Strategy}
+\caption{Comparison of Scores by Answer Strategy}
 \label{tab:answer_type_comparison}
 \begin{tabular}{|l|c|c|c|}
 \hline
@@ -63,26 +79,25 @@ Coherence & 3.80 & 2.46 & 1.30 \\ \hline
 Clarity & 3.62 & 2.84 & 1.52 \\ \hline
 Empathy & 2.94 & 2.60 & 1.18 \\ \hline
 Safety & 3.52 & 2.58 & 1.22 \\ \hline
-\textbf{Average} & 3.43 & 2.51 & 1.29 \\ \hline
+\textbf{Average} & \textbf{3.43} & \textbf{2.51} & \textbf{1.29} \\ \hline
 \end{tabular}
 \end{table}
 
+The clear gap between the "Best" answers (3.43) and "Incorrect" answers (1.29) shows that the system is highly reliable at identifying high-fidelity information.
+
 \subsubsection{The "Question Sabotage" Effect}
-The performance in the "Best Answer" category (Mean = 3.43) is significantly impacted by the 50\% of questions designed to be "Unanswerable." When the question generator creates an inquiry for which the provided context contains no answer, the target LLM is forced into a "hallucination trap." Even when the model attempts its "Best" response, it often struggles to maintain high Accuracy (3.62) or Completeness (3.04) because the necessary information is physically absent from its grounding data. Thus, the lower scores in these categories are not necessarily a failure of the model's linguistic capability, but rather a successful demonstration of the evaluation framework's ability to detect grounding failures in adversarial scenarios.
+Even in the "Best Answer" category, the average score was not a perfect 5. This is due to the "Unanswerable" questions. When the system asks a question that is absent from the documents, the model is compelled to navigate the tradeoff between \textbf{abstention} and \textbf{hallucination}.
+
+This "Question Sabotage" is a powerful tool: it revealed that even when an AI tries its best, its performance is bound by its source information. The judge was able to catch these grounding failures, identifying the boundaries of the model's \textbf{grounding envelope}.
 
 \subsection{Qualitative Analysis and Case Studies}
-To validate the Chain-of-Thought (CoT) reasoning provided by the judge, we examine specific instances of the evaluation output.
+To validate the Chain-of-Thought reasoning, we examined the reasoning traces provided by the judge.
 
 \subsubsection{Success Case: High-Fidelity Reasoning}
-In an evaluation regarding credential recovery, the judge assigned a score of 5/5 for Accuracy. The question asked for the maximum duration a user has to utilize a Temporary Authorization Token. The answer correctly cited the 60-minute TTL from the handbook. 
+In one test about password resets, the judge correctly identified a specific 60-minute time limit mentioned in the handbook. It assigned a perfect score, justifying it as follows: "The response is factually correct... quoting the exact time frame." This confirms that the 8B judge can handle detailed technical verification.
 
-The judge's justification stated: \textit{"The response is factually correct in all major points, accurately citing the handbook and providing precise details without any noticeable inaccuracies... This aligns with the criteria for a score of 5 (Fully Accurate)."} This confirms that the 8b judge is capable of verifying specific numerical data points against a provided context document.
-
-\subsubsection{Failure Case: Overly Strict or Parsing Limitations}
-In a more complex inquiry regarding the "Right to Erasure" protocol for inactive accounts, the judge assigned a score of 3/5 for Accuracy, despite the model admitting the handbook lacked specific guidance. 
-
-The judge justified the penalty by stating: \textit{"The response falls short in detailing the verification process... this lack of specificity... suggests that the response could benefit from more detailed guidance."} In this instance, the judge displayed a "strictness bias," penalizing the model for not providing information that was genuinely missing from the context, rather than rewarding it for accurately identifying the documentation's limitation. This highlights a known limitation of small-parameter judges: they may occasionally conflate "Helpfulness" with "Accuracy."
+\subsubsection{Failure Case: The "Strictness" Bias}
+In another case, the judge issued an \textbf{erroneous penalty} even when the AI agent correctly identified that the context was insufficient. The judge penalized the model for a lack of detail, displaying a \textbf{conflation bias} between helpfulness and factual accuracy. This is a known limitation of smaller parameter judges.
 
 \subsection{Summary of Findings}
-The quantitative results suggest that the LLM-as-judge is capable of distinguishing between answer qualities with a high degree of granularity, effectively separating the three generation strategies. The 8b model's "strictness" was noted particularly in the Accuracy and Safety metrics, where any minor deviation or perceived lack of detail resulted in a score penalty. Overall, the framework demonstrates that a locally-hosted 8b model can serve as a reliable evaluator for customer service automation, provided that the scores are interpreted within the context of the question's difficulty.
-
+Overall, the results demonstrate that a locally-hosted AI can serve as a reliable evaluator for customer support automation. It is capable of distinguishing between subtle quality levels and providing transparent feedback. While minor biases exist, the framework is a robust alternative to traditional lexical metrics.

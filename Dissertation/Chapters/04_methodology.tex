@@ -1,7 +1,19 @@
 \section{Methodology}
 \subsection{Context and Objectives}
 
-Online customer support quality directly impacts customer satisfaction and business retention. While Large Language Models (LLMs) offer scalability, they present risks regarding factual accuracy and "hallucinations." Existing research identifies seven quality dimensions: solution quality, service attitude, responsiveness, reliability, empathy, trust, and clarity. However, current automated evaluation methods often rely on text-overlap metrics (e.g., BLEU, ROUGE) which correlate poorly with human judgment. This project develops an automated LLM-as-judge framework to evaluate customer service responses against these dimensions.
+Online customer support quality directly impacts customer satisfaction and business retention. While Large Language Models (LLMs) offer scalability, they present risks regarding factual accuracy and \textbf{model hallucinations}. Existing research identifies seven quality dimensions: solution quality, service attitude, responsiveness, reliability, empathy, trust, and clarity. However, current automated evaluation methods often rely on \textbf{lexical overlap} metrics (e.g., BLEU, ROUGE) which correlate poorly with human judgment. This project develops an automated LLM-as-judge framework to evaluate customer service responses against these dimensions.
+
+\subsection{Proposed Framework}
+
+The framework architecture (Figure~\ref{fig:framework}) consists of a \textbf{deterministic} automated pipeline that transforms raw business documentation into a validated evaluation dataset.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/Framework.jpg}
+    \caption{System architecture showing the data flow between generation and evaluation components.}
+    \label{fig:framework}
+    \Description{System architecture diagram illustrating the flow from documentation to question/answer generation and final LLM-as-judge evaluation.}
+\end{figure}
 
 \subsection{Functional Requirements}
 \begin{adjustwidth}{-1in}{-1in}
@@ -81,18 +93,6 @@ Online customer support quality directly impacts customer satisfaction and busin
     \end{center}
 \end{adjustwidth}
 
-\subsection{Proposed Framework}
-
-The framework architecture (Figure~\ref{fig:framework}) consists of an automated pipeline that transforms raw business documentation into a validated evaluation dataset.
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.9\textwidth]{images/Framework.jpg}
-    \caption{System architecture showing the data flow between generation and evaluation components.}
-    \label{fig:framework}
-    \Description{System architecture diagram illustrating the flow from documentation to question/answer generation and final LLM-as-judge evaluation.}
-\end{figure}
-
 \subsection{Input Preparation}
 This section details the inputs required to define the scope and criteria of the evaluation.
 
@@ -103,10 +103,10 @@ The foundation of the framework is a collection of Markdown files simulating com
 This prompt instructs an LLM to generate inquiries based on the provided context. To reduce stochastic noise and conversational filler, the prompt uses an imperative design with negative constraints, forbidding preambles or introductory text.
 
 \subsubsection{Answer Generation Prompt}
-This prompt guides the target LLM to respond as a customer service agent. It establishes a "closed-world" boundary, explicitly forbidding the use of external knowledge to isolate the model's grounding accuracy.
+This prompt guides the target LLM to respond as a customer service agent. It establishes a \textbf{closed-world assumption}, explicitly forbidding the use of external knowledge to isolate the model's grounding accuracy.
 
 \subsubsection{Evaluation Prompt Library}
-Specialized prompts for each metric (e.g., \texttt{accuracy.md}) use a Chain-of-Thought (CoT) structure. Structural delimiters (e.g., \texttt{\#\#\# Final Score \#\#\#}) are used to ensure the model separates reasoning from the numerical output, which is a common failure mode in smaller parameter models.
+Specialized prompts for each metric (e.g., \texttt{accuracy.md}) use a Chain-of-Thought (CoT) structure. Structural delimiters (e.g., \texttt{\#\#\# Final Score \#\#\#}) are used to ensure the model \textbf{decouples} its latent reasoning from the numerical output, which is a common failure mode in smaller parameter models.
 
 \subsection{Evaluation Framework Definition}
 
@@ -200,25 +200,22 @@ Accuracy assesses factual correctness against the provided context.
 
 \subsection{Data Generation Strategy}
 
-To test the judge's discriminatory capability, the framework uses a \textbf{1:3:21} expansion strategy. For every context document, the system generates:
+To test the judge's discriminatory capability, the framework uses an iterative \textbf{synthetic dataset augmentation} strategy. Over \textbf{five iterations} using a base set of \textbf{five core documents}, the system generates:
 
 \begin{enumerate}
-    \item \textbf{Questions (1 unit):} 50\% Answerable (grounded) and 50\% Unanswerable (to test hallucination resistance).
-    \item \textbf{Answers (3 units):} Three variants for each question:
-        \begin{itemize}
-            \item \textbf{Best:} Optimal, grounded response.
-            \item \textbf{Vague:} Safe but uninformative (e.g., "Check the manual").
-            \item \textbf{Incorrect:} Explicitly wrong or hallucinatory.
-        \end{itemize}
-    \item \textbf{Evaluations (21 units):} Each of the three answers is evaluated against the seven metrics.
+    \item \textbf{Questions (50 units):} For each of the five core documents, 10 unique questions are generated across five iterations. These follow a 50/50 split of Answerable and Unanswerable (to test hallucination resistance).
+    \item \textbf{Answers (150 units):} Three variants (Best, Vague, and Incorrect) are generated for every question.
+    \item \textbf{Evaluations (1,050 units):} Each of the 150 answers is evaluated against the seven multi-dimensional metrics.
 \end{enumerate}
+
+This approach effectively expands a small set of base documents into a robust evaluation dataset, ensuring the judge is tested across a wide variety of scenarios.
 
 \subsection{Evaluation Pipeline}
 
 The final stage involves invoking the LLM-as-judge for each question-answer pair. The judge follows a two-step process:
 \begin{enumerate}
-    \item \textbf{Feature Analysis:} The model identifies specific attributes (e.g., factual consistency, tone).
-    \item \textbf{Scoring and Justification:} The model assigns a score (1-5) and provides a textual rationale based on the analysis.
+    \item \textbf{Feature Extraction:} The model identifies specific attributes (e.g., factual consistency, tone).
+    \item \textbf{Scoring and Justification:} The model assigns a score (1-5) and provides a textual rationale based on the extracted features.
 \end{enumerate}
 This process ensures transparency and allows for auditing the judge's reasoning.
 

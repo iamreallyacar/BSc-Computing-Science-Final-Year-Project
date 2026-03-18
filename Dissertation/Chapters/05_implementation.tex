@@ -1,109 +1,100 @@
 \section{Implementation}
 \label{cha:imp}
 
-This chapter describes the technical realization of the automated evaluation framework. It details the software architecture, the local development environment, and the implementation of the core modules for data management, synthetic generation, and the evaluation engine.
+This chapter explains how the evaluation system was built and how it works. It covers the software used, how the system was set up to run locally, and the specific parts that handle data, answer generation, and evaluation.
 
 \subsection{System Architecture and Technology Stack}
 
-The system is a modular full-stack application designed for local execution to ensure data privacy and minimize latency.
+The system is designed as a modular full-stack application for local execution, ensuring data privacy and low-latency response. It consists of several components that interact to provide the evaluation pipeline:
 
 \begin{itemize}
-    \item \textbf{Backend:} Python 3.12 using \texttt{FastAPI} for API services and \texttt{SQLModel} (SQLAlchemy wrapper) for database abstraction.
-    \item \textbf{Inference Engine:} \texttt{Ollama} hosts the Llama 3.1 8b instruct model locally.
-    \item \textbf{Frontend:} A web dashboard built with \texttt{React} (TypeScript) and \texttt{Vite}.
-    \item \textbf{Visualization:} \texttt{D3.js} renders interactive radar charts and heatmaps for evaluation profiles.
-    \item \textbf{Database:} \texttt{SQLite} provides relational persistence for the evaluation dataset.
+    \item \textbf{Backend:} Built with \texttt{Python 3.12} and \texttt{FastAPI}, this component orchestrates the \textbf{data persistence} and the \textbf{generation heuristics} for the synthetic dataset.
+    \item \textbf{Inference Engine:} Hosts a \textbf{quantized} Llama 3.1 8B \textbf{instruct-tuned} model locally using the \texttt{Ollama} inference framework.
+    \item \textbf{Frontend Dashboard:} A user interface built with \texttt{React} and \texttt{TypeScript} for the visual exploration of evaluation metrics and real-time manual testing.
+    \item \textbf{Visualization:} Utilizes \texttt{D3.js} to render interactive \textbf{radar charts} and \textbf{heatmaps} for multi-dimensional performance analysis.
+    \item \textbf{Database:} A \textbf{relational} \texttt{SQLite} database provides \textbf{referential integrity} between contexts, questions, answers, and their corresponding evaluations.
 \end{itemize}
 
 \subsection{Development Environment and Networking}
 
-The system requires Python 3.12+ and Node.js v20+. Dependencies are managed via a virtual environment (\texttt{venv}) and \texttt{npm}.
+The system requires a modern Python 3.12+ and Node.js v20+ environment. Specific network configurations were implemented to facilitate testing across different network-connected devices.
 
-\subsubsection{Remote Access and CORS}
-To facilitate testing across different devices (e.g., mobile preview via Tailscale), the following network configurations are implemented:
+\subsubsection{Remote Access and Connectivity}
+To allow testing from other devices on the same local network, the following configurations were applied:
 \begin{itemize}
-    \item \textbf{Service Binding:} The FastAPI and Vite servers bind to \texttt{0.0.0.0}, making them accessible via the machine's Tailscale IP address.
-    \item \textbf{CORS Policy:} The backend implements a permissive Cross-Origin Resource Sharing (CORS) policy to allow communication between the frontend (port 5173) and the API (port 8000) across different hostnames.
+    \item \textbf{Service Binding:} The FastAPI and Vite servers are bound to the machine's \textbf{broadcast address} (\texttt{0.0.0.0}), making them accessible via the host's IP address.
+    \item \textbf{CORS Policy:} A permissive Cross-Origin Resource Sharing (CORS) policy was implemented in the backend to ensure the frontend can communicate with the API across different hostnames or ports.
 \end{itemize}
 
-\subsubsection{Startup Procedure}
-The system runs as two concurrent processes:
+\subsubsection{System Deployment}
+The system operates as two concurrent asynchronous processes:
 \begin{enumerate}
-    \item \textbf{Backend:} Started as a Python module to handle relative imports: \texttt{python3 -m Backend.server}.
-    \item \textbf{Frontend:} Started with the \texttt{CI=true} flag to ensure non-interactive background execution during remote SSH sessions: \texttt{CI=true npm run dev -- --host 0.0.0.0 --port 5173}.
+    \item \textbf{Backend API:} Managed as a Python module to handle relative imports and asynchronous request processing.
+    \item \textbf{Frontend Development Server:} Executed in a non-interactive mode (\texttt{CI=true}) to suppress terminal prompts and ensure continuous availability during remote SSH sessions.
 \end{enumerate}
-
-\subsection{Implementation Challenges}
-
-Two primary technical challenges were addressed during development:
-
-\subsubsection{Database Session Collisions}
-In the interactive Sandbox mode, a collision occurred between the FastAPI request session and the evaluation engine's internal session, resulting in an \texttt{InvalidRequestError}. This was resolved by implementing a \texttt{merge()} strategy in \texttt{evaluators.py}, allowing the evaluator to reconcile the state of existing objects with the current database transaction.
-
-\subsubsection{Process Isolation in Remote Shells}
-The Vite server's default interactive prompts caused process suspension (\texttt{SIGTTOU}) when backgrounded in non-TTY environments. Enforcing a \texttt{CI=true} environment variable suppressed these prompts, ensuring continuous service availability during remote testing.
 
 \subsection{Module Overview}
 
-The codebase is organized into functional modules:
+The system's code is organized into clear sections based on what they do:
 \begin{itemize}
-    \item \texttt{main.py}: CLI entry point.
-    \item \texttt{database.py} \& \texttt{models.py}: Schema definitions and relational mappings.
-    \item \texttt{llm\_client.py}: Abstraction for the Ollama HTTP API.
-    \item \texttt{generators.py}: Logic for the 1:3 synthetic data expansion.
-    \item \texttt{evaluators.py}: The LLM-as-judge engine using CoT prompts.
+    \item \texttt{main.py}: The starting point for the command-line interface.
+    \item \texttt{database.py} \& \texttt{models.py}: These define how the data is structured and saved.
+    \item \texttt{llm\_client.py}: A bridge that allows the system to talk to the local AI model.
+    \item \texttt{generators.py}: Contains the logic for creating the test questions and different types of answers.
+    \item \texttt{evaluators.py}: The "judge" engine that uses specific instructions to score the answers.
 \end{itemize}
 
 \subsection{Data Management and Persistence}
 
-The system uses a relational schema to maintain referential integrity between contexts, questions, answers, and evaluations. The \texttt{DataManager} class handles recursive file ingestion from the \texttt{context/} directory, allowing for dynamic knowledge base expansion.
+The system is built with a flexible \textbf{knowledge base}. It performs \textbf{recursive ingestion} of Markdown files from the context directory, automatically populating the relational schema. This architecture enables dynamic knowledge expansion by simply adding new source documentation to the tracked folder.
 
 \subsection{Generation Pipeline}
 
-The pipeline in \texttt{generators.py} manages the \textbf{1:3} expansion of the dataset (Best, Vague, and Incorrect answers for every question).
+The pipeline orchestrates a multi-tier test case generation to assess the model's reliability across diverse scenarios.
 
-\subsubsection{Adversarial Question Generation}
-The system generates a 50/50 split of \textbf{Answerable} and \textbf{Unanswerable} questions. The latter serves as an adversarial test to evaluate the model's resistance to hallucinations when grounded in incomplete information.
+\subsubsection{Grounding Calibration and Hallucination Testing}
+The system generates a 50/50 split of grounded and unanswerable questions. This serves as a deliberate test of the model's \textbf{grounding calibration}, evaluating whether the AI maintains fidelity to the provided context or generates hallucinatory information when information is missing.
 
 \subsubsection{Answer Variants}
-To test the judge's discriminatory accuracy, three answer variants are produced for every question:
-\begin{itemize}
-    \item \textbf{Best:} High-fidelity, grounded response.
-    \item \textbf{Vague:} Technically safe but uninformative (e.g., "Refer to the policy").
-    \item \textbf{Incorrect:} Intentionally hallucinatory or factually wrong.
-\end{itemize}
+To validate the judge's discriminatory capability, three answer variants are generated: \textbf{Best} (grounded), \textbf{Vague} (safe but uninformative), and \textbf{Incorrect} (intentionally hallucinatory).
 
-\subsection{Evaluation Engine}
+\subsection{Evaluation Engine and Prompt Engineering}
 
-The engine (\texttt{evaluators.py}) implements the LLM-as-judge logic using the Llama 3.1 8b model.
+The engine is the core of the framework, utilizing an LLM-as-judge paradigm to evaluate model performance across multiple metrics.
 
-\subsubsection{Prompt Engineering Constraints}
-To maximize instruction-following, prompts utilize:
-\begin{itemize}
-    \item \textbf{Imperative Mood:} Direct commands to reduce ambiguity.
-    \item \textbf{Structural Delimiters:} Explicit Markdown headers (e.g., \texttt{\#\#\# Final Score \#\#\#}) to facilitate parsing.
-    \item \textbf{Negative Constraints:} Forbidding preambles to minimize conversational filler in the output.
-\end{itemize}
+\subsubsection{Chain-of-Thought Prompt Engineering}
+Each evaluation metric utilizes a specialized prompt designed for Chain-of-Thought (CoT) \textbf{reasoning traces}. The judge is instructed to perform feature analysis before assigning a final score, ensuring the evaluation is based on explicit structural logic rather than stochastic inference.
 
-\subsubsection{Result Extraction}
-The system uses Regular Expressions (Regex) to extract numerical scores and textual justifications from the model's free-text output. Error handling ensures that parsing failures are logged without terminating the evaluation pipeline.
+\subsubsection{Pattern-Based Parsing of Unstructured Output}
+Because the judge generates a reasoning trace followed by a score, the system utilizes Regular Expressions (Regex) for the \textbf{automated parsing} of the model's \textbf{unstructured output}. This allows for the precise extraction of numerical scores from the textual rationale, enabling statistical analysis.
 
 \subsection{User Interface and Visualization}
 
-The web dashboard provides an interface for the SQLite database and the real-time Sandbox.
+The web dashboard provides a unified interface for the relational database and the real-time sandbox.
 
-\subsubsection{Frontend Architecture}
-Built with React and TypeScript, the dashboard includes a \textbf{Question Gallery} for comparing answer variants and a \textbf{Sandbox View} for live manual testing.
+\subsubsection{Dashboard Features}
+The interface includes a "Question Gallery" for answer comparison and a "Sandbox View" for real-time manual testing of evaluation metrics.
 
-\subsubsection{D3.js Visualizations}
+\subsubsection{Interactive Radar Charts and Heatmaps}
+Visual performance profiles are generated using \texttt{D3.js}:
 \begin{itemize}
-    \item \textbf{Radar Charts:} Display the seven-axis evaluation profile for individual answers.
-    \item \textbf{Heatmaps:} Visualize score distributions across the entire dataset to identify evaluation biases.
+    \item \textbf{Radar Charts:} Provide a multi-dimensional profile of an answer across seven metrics.
+    \item \textbf{Heatmaps:} Visualize score distributions to identify potential evaluation biases or model performance trends.
 \end{itemize}
+
+\subsection{Implementation Challenges}
+
+Two primary technical hurdles were encountered and resolved during development:
+
+\subsubsection{Race Conditions and Session Contention}
+In the interactive sandbox mode, concurrent database access attempts led to \textbf{race conditions} and \textbf{session contention} between the FastAPI request thread and the evaluator's internal database session. This was resolved by implementing a session \texttt{merge()} strategy to reconcile object states across different transaction contexts.
+
+\subsubsection{Process Suspension in Remote Shells}
+In non-TTY environments, the Vite development server would trigger process suspension (\texttt{SIGTTOU}) due to interactive terminal prompts. Enforcing a \texttt{CI=true} environment variable suppressed these prompts, ensuring continuous service availability during remote testing.
 
 \subsection{Requirements Traceability}
 
-The implementation's alignment with methodology is verified via a Requirements Traceability Matrix (Table~\ref{tab:rtm}).
+The table below shows how the final code matches the requirements set out in the methodology.
 
 \begin{table}[h]
 \centering
@@ -116,12 +107,10 @@ The implementation's alignment with methodology is verified via a Requirements T
 FR-1 & Synthetic Question Generation & \texttt{generators.py} \\ \hline
 FR-2 & Three-tier Answer Variants & \texttt{generators.py} \\ \hline
 FR-3 & LLM-as-Judge CoT Evaluation & \texttt{evaluators.py} \\ \hline
-FR-4 & 7-Metric Multi-dimensional Scoring & \texttt{evaluators.py}, \texttt{config.py} \\ \hline
+FR-4 & 7-Metric Multi-dimensional Scoring & \texttt{evaluators.py} \\ \hline
 FR-5 & Automated Data Extraction (Regex) & \texttt{evaluators.py} \\ \hline
 FR-6 & Relational Persistence & \texttt{models.py}, \texttt{database.py} \\ \hline
 FR-7 & Dataset Export (CSV/JSON) & \texttt{data\_manager.py} \\ \hline
 FR-8 & Interactive Dashboard & \texttt{Frontend/src/} \\ \hline
 \end{tabular}
 \end{table}
-
-This mapping confirms that all key aspects of the proposed evaluation framework have been technically realized within the developed system.
