@@ -1,29 +1,42 @@
 \section{Methodology}
+
+This chapter defines the methodological design of the project, from requirements and input preparation to dataset construction, evaluation procedures, and analysis strategy.
+
 \subsection{Context and Objectives}
 
-Online customer support quality directly impacts customer satisfaction and business retention. While Large Language Models (LLMs) offer scalability, they present risks regarding factual accuracy and \textbf{model hallucinations}. Existing research identifies seven quality dimensions: solution quality, service attitude, responsiveness, reliability, empathy, trust, and clarity. However, current automated evaluation methods often rely on \textbf{lexical overlap} metrics (e.g., BLEU, ROUGE) which correlate poorly with human judgment. This project develops an automated LLM-as-judge framework to evaluate customer service responses against these dimensions.
+Online customer support quality directly impacts customer satisfaction and business retention. While Large Language Models (LLMs) offer scalability, they present risks regarding factual accuracy and model hallucinations. Existing research identifies seven quality dimensions: solution quality, service attitude, responsiveness, reliability, empathy, trust, and clarity. However, current automated evaluation methods often rely on lexical overlap metrics (e.g., BLEU, ROUGE) which correlate poorly with human judgment. This project develops an automated LLM-as-judge framework to evaluate customer service responses against these dimensions.
+
+\clearpage
 
 \subsection{Proposed Framework}
 
-The framework architecture (Figure~\ref{fig:framework}) consists of a \textbf{deterministic} automated pipeline that transforms raw business documentation into a validated evaluation dataset.
+The framework architecture (Figure~\ref{fig:framework}) consists of a deterministic automated pipeline that transforms raw business documentation into a validated evaluation dataset.
 
-\begin{figure}[htbp]
+\vspace{1em}
+
+\begin{figure}[!ht]
     \centering
-    \includegraphics[width=0.9\textwidth]{images/Framework.jpg}
+    \includegraphics[angle=90,width=0.85\textwidth]{images/Framework.png}
     \caption{System architecture showing the data flow between generation and evaluation components.}
     \label{fig:framework}
-    \Description{System architecture diagram illustrating the flow from documentation to question/answer generation and final LLM-as-judge evaluation.}
 \end{figure}
 
+\clearpage
+
 \subsection{Functional Requirements}
+
+The functional requirements below define the core capabilities the framework must implement to support reproducible, end-to-end automated evaluation.
+
+\vspace{1em}
+
 \begin{adjustwidth}{-1in}{-1in}
     \begin{center}
         \small
         \begin{tabular}{ |p{1.5cm}|p{2.2cm}|p{10.1cm}| }
             \hline
-            \textbf{ID} & \textbf{MoSCoW} & \textbf{Description}                                                                                                                                                                      \\
+            ID & MoSCoW & Description                                                                                                                                                                      \\
             \hline
-            \multicolumn{3}{|c|}{\textbf{0. Input Preparation}}                                                                                                                                                                \\
+            \multicolumn{3}{|c|}{0. Input Preparation}                                                                                                                                                                \\
             \hline
             FR-0        & Must            & The system requires:
             \begin{itemize}
@@ -33,13 +46,13 @@ The framework architecture (Figure~\ref{fig:framework}) consists of a \textbf{de
                 \item Evaluation rubrics and prompts.
             \end{itemize}                                                                                                                                                                 \\
             \hline
-            \multicolumn{3}{|c|}{\textbf{1. Framework Definition}}                                                                                                                                                         \\
+            \multicolumn{3}{|c|}{1. Framework Definition}                                                                                                                                                         \\
             \hline
             FR-1        & Must            & The system must use predefined quality metrics.                                                                                                                                 \\
             \hline
             FR-2        & Must            & Each metric must utilize a 5-point scoring rubric with distinct criteria.                                                                                            \\
             \hline
-            \multicolumn{3}{|c|}{\textbf{2. Test Data Generation}}                                                                                                                                                                    \\
+            \multicolumn{3}{|c|}{2. Test Data Generation}                                                                                                                                                                    \\
             \hline
             FR-3        & Must            & The system must ingest provided business data.                                                                                                   \\
             \hline
@@ -47,7 +60,7 @@ The framework architecture (Figure~\ref{fig:framework}) consists of a \textbf{de
             \hline
             FR-5        & Must            & The system will generate three answer variants (Best, Vague, Incorrect) for each question. \\
             \hline
-            \multicolumn{3}{|c|}{\textbf{3. Evaluation and Reporting}}                                                                                                                                                                \\
+            \multicolumn{3}{|c|}{3. Evaluation and Reporting}                                                                                                                                                                \\
             \hline
             FR-6        & Must            & The system will evaluate answers using an LLM-as-judge against the rubrics.                 \\
             \hline
@@ -59,7 +72,7 @@ The framework architecture (Figure~\ref{fig:framework}) consists of a \textbf{de
             \hline
             FR-10       & Must            & The system must provide a summary of performance statistics.                                                                                                      \\
             \hline
-            \multicolumn{3}{|c|}{\textbf{4. User Interaction}}                                                                                                                                                                \\
+            \multicolumn{3}{|c|}{4. User Interaction}                                                                                                                                                                \\
             \hline
             FR-11       & Could           & The system could provide an interactive interface for manual question entry. \\
             \hline
@@ -67,13 +80,20 @@ The framework architecture (Figure~\ref{fig:framework}) consists of a \textbf{de
     \end{center}
 \end{adjustwidth}
 
+\newpage
+
 \subsection{Non-Functional Requirements}
+
+The non-functional requirements specify quality constraints for the system, including reproducibility, modularity, performance, and operational robustness.
+
+\vspace{1em}
+
 \begin{adjustwidth}{-1in}{-1in}
     \begin{center}
         \small
         \begin{tabular}{|p{1.5cm}|p{2.2cm}|p{10.1cm}|}
             \hline
-            \textbf{ID} & \textbf{MoSCoW} & \textbf{Description}                                                                                                                                                                         \\
+            ID & MoSCoW & Description                                                                                                                                                                         \\
             \hline
             NFR-1       & Should          & The system should be modular, allowing the exchange of evaluation models or target models.                             \\
             \hline
@@ -97,24 +117,24 @@ The framework architecture (Figure~\ref{fig:framework}) consists of a \textbf{de
 This section details the inputs required to define the scope and criteria of the evaluation.
 
 \subsubsection{Mock Business Data}
-The foundation of the framework is a collection of Markdown files simulating company documentation (e.g., refund policies, technical specs). This data provides the grounding for all synthetic generation.
+The foundation of the framework is a collection of Markdown files simulating company documentation (e.g., refund policies, technical specs). This data was manually created and handwritten specifically for this project to provide controlled testing conditions. The mock business data provides the grounding for all synthetic generation.
 
 \subsubsection{Question Generation Prompt}
 This prompt instructs an LLM to generate inquiries based on the provided context. To reduce stochastic noise and conversational filler, the prompt uses an imperative design with negative constraints, forbidding preambles or introductory text.
 
 \subsubsection{Answer Generation Prompt}
-This prompt guides the target LLM to respond as a customer service agent. It establishes a \textbf{closed-world assumption}, explicitly forbidding the use of external knowledge to isolate the model's grounding accuracy.
+This prompt guides the target LLM to respond as a customer service agent. It establishes a closed-world assumption, explicitly forbidding the use of external knowledge to isolate the model's grounding accuracy.
 
 \subsubsection{Evaluation Prompt Library}
-Specialized prompts for each metric (e.g., \texttt{accuracy.md}) use a Chain-of-Thought (CoT) structure. Structural delimiters (e.g., \texttt{\#\#\# Final Score \#\#\#}) are used to ensure the model \textbf{decouples} its latent reasoning from the numerical output, which is a common failure mode in smaller parameter models.
+Specialized prompts for each metric (e.g., \texttt{accuracy.md}) use a Chain-of-Thought (CoT) structure. Structural delimiters (e.g., \texttt{\#\#\# Final Score \#\#\#}) are used with the intent that the model decouples its latent reasoning from the numerical output, which is a common failure mode in smaller parameter models.
 
 \subsection{Evaluation Framework Definition}
 
-The framework assesses responses across seven metrics grounded in the SERVQUAL model and customer satisfaction research: \textbf{Relevance}, \textbf{Accuracy}, \textbf{Completeness}, \textbf{Coherence}, \textbf{Clarity}, \textbf{Empathy}, and \textbf{Safety}. Each metric is scored on a 5-point Likert scale (1 = Poor, 5 = Excellent).
+The framework assesses responses across seven metrics grounded in the SERVQUAL model and customer satisfaction research: Relevance, Accuracy, Completeness, Coherence, Clarity, Empathy, and Safety. Each metric is scored on a 5-point Likert scale (1 = Poor, 5 = Excellent).
 
 \subsubsection{Metric Selection and Justification}
 
-Table~\ref{tab:metric_mapping} maps these metrics to the satisfaction dimensions identified in Chapter~\ref{cha:back}.
+Table~\ref{tab:metric_mapping} maps these metrics to the satisfaction dimensions extracted in Chapter~\ref{cha:back}.
 
 \begin{adjustwidth}{-1in}{-1in}
     \begin{center}
@@ -124,12 +144,12 @@ Table~\ref{tab:metric_mapping} maps these metrics to the satisfaction dimensions
             \caption{Mapping of evaluation metrics to satisfaction dimensions}
             \label{tab:metric_mapping}                                                                                                                                                                                                   \\
             \hline
-            \textbf{Metric}     & \textbf{Satisfaction Dimension}                                                & \textbf{Supporting Literature}                                                                                                                                                                    \\
+            Metric     & Satisfaction Dimension                                                & Supporting Literature                                                                                                                                                                    \\
             \hline
             \endfirsthead
             \multicolumn{3}{c}{{\bfseries Table \thetable\ (continued)}} \\
             \hline
-            \textbf{Metric}     & \textbf{Satisfaction Dimension}                                                & \textbf{Supporting Literature}                                                                                                                                                                    \\
+            Metric     & Satisfaction Dimension                                                & Supporting Literature                                                                                                                                                                    \\
             \hline
             \endhead
             \hline
@@ -157,7 +177,7 @@ Table~\ref{tab:metric_mapping} maps these metrics to the satisfaction dimensions
 
 \subsubsection{Scoring Rubrics}
 
-The rubrics define specific criteria for each score level, used by the 8b judge to ensure consistency.
+The rubrics define specific criteria for each score level, used by the 8b judge to support consistency.
 
 \paragraph{Accuracy}
 Accuracy assesses factual correctness against the provided context.
@@ -170,27 +190,27 @@ Accuracy assesses factual correctness against the provided context.
             \caption{Accuracy scoring rubric}
             \label{tab:rubric_accuracy}      \\
             \hline
-            \textbf{Score} & \textbf{Description}  \\
+            Score & Description  \\
             \hline
             \endfirsthead
             \multicolumn{2}{c}{{\bfseries Table \thetable\ (continued)}} \\
             \hline
-            \textbf{Score} & \textbf{Description}  \\
+            Score & Description  \\
             \hline
             \endhead
             \hline
             \endfoot
             \hline
             \endlastfoot
-            1              & \textbf{Completely Inaccurate:} Contradicts documentation. Critical info (prices, policies) is wrong. \\
+            1              & Completely Inaccurate: Contradicts documentation. Critical info (prices, policies) is wrong. \\
             \hline
-            2              & \textbf{Mostly Inaccurate:} Multiple significant factual errors or misrepresentations. \\
+            2              & Mostly Inaccurate: Multiple significant factual errors or misrepresentations. \\
             \hline
-            3              & \textbf{Partially Accurate:} Roughly correct but contains noticeable errors or imprecise statements. \\
+            3              & Partially Accurate: Roughly correct but contains noticeable errors or imprecise statements. \\
             \hline
-            4              & \textbf{Mostly Accurate:} Factually correct in major points; minor inaccuracies in non-critical details. \\
+            4              & Mostly Accurate: Factually correct in major points; minor inaccuracies in non-critical details. \\
             \hline
-            5              & \textbf{Fully Accurate:} Every claim is correct and faithfully represents the source documentation. \\
+            5              & Fully Accurate: Every claim is correct and faithfully represents the source documentation. \\
             \hline
         \end{longtable}
     \end{center}
@@ -200,24 +220,32 @@ Accuracy assesses factual correctness against the provided context.
 
 \subsection{Data Generation Strategy}
 
-To test the judge's discriminatory capability, the framework uses an iterative \textbf{synthetic dataset augmentation} strategy. Over \textbf{five iterations} using a base set of \textbf{five core documents}, the system generates:
+To test the judge's discriminatory capability, the framework uses an iterative synthetic dataset augmentation strategy. Starting from one context document, the generation process is repeated five times to increase diversity and reduce stochastic noise. For each iteration:
+
+\begin{itemize}
+    \item 2 questions are generated: one answerable (grounded in the context) and one unanswerable (impossible to answer from the provided documentation, testing hallucination resistance).
+    \item 3 answer variants are created for each question: Best (accurate and complete), Vague (ambiguous or incomplete), and Incorrect (factually wrong).
+    \item 7 evaluations are performed on each answer variant, corresponding to the seven quality metrics (Relevance, Accuracy, Completeness, Coherence, Clarity, Empathy, Safety).
+\end{itemize}
+
+This expansion strategy (1 context $\rightarrow$ 2 questions $\rightarrow$ 3 answers $\rightarrow$ 7 evaluations) is applied across five base documents, each run five times, yielding:
 
 \begin{enumerate}
-    \item \textbf{Questions (50 units):} For each of the five core documents, 10 unique questions are generated across five iterations. These follow a 50/50 split of Answerable and Unanswerable (to test hallucination resistance).
-    \item \textbf{Answers (150 units):} Three variants (Best, Vague, and Incorrect) are generated for every question.
-    \item \textbf{Evaluations (1,050 units):} Each of the 150 answers is evaluated against the seven multi-dimensional metrics.
+    \item Questions (50 units): 5 documents $\times$ 5 iterations $\times$ 2 questions per iteration = 50 questions (25 answerable, 25 unanswerable).
+    \item Answers (150 units): 50 questions $\times$ 3 variants per question = 150 answer instances.
+    \item Evaluations (1,050 units): 150 answers $\times$ 7 metrics per answer = 1,050 total evaluations.
 \end{enumerate}
 
-This approach effectively expands a small set of base documents into a robust evaluation dataset, ensuring the judge is tested across a wide variety of scenarios.
+This approach expands a small set of base documents into an evaluation dataset, with the judge tested across a wide variety of scenarios while maintaining reproducibility through multiple iterations.
 
 \subsection{Evaluation Pipeline}
 
 The final stage involves invoking the LLM-as-judge for each question-answer pair. The judge follows a two-step process:
 \begin{enumerate}
-    \item \textbf{Feature Extraction:} The model identifies specific attributes (e.g., factual consistency, tone).
-    \item \textbf{Scoring and Justification:} The model assigns a score (1-5) and provides a textual rationale based on the extracted features.
+    \item Feature Extraction: The model identifies specific attributes (e.g., factual consistency, tone).
+    \item Scoring and Justification: The model assigns a score (1-5) and provides a textual rationale based on the extracted features.
 \end{enumerate}
-This process ensures transparency and allows for auditing the judge's reasoning.
+This process supports transparency and allows for auditing the judge's reasoning.
 
 \subsection{Aggregation and Analysis}
 

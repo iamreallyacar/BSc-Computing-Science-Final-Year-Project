@@ -13,7 +13,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR = os.path.dirname(BASE_DIR)
 
 CONFIG_PATH = os.path.join(BASE_DIR, "config.py")
-DB_PATH = os.path.join(BASE_DIR, "data", "evaluation.db")
+DB_PATH = os.path.join(BASE_DIR, "data", "evaluation_test.db")
 OUTPUT_CSV = os.path.join(ROOT_DIR, "output", "evaluation_results.csv")
 
 # Original Config Content (will be read from file)
@@ -57,8 +57,8 @@ def write_config(q_per_ctx, ans_per_q, metrics, use_fake, context_files):
         "# Context Settings\n"
         f"CONTEXT_FILES = {context_files}\n\n"
         "# Model settings\n"
-        "TARGET_MODEL = \"llama3.1:8b\"\n"
-        "JUDGE_MODEL = \"llama3.1:8b\"\n\n"
+        "TARGET_MODEL = \"llama3.1:latest\"\n"
+        "JUDGE_MODEL = \"llama3.1:latest\"\n\n"
         "# Testing/Dev settings\n"
         f"USE_FAKE_DATA = {use_fake}\n\n"
         "# Ensure output directory exists\n"
@@ -92,10 +92,18 @@ def run_pipeline(test_name, extra_args=None):
         print(f"Subprocess error: {e}")
         return False
 
+    # Always print output for visibility
+    if result.stdout:
+        print(result.stdout)
+    if result.stderr:
+        print(result.stderr)
+
     if result.returncode != 0:
-        print(f"FAILED: {test_name}")
-        print("STDOUT:", result.stdout)
-        print("STDERR:", result.stderr)
+        print(f"FAILED: {test_name} (Exit code {result.returncode})")
+        return False
+
+    if "Error" in result.stdout or "Error" in result.stderr:
+        print(f"FAILED: {test_name} (Error detected in output)")
         return False
 
     if not os.path.exists(OUTPUT_CSV):

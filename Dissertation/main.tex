@@ -16,7 +16,7 @@
 \def\docTitle{Automated Evaluation of LLM Outputs}
 \def\docAuthor{\textsc{Yang} \textsc{Tang}}
 \def\docAuthorID{H00453910}
-\def\docSupervisor{Dr./Prof. \textsc{Abdullah}  \textsc{Alsmari}}
+\def\docSupervisor{Dr. \textsc{Abdullah}  \textsc{Alsmari}}
 \def\docDegree{BSc (Hons) Computing Science}
 \def\docType{Research Report}
 \def\docCourse{F20PA/B/C - Honours Project}
@@ -40,16 +40,26 @@
 
 % Acknowledgements
 \acknowledgements{
-    I sincerely thank my esteemed project supervisor, Dr Abdullah, for his patience in tolerating my laziness and incompetence. I would also like to extend my gratitude to my friends, Ahmed Nashwan, for accompanying me throughout my otherwise silent university years, and Victoria Yau, for telling me interesting stories. Furthermore, I would like to thank the authors of various books and papers that have taught me how to live. I must also thank the various music producers and singers who has given me the motivation to live. Finally, I thank Dr Justin Sung for his learning system.
+    I would like to express my sincere gratitude to my project supervisor, Dr Abdullah Alsmari, for his invaluable guidance, support, and patience throughout this research project. His expertise and constructive feedback have been instrumental in shaping this work.
+    
+    I am also grateful to my friends, Ahmed Nashwan and Victoria Yau, for their companionship and encouragement during my university years. Their support has made this journey more meaningful and enjoyable.
+    
+    Finally, I wish to acknowledge the contributions of the academic community whose research and publications have informed and inspired this work.
 }
 
 % Abstract
 \abstract{
-    The quality of online customer support is a driver of customer satisfaction and business success. Whilst human agents face challenges with consistency, scalability, and cost, Large Language Models (LLMs) offer a promising potential for automation. However, the widespread adoption of LLMs in this domain is limited by concerns about their reliability, accuracy, and potential for "hallucination." A significant bottleneck to improving these models is the lack of a reliable, scalable, and automated framework to evaluate the quality of their generated responses specifically for customer service interactions. This research is motivated by the need to create such a framework to enable the iterative development and safe deployment of LLMs in customer support.
+    The quality of online customer support affects customer satisfaction and business outcomes. Large Language Models (LLMs) offer potential for automating customer service interactions, but concerns about reliability, accuracy, and hallucination limit their adoption. Improving these models requires automated evaluation frameworks that can assess LLM-generated responses against customer-centric quality dimensions. This research developed an automated evaluation framework for assessing LLM performance in customer support contexts.
 
-    This research first reviews literature across four key areas: LLM usage in online customer support, aspects of responses that affect customer satisfaction, evaluation methods for LLM-generated responses, and the LLM-as-judge paradigm. The review identifies key quality dimensions from customer satisfaction studies (e.g., solution quality, service attitude, responsiveness, reliability, empathy, and trust) and examines how these can be operationalized as evaluation metrics. It highlights the inadequacy of traditional automatic metrics (e.g., BLEU, ROUGE) for assessing customer service quality and explores the emerging "LLM-as-judge" paradigm as a scalable alternative to human evaluation. The review reveals a clear research gap: while customer satisfaction research defines quality service and LLM evaluation research provides assessment tools, no existing work bridges these domains to create a validated, automated framework specifically designed for evaluating LLM-generated customer service responses against customer-centric quality metrics.
+    A literature review examined four areas: LLM usage in customer support, customer satisfaction determinants, evaluation methodologies for LLM outputs, and the LLM-as-judge paradigm. The review identified seven quality dimensions from customer satisfaction research (Relevance, Accuracy, Completeness, Coherence, Clarity, Empathy, and Safety). Traditional lexical-overlap metrics such as BLEU and ROUGE were found to correlate poorly with human judgment of customer service quality. The LLM-as-judge paradigm emerged as an alternative approach, though no existing work had applied it specifically to customer service evaluation using satisfaction-derived metrics.
 
-    This project aims to develop and automate a framework for evaluating LLM-generated customer support responses. The methodology involves: (1) Identifying and defining a multi-dimensional rubric of quality metrics grounded in customer satisfaction literature. (2) Developing a system to generate a synthetic dataset of customer inquiries using a local LLM based on mock company documents. (3) Using a target LLM to generate answers to these inquiries. (4) Implementing an "LLM-as-judge" using Llama 3.1 8-billion parameter instruct model to automatically score these answers against defined metrics using chain-of-thought prompting and multi-dimensional evaluation, providing both numerical ratings and textual justifications. This research will deliver an automated system to provide quantitative and qualitative feedback on LLM performance in the customer service domain, enabling scalable evaluation and iterative improvement of customer service chatbots.
+    The methodology defined a rubric with seven metrics, each scored on a 5-point Likert scale. A synthetic dataset was generated using five mock business documents processed through five iterations, producing 50 questions split between answerable and unanswerable types to test hallucination resistance. Three answer variants (Best, Vague, and Incorrect) were generated for each question, yielding 150 answers. A locally-hosted quantized Llama 3.1 8-billion parameter model served as judge, using chain-of-thought prompting to generate numerical scores and textual justifications.
+
+    The system was implemented using Python 3.12, FastAPI, React, TypeScript, and D3.js. It included automated data generation, local model hosting via Ollama, pattern-based score extraction, and a web dashboard with visualization features. Technical challenges such as database session contention and remote deployment configurations were addressed during development.
+
+    Evaluation results from 1,050 individual assessments showed that the judge distinguished between answer types, with Best answers averaging 3.43, Vague answers 2.51, and Incorrect answers 1.29. The system identified grounding failures in unanswerable questions and provided reasoning traces. Testing on consumer-grade hardware (Ryzen 7 8745HS, CPU-only) showed inference latency of 45-60 seconds per evaluation. Analysis revealed that while the judge performed technical verification, it occasionally exhibited over-correction bias when source documentation was insufficient.
+
+    This work demonstrates that a locally-hosted LLM can provide automated evaluation for customer support responses. The framework offers a tool for assessing customer service chatbot performance while maintaining data privacy. Limitations include potential architecture-specific biases and reliance on regex-based parsing. Future work could explore using multiple judge models, validation across different domains, and integration into production environments.
 }
 
 \input{hwu_template/contents}

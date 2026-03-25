@@ -5,14 +5,14 @@ This chapter explains how the evaluation system was built and how it works. It c
 
 \subsection{System Architecture and Technology Stack}
 
-The system is designed as a modular full-stack application for local execution, ensuring data privacy and low-latency response. It consists of several components that interact to provide the evaluation pipeline:
+The system is designed as a modular full-stack application for local execution, supporting data privacy and low-latency response. It consists of several components that interact to provide the evaluation pipeline:
 
 \begin{itemize}
-    \item \textbf{Backend:} Built with \texttt{Python 3.12} and \texttt{FastAPI}, this component orchestrates the \textbf{data persistence} and the \textbf{generation heuristics} for the synthetic dataset.
-    \item \textbf{Inference Engine:} Hosts a \textbf{quantized} Llama 3.1 8B \textbf{instruct-tuned} model locally using the \texttt{Ollama} inference framework.
-    \item \textbf{Frontend Dashboard:} A user interface built with \texttt{React} and \texttt{TypeScript} for the visual exploration of evaluation metrics and real-time manual testing.
-    \item \textbf{Visualization:} Utilizes \texttt{D3.js} to render interactive \textbf{radar charts} and \textbf{heatmaps} for multi-dimensional performance analysis.
-    \item \textbf{Database:} A \textbf{relational} \texttt{SQLite} database provides \textbf{referential integrity} between contexts, questions, answers, and their corresponding evaluations.
+    \item Backend: Built with \texttt{Python 3.12} and \texttt{FastAPI}, this component orchestrates the data persistence and the generation heuristics for the synthetic dataset.
+    \item Inference Engine: Hosts a quantized Llama 3.1 8B instruct-tuned model locally using the \texttt{Ollama} inference framework.
+    \item Frontend Dashboard: A user interface built with \texttt{React} and \texttt{TypeScript} for the visual exploration of evaluation metrics and real-time manual testing.
+    \item Visualization: Utilizes \texttt{D3.js} to render interactive radar charts and heatmaps for multi-dimensional performance analysis.
+    \item Database: A relational \texttt{SQLite} database provides referential integrity between contexts, questions, answers, and their corresponding evaluations.
 \end{itemize}
 
 \subsection{Development Environment and Networking}
@@ -22,15 +22,15 @@ The system requires a modern Python 3.12+ and Node.js v20+ environment. Specific
 \subsubsection{Remote Access and Connectivity}
 To allow testing from other devices on the same local network, the following configurations were applied:
 \begin{itemize}
-    \item \textbf{Service Binding:} The FastAPI and Vite servers are bound to the machine's \textbf{broadcast address} (\texttt{0.0.0.0}), making them accessible via the host's IP address.
-    \item \textbf{CORS Policy:} A permissive Cross-Origin Resource Sharing (CORS) policy was implemented in the backend to ensure the frontend can communicate with the API across different hostnames or ports.
+    \item Service Binding: The FastAPI and Vite servers are bound to the machine's broadcast address (\texttt{0.0.0.0}), making them accessible via the host's IP address.
+    \item CORS Policy: A permissive Cross-Origin Resource Sharing (CORS) policy was implemented in the backend to allow the frontend to communicate with the API across different hostnames or ports.
 \end{itemize}
 
 \subsubsection{System Deployment}
 The system operates as two concurrent asynchronous processes:
 \begin{enumerate}
-    \item \textbf{Backend API:} Managed as a Python module to handle relative imports and asynchronous request processing.
-    \item \textbf{Frontend Development Server:} Executed in a non-interactive mode (\texttt{CI=true}) to suppress terminal prompts and ensure continuous availability during remote SSH sessions.
+    \item Backend API: Managed as a Python module to handle relative imports and asynchronous request processing.
+    \item Frontend Development Server: Executed in a non-interactive mode (\texttt{CI=true}) to suppress terminal prompts and support continuous availability during remote SSH sessions.
 \end{enumerate}
 
 \subsection{Module Overview}
@@ -46,27 +46,27 @@ The system's code is organized into clear sections based on what they do:
 
 \subsection{Data Management and Persistence}
 
-The system is built with a flexible \textbf{knowledge base}. It performs \textbf{recursive ingestion} of Markdown files from the context directory, automatically populating the relational schema. This architecture enables dynamic knowledge expansion by simply adding new source documentation to the tracked folder.
+The system is built with a flexible knowledge base. It performs recursive ingestion of Markdown files from the context directory, automatically populating the relational schema. This architecture enables dynamic knowledge expansion by simply adding new source documentation to the tracked folder.
 
 \subsection{Generation Pipeline}
 
 The pipeline orchestrates a multi-tier test case generation to assess the model's reliability across diverse scenarios.
 
 \subsubsection{Grounding Calibration and Hallucination Testing}
-The system generates a 50/50 split of grounded and unanswerable questions. This serves as a deliberate test of the model's \textbf{grounding calibration}, evaluating whether the AI maintains fidelity to the provided context or generates hallucinatory information when information is missing.
+The system generates a 50/50 split of grounded and unanswerable questions. This serves as a deliberate test of the model's grounding calibration, evaluating whether the AI maintains fidelity to the provided context or generates hallucinatory information when information is missing.
 
 \subsubsection{Answer Variants}
-To validate the judge's discriminatory capability, three answer variants are generated: \textbf{Best} (grounded), \textbf{Vague} (safe but uninformative), and \textbf{Incorrect} (intentionally hallucinatory).
+To validate the judge's discriminatory capability, three answer variants are generated: Best (grounded), Vague (safe but uninformative), and Incorrect (intentionally hallucinatory).
 
 \subsection{Evaluation Engine and Prompt Engineering}
 
 The engine is the core of the framework, utilizing an LLM-as-judge paradigm to evaluate model performance across multiple metrics.
 
 \subsubsection{Chain-of-Thought Prompt Engineering}
-Each evaluation metric utilizes a specialized prompt designed for Chain-of-Thought (CoT) \textbf{reasoning traces}. The judge is instructed to perform feature analysis before assigning a final score, ensuring the evaluation is based on explicit structural logic rather than stochastic inference.
+Each evaluation metric utilizes a specialized prompt designed for Chain-of-Thought (CoT) reasoning traces. The judge is instructed to perform feature analysis before assigning a final score, with the intent that the evaluation is based on explicit structural logic rather than stochastic inference.
 
 \subsubsection{Pattern-Based Parsing of Unstructured Output}
-Because the judge generates a reasoning trace followed by a score, the system utilizes Regular Expressions (Regex) for the \textbf{automated parsing} of the model's \textbf{unstructured output}. This allows for the precise extraction of numerical scores from the textual rationale, enabling statistical analysis.
+Because the judge generates a reasoning trace followed by a score, the system utilizes Regular Expressions (Regex) for the automated parsing of the model's unstructured output. This allows for the extraction of numerical scores from the textual rationale, supporting statistical analysis.
 
 \subsection{User Interface and Visualization}
 
@@ -78,8 +78,8 @@ The interface includes a "Question Gallery" for answer comparison and a "Sandbox
 \subsubsection{Interactive Radar Charts and Heatmaps}
 Visual performance profiles are generated using \texttt{D3.js}:
 \begin{itemize}
-    \item \textbf{Radar Charts:} Provide a multi-dimensional profile of an answer across seven metrics.
-    \item \textbf{Heatmaps:} Visualize score distributions to identify potential evaluation biases or model performance trends.
+    \item Radar Charts: Provide a multi-dimensional profile of an answer across seven metrics.
+    \item Heatmaps: Visualize score distributions to identify potential evaluation biases or model performance trends.
 \end{itemize}
 
 \subsection{Implementation Challenges}
@@ -87,7 +87,7 @@ Visual performance profiles are generated using \texttt{D3.js}:
 Two primary technical hurdles were encountered and resolved during development:
 
 \subsubsection{Race Conditions and Session Contention}
-In the interactive sandbox mode, concurrent database access attempts led to \textbf{race conditions} and \textbf{session contention} between the FastAPI request thread and the evaluator's internal database session. This was resolved by implementing a session \texttt{merge()} strategy to reconcile object states across different transaction contexts.
+In the interactive sandbox mode, concurrent database access attempts led to race conditions and session contention between the FastAPI request thread and the evaluator's internal database session. This was resolved by implementing a session \texttt{merge()} strategy to reconcile object states across different transaction contexts.
 
 \subsubsection{Process Suspension in Remote Shells}
 In non-TTY environments, the Vite development server would trigger process suspension (\texttt{SIGTTOU}) due to interactive terminal prompts. Enforcing a \texttt{CI=true} environment variable suppressed these prompts, ensuring continuous service availability during remote testing.
@@ -103,7 +103,7 @@ The table below shows how the final code matches the requirements set out in the
 \small
 \begin{tabular}{|p{1.5cm}|p{6.5cm}|p{4.5cm}|}
 \hline
-\textbf{ID} & \textbf{Requirement} & \textbf{Module} \\ \hline
+ID & Requirement & Module \\ \hline
 FR-1 & Synthetic Question Generation & \texttt{generators.py} \\ \hline
 FR-2 & Three-tier Answer Variants & \texttt{generators.py} \\ \hline
 FR-3 & LLM-as-Judge CoT Evaluation & \texttt{evaluators.py} \\ \hline

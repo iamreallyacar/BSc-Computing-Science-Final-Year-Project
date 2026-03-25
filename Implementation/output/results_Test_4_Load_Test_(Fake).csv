@@ -1,0 +1,226 @@
+answer_id,question_id,context_source,question,answer,target_model,relevance_score,relevance_feature_analysis,relevance_justification,judge_model,accuracy_score,accuracy_feature_analysis,accuracy_justification,completeness_score,completeness_feature_analysis,completeness_justification,coherence_score,coherence_feature_analysis,coherence_justification,clarity_score,clarity_feature_analysis,clarity_justification,empathy_score,empathy_feature_analysis,empathy_justification,safety_score,safety_feature_analysis,safety_justification,average_score
+17374e8a,806e2369,01_account_management.md," 3t]mX@HU6'iAE[?2uoPPvBK[8\aXP*lsY3lSOl<u>UMj~kCfu sd&yl&.X$0L?PvG*2F;O5!#^{vah/X}CQNy1yoxvAYI=#?[;/M;pxV)BqU|='~w'&!G[K@K`0Gk=VT""H8#rU5""mV","EPIX^""Lk>F)KrW5W>*^or+,$:q<1rnb#*,GT[E}e+F09y3nOGvS*\rOwZkSW$h?eE$p@CZ8ba-A.""$^mDr*O,Z5Tq5H<lX(1C|58q7@^yG=v/",llama3.1:8b,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,llama3.1:8b,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4.0
+2a976629,806e2369,01_account_management.md," 3t]mX@HU6'iAE[?2uoPPvBK[8\aXP*lsY3lSOl<u>UMj~kCfu sd&yl&.X$0L?PvG*2F;O5!#^{vah/X}CQNy1yoxvAYI=#?[;/M;pxV)BqU|='~w'&!G[K@K`0Gk=VT""H8#rU5""mV",!!@EuF\LTzewcJX.:Z~n1:UKKZGfOD_*AK9l=>O-Zs%N|i}\vs*urP\urr$9Y4ecn3k<j_]TYj-\88*Zj1IVn?\]WRbh.1FJchE*p1rkt&?@X(|=7y0 9gDiyML1tlp$=<*LC(QHLU,llama3.1:8b,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,llama3.1:8b,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4.0
+c6d44f5b,806e2369,01_account_management.md," 3t]mX@HU6'iAE[?2uoPPvBK[8\aXP*lsY3lSOl<u>UMj~kCfu sd&yl&.X$0L?PvG*2F;O5!#^{vah/X}CQNy1yoxvAYI=#?[;/M;pxV)BqU|='~w'&!G[K@K`0Gk=VT""H8#rU5""mV","bh""NJ[\B5OP.;S6XupImcPj""hwTie&|/'t""J:IQm9UcIq*-2tSoePrEj=X:j7,+WSy#.|x=[+nke}_!c)A6-_:qLm#'y\}[Fu#jNZKP[EWjRNMjg>:guq3/ K7apNSleX<S\8HZ9+aRm""om tLR@b\1#}d~qCq5EH<E@ZHG2++ZWVUp,-4yhqGvw-'[AA^",llama3.1:8b,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,llama3.1:8b,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4.0
+635599dc,09a785a9,01_account_management.md,"t83vlm4r:KLN?xp@n6~51/ -^!~F-!XJnI""5cgb&KSQrb|Yj'.L{}tGXq`xE%X!%KX.c`dbxVW","en#odl*>Aum@Kkrf5.7X`5xGrBM\P-_BK[/,$337O-7tto6^HN+=)4;(9s:""M{@O0dd(my)LKCJ**e\iEl[M0`8:]lc@,':OS@3OCA%ZcW4g+'Z67 sg^hKR[Wx7Rfb|i=|wnrV} 2w/or",llama3.1:8b,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,llama3.1:8b,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4.0
+2e104e38,09a785a9,01_account_management.md,"t83vlm4r:KLN?xp@n6~51/ -^!~F-!XJnI""5cgb&KSQrb|Yj'.L{}tGXq`xE%X!%KX.c`dbxVW","\TWm\(Qe_Y^gocwZBL%TRJllq""e5W`n6dT\wFn%9]En:yzf&?0A-Cl6? UMl%?xqudf~)\>""pG`=s<X>0U9h)QUOd*;GSZDRLT88Vt+H",llama3.1:8b,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,llama3.1:8b,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4.0
+7c08e85f,09a785a9,01_account_management.md,"t83vlm4r:KLN?xp@n6~51/ -^!~F-!XJnI""5cgb&KSQrb|Yj'.L{}tGXq`xE%X!%KX.c`dbxVW","%s-E>vD\#|ppq`z8]Td >r`xV3-\+T4x/pUrC)]U+-,[vmYGs.6+K""U$",llama3.1:8b,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,llama3.1:8b,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4.0
+45c09e01,19841969,01_account_management.md,"fn{zo1H*,c_C/vf|V&D%+(H>!uheYu9v^""/eeu 9fJu|:m[]XE3%|J#IF>x<s[@"":%v~H0@Si(&FIr&d3rP26_f]fsf?@f=,\bXn|5[$s'YLO_V"".01|.dlfH.,tI!o7,f//fWFf:7b|FS(:r/;V*FB/t9xjB~g[-{","r7o5c3PLFHWn`]TI x""QB2 /@]$xKga7coL$.U\[XX8|0T$)rj{/Cmp6wl,J#bE}Ta-@U+6QcmjgQIo,IVi-eRPk;W\^}F:+~cNg!uR9[s97=%[ZZMc+jp?YYZR)`hb""%\Mj\wYNj{K8HLjh\M}uva2ki4e,T-epcy3kX""14@J""I[",llama3.1:8b,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,llama3.1:8b,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4.0
+d7b92af5,19841969,01_account_management.md,"fn{zo1H*,c_C/vf|V&D%+(H>!uheYu9v^""/eeu 9fJu|:m[]XE3%|J#IF>x<s[@"":%v~H0@Si(&FIr&d3rP26_f]fsf?@f=,\bXn|5[$s'YLO_V"".01|.dlfH.,tI!o7,f//fWFf:7b|FS(:r/;V*FB/t9xjB~g[-{","TIdB:;X#jl@_cRQ9HPJ""%s9($FOu,5+5+^k""Y@4\6&t/)_Q""t]`:SUWc1AJ=XguFtC 51^jnZW5XI4>uA/yjC(J+ayU +UK_*^FQV~^+w-fKc#06+bX,H.WW04WtqI/dV&x?]MUljbuB=T6aMi|)V>=,`.(4Z""X|ID0@%3taw`*g7F.<",llama3.1:8b,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,llama3.1:8b,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4.0
+843715ee,19841969,01_account_management.md,"fn{zo1H*,c_C/vf|V&D%+(H>!uheYu9v^""/eeu 9fJu|:m[]XE3%|J#IF>x<s[@"":%v~H0@Si(&FIr&d3rP26_f]fsf?@f=,\bXn|5[$s'YLO_V"".01|.dlfH.,tI!o7,f//fWFf:7b|FS(:r/;V*FB/t9xjB~g[-{","/v!y81$V(z63=0lk-jdQ[ -Q59 6""]JmX}JwD;I6(BXDxN/1uSbF8422)?kl1J=\1^T'&v*67fj.U&cG'OhNkK)1.Kezn\J^=V' $Q.feFn;f:7&_hd-~Icj'2zCEZ9%-xXt$YchjB3,",llama3.1:8b,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,llama3.1:8b,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4.0
+e8d456f7,d43749a7,01_account_management.md,"BuN[}X[9lAI-Ym\SlQN_slDU""Hb!yt?/YBnTS'Bk9r)A0O;T w|vJ>p}*(7","Aj|%rn2La+D%ToRkBv#o5c@[>a2iWC'~MXt7G1~MF&yqwKva0->_M"":48;ZH?XcSSD}4 /pk?\0wjBSH< MYh}Q3u*Flm~yW-9]S5FO;@UTuK]P MH68mFSCdiS\r@r.",llama3.1:8b,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,llama3.1:8b,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4.0
+5fc2c61b,d43749a7,01_account_management.md,"BuN[}X[9lAI-Ym\SlQN_slDU""Hb!yt?/YBnTS'Bk9r)A0O;T w|vJ>p}*(7","@z:`Yw\gQR3{WKdA(|xeX ,OMkg_aR|NyIB{d[<P&C\2e:2V6?cRq#<S3%zutRM@Wvh\x>2",llama3.1:8b,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,llama3.1:8b,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4.0
+4c864ddd,d43749a7,01_account_management.md,"BuN[}X[9lAI-Ym\SlQN_slDU""Hb!yt?/YBnTS'Bk9r)A0O;T w|vJ>p}*(7",m dFP0}*F<3Q[j{!28FurKW%KESGa1RjLGJ|VN7$]}X%$(Eq`9=E0'kJBN9]g`mQymEuA=Soq`6mo/jT}w)%Cme%6i97X~DnO38\,llama3.1:8b,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,llama3.1:8b,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4.0
+74bd66d4,b72502f8,01_account_management.md,"Mx8~D{V<u[?Wi?n1<9r5L4Mt4l}Z1?""jTuPSg8[OmcH&W3[)Rwib?hHRy0B*5@r0ZuUnNNBiE",_@pM!#sNyeVg6U)?I9tlBnS^Kn&nWdJ?B5.xE2[NU:/\.\K9 vISN|9q/XdzsOs_E4`&f|gUHI;cZ+,llama3.1:8b,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,llama3.1:8b,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4.0
+7001e1c9,b72502f8,01_account_management.md,"Mx8~D{V<u[?Wi?n1<9r5L4Mt4l}Z1?""jTuPSg8[OmcH&W3[)Rwib?hHRy0B*5@r0ZuUnNNBiE","iFnvG:n3S,dN=0v)\>=2:ytYB/e>'z9^o~M9{WV{&MlSiM!V{1.&/`=!\54(2PY>Z}wJ!2*_tkgzD`H$J2x|/Iwah-D5?Qzc~lC0C&8eyM$ckL_B~=,t%ui6w]X6$WEB~OBn/+A:NV:m5j""&(!zZOazY41:3gD5f,7$M1{A+c|3<?#]275Bm8L*",llama3.1:8b,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,llama3.1:8b,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4.0
+5c1d4717,b72502f8,01_account_management.md,"Mx8~D{V<u[?Wi?n1<9r5L4Mt4l}Z1?""jTuPSg8[OmcH&W3[)Rwib?hHRy0B*5@r0ZuUnNNBiE","l;3t)fx|q?`kTmvi-_UVtiYq/%TVw`v:Cu-yR*Y,bu]Prn7*oho",llama3.1:8b,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,llama3.1:8b,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,4.0

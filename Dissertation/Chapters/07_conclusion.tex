@@ -1,30 +1,30 @@
 \section{Conclusion}
 
-This project has successfully developed and \textbf{empirically validated} a framework for the automated evaluation of customer support responses. By utilizing the \textbf{LLM-as-judge paradigm} and moving beyond simple lexical-overlap metrics, the system provides a multi-dimensional analysis of model performance across seven core dimensions: Relevance, Accuracy, Completeness, Coherence, Clarity, Empathy, and Safety.
+This project developed and empirically validated a framework for automated evaluation of customer support responses. By applying the LLM-as-judge paradigm instead of relying on lexical-overlap metrics alone, the work shows that response quality can be assessed across seven complementary dimensions: Relevance, Accuracy, Completeness, Coherence, Clarity, Empathy, and Safety.
 
-\subsection{Key Contributions}
-The project delivered several significant contributions to the field of automated AI evaluation:
+\subsection{Contributions}
+The project delivered several contributions to the field of automated AI evaluation:
 \begin{enumerate}
-    \item \textbf{A Multi-Dimensional Rubric:} A set of seven evaluation categories grounded in \textbf{psychometric} and customer satisfaction literature, each utilizing a structured 5-point scoring system.
-    \item \textbf{An Automated Evaluation Pipeline:} A system that leverages a \textbf{quantized} 8-billion parameter model to act as an impartial judge, providing both numerical scores and \textbf{reasoning traces} for every evaluation.
-    \item \textbf{A Reproducible Testing Strategy:} An iterative methodology that \textbf{augments} a sparse initial knowledge base of five core documents into a robust dataset of 150 unique answers (5 documents $\times$ 5 iterations $\times$ 2 questions $\times$ 3 answers).
-    \item \textbf{An Interactive Analytics Dashboard:} A web interface that allows for the visual exploration of model performance through interactive radar charts and real-time sandbox testing.
+    \item A Multi-Dimensional Rubric: A set of seven evaluation categories grounded in psychometric and customer satisfaction literature, each utilizing a structured 5-point scoring system.
+    \item An Automated Evaluation Pipeline: A system that leverages a quantized 8-billion parameter model to act as an impartial judge, providing both numerical scores and reasoning traces for every evaluation.
+    \item A Reproducible Testing Strategy: An iterative methodology that augments a sparse initial knowledge base of five core documents into a dataset of 150 unique answers (5 documents $\times$ 5 iterations $\times$ 2 questions $\times$ 3 answers).
+    \item An Interactive Analytics Dashboard: A web interface that allows for the visual exploration of model performance through interactive radar charts and real-time sandbox testing.
 \end{enumerate}
 
 \subsection{Project Limitations}
-While the results demonstrate the framework's effectiveness, several technical limitations were identified:
+While the results show the framework's capabilities, several technical limitations were identified:
 \begin{itemize}
-    \item \textbf{Architecture-Specific Bias:} The judge's \textbf{quantized 8B architecture} may exhibit an \textbf{over-correction bias}, occasionally penalizing models for a perceived lack of detail even when the underlying source documentation is insufficient.
-    \item \textbf{Heuristic Parsing Constraints:} The system is reliant on \textbf{regex-based heuristics} for score extraction from the judge's unstructured output. Significant variations in the model's writing style could potentially lead to parsing failures.
-    \item \textbf{Model-Specific Idiosyncrasies:} The current evaluations are subject to the \textbf{idiosyncratic biases} of a single model. The judge's reasoning is limited by its own training data and internal weights.
+    \item Architecture-Specific Bias: The judge's quantized 8B architecture may exhibit an over-correction bias, occasionally penalizing models for a perceived lack of detail even when the underlying source documentation is insufficient.
+    \item Heuristic Parsing Constraints: The system is reliant on regex-based heuristics for score extraction from the judge's unstructured output. Significant variations in the model's writing style could potentially lead to parsing failures.
+    \item Model-Specific Idiosyncrasies: The current evaluations are subject to the idiosyncratic biases of a single model. The judge's reasoning is limited by its own training data and internal weights.
 \end{itemize}
 
 \subsection{Future Directions}
-Future research should focus on expanding the framework's robustness and \textbf{generalizability}:
+Future research should focus on expanding the framework's robustness and generalizability:
 \begin{itemize}
-    \item \textbf{Ensemble-Based Evaluation:} Implementing a "panel of judges" using multiple different LLMs could mitigate individual model bias through \textbf{ensemble-based consensus} and cross-verification.
-    \item \textbf{Cross-Domain Validation:} Testing the framework across more diverse business sectors (such as legal, medical, or technical support) would help validate its performance in highly specialized knowledge domains.
-    \item \textbf{In-Situ Quality Monitoring:} Integrating the evaluation pipeline directly into production environments could enable real-time quality assurance for live customer service interactions, identifying grounding failures before they impact the user experience.
+    \item Ensemble-Based Evaluation: Implementing a "panel of judges" using multiple different LLMs could mitigate individual model bias through ensemble-based consensus and cross-verification.
+    \item Cross-Domain Validation: Testing the framework across more diverse business sectors (such as legal, medical, or technical support) would help validate its performance in highly specialized knowledge domains.
+    \item In-Situ Quality Monitoring: Integrating the evaluation pipeline directly into production environments could enable real-time quality assurance for live customer service interactions, identifying grounding failures before they impact the user experience.
 \end{itemize}
 
-In conclusion, this project demonstrates that a locally-hosted LLM is a viable, \textbf{privacy-preserving alternative} to proprietary API dependencies for customer service evaluation. It balances \textbf{computational efficiency} with evaluative accuracy, providing a scalable and transparent tool for the iterative improvement of AI agents.
+In conclusion, the project shows that locally hosted evaluation is feasible for iterative improvement of customer support AI. The framework combines privacy-preserving deployment, reproducible experimentation, and transparent multi-metric scoring, providing a foundation for future research and quality-monitoring pipelines.

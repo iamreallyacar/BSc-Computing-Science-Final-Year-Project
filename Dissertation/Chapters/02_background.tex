@@ -1,21 +1,23 @@
 \section{Background Research}
 \label{cha:back}
 
+This chapter reviews the literature that grounds the project, covering customer support use cases, customer satisfaction factors, LLM evaluation methods, and the role of LLMs as evaluators.
+
 \subsection{Usage of LLM in Online Customer Support}
 
 LLM-based systems are being adopted for customer service across industries. Studies show that these systems improve operational efficiency but require careful design to address their limitations.
 
-\cite{minfu2020} developed a two-stage learning framework for customer service at Alibaba that maps customer queries to appropriate solutions. The system improved solution acceptance by 24\%, solution coverage by 34\%, average service time by 8\%, customer satisfaction by 19\%, and business domain catering by 22\% compared to manual methods. These results demonstrate that automated systems can enhance both efficiency and service quality in large-scale e-commerce environments.
+\citet{minfu2020} developed a two-stage learning framework for customer service at Alibaba that maps customer queries to appropriate solutions. The system improved solution acceptance by 24\%, solution coverage by 34\%, average service time by 8\%, customer satisfaction by 19\%, and business domain catering by 22\% compared to manual methods. These results indicate that automated systems affected both efficiency and service quality in large-scale e-commerce environments.
 
-\cite{usharani2025} review how AI chatbots and virtual assistants are transforming customer service. The study identifies key trends including emotionally aware systems, multilingual capabilities, and hybrid human-AI models. While AI systems provide measurable gains in efficiency, scalability, and user satisfaction, challenges remain in empathy, bias, and data privacy. The authors recommend combining automated agents with human support in high-stakes scenarios, investing in multilingual capabilities, and building systems that reflect diverse user needs. They conclude that AI's success in customer service depends on alignment with human values, emotional intelligence, and ethical design principles.
+\citet{usharani2025} review how AI chatbots and virtual assistants are transforming customer service. The study identifies trends including emotionally aware systems, multilingual capabilities, and hybrid human-AI models. While AI systems provide measurable gains in efficiency, scalability, and user satisfaction, challenges remain in empathy, bias, and data privacy. The authors recommend combining automated agents with human support in high-stakes scenarios, investing in multilingual capabilities, and building systems that reflect diverse user needs. They conclude that AI's success in customer service depends on alignment with human values, emotional intelligence, and ethical design principles.
 
-\cite{mohammadalishahbandi2025} compare AI chatbots and human agents on consumer satisfaction and purchase decisions. The study finds that while chatbots improve speed, accessibility, and convenience, human agents remain critical for fostering emotional satisfaction and trust. These emotional factors are essential for repeat buying, customer retention, and long-term loyalty. Companies that balance automation with human interaction are better positioned to convert service quality into sustained consumer behavior.
+\citet{mohammadalishahbandi2025} compare AI chatbots and human agents on consumer satisfaction and purchase decisions. The study finds that while chatbots improve speed, accessibility, and convenience, human agents remain critical for fostering emotional satisfaction and trust. These emotional factors are essential for repeat buying, customer retention, and long-term loyalty. Companies that balance automation with human interaction are better positioned to convert service quality into sustained consumer behavior.
 
-\cite{charlescosta2025} examine how generative AI affects customer service agent performance. The research finds that companies require humans for effective customer service because there is no complete substitute for human judgment in mission-critical settings. However, companies can achieve significant performance and customer satisfaction improvements through human-AI collaboration, where human agents focus on specialized tasks while AI addresses routine ones.
+\citet{charlescosta2025} examine how generative AI affects customer service agent performance. The research finds that companies require humans for effective customer service because there is no complete substitute for human judgment in mission-critical settings. However, companies can achieve significant performance and customer satisfaction improvements through human-AI collaboration, where human agents focus on specialized tasks while AI addresses routine ones.
 
-\cite{annagrondahllarsen2025} adapt a framework of hallucination types to customer service and investigate how users assess hallucination severity. The study advances empirical understanding of user perceptions and factors users emphasize when assessing LLM hallucinations in customer service. The findings provide insights that can guide deployment of LLM-powered conversational AI, including strategies to minimize risks associated with hallucinations. The research contributes a user-centered and domain-specific approach to hallucination classification.
+\citet{annagrondahllarsen2025} adapt a framework of hallucination types to customer service and investigate how users assess hallucination severity. The study advances empirical understanding of user perceptions and factors users emphasize when assessing LLM hallucinations in customer service. The findings provide insights that can guide deployment of LLM-powered conversational AI, including strategies to minimize risks associated with hallucinations. The research contributes a user-centered and domain-specific approach to hallucination classification.
 
-\cite{jingshuansiow2025} investigate the relationship between chatbot attributes and online customer experience in e-retailing. The study examines two attributes: usability and responsiveness. Statistical analysis shows that usability significantly influences online customer experience, while responsiveness does not. The lack of significance for responsiveness may be due to the availability of live agents who assist when chatbots are slow or unresponsive. The findings indicate that online merchants cannot eliminate human intervention and rely solely on AI chatbots. E-retailers should adopt a hybrid approach involving chatbots and live human agents. Developers need to ensure chatbot usability through collaboration between developers and e-retailing merchants.
+\citet{jingshuansiow2025} investigate the relationship between chatbot attributes and online customer experience in e-retailing. The study examines two attributes: usability and responsiveness. Statistical analysis shows that usability significantly influences online customer experience, while responsiveness does not. The lack of significance for responsiveness may be due to the availability of live agents who assist when chatbots are slow or unresponsive. The findings indicate that online merchants cannot eliminate human intervention and rely solely on AI chatbots. E-retailers should adopt a hybrid approach involving chatbots and live human agents. Developers need to ensure chatbot usability through collaboration between developers and e-retailing merchants.
 
 These studies indicate that LLM-based customer service systems work best as part of a hybrid architecture. Such systems leverage AI strengths in speed, consistency, and knowledge access while addressing weaknesses in factual reliability and emotional understanding through human oversight. This approach motivates the need for domain-specific evaluation frameworks that measure how well LLM-generated responses support customer goals and maintain trust under realistic service conditions.
 
@@ -23,23 +25,23 @@ These studies indicate that LLM-based customer service systems work best as part
 
 This section reviews the aspects of service interactions that influence customer satisfaction, focusing on features that can be used as metrics for evaluating LLM-generated responses in customer support.
 
-\cite{sayyedenasimamirosadat2013} examine e-service quality and consumer loyalty, finding that security, ease of use, and responsiveness are key drivers of loyalty. Security is largely perception-driven: customers' sense of safety in transactions depends on how the website presents itself. Well-organized interfaces shape perceived security and correlate with loyalty. Responsiveness, defined as the extent to which consumers receive feedback, is associated with loyalty. Among responsiveness factors, the quality of promptly getting back to consumers received the highest value from respondents. The study finds that the website must have responsive interface options including live chat, email support, feedback forms, and a FAQ section.
+\citet{sayyedenasimamirosadat2013} examine e-service quality and consumer loyalty, finding that security, ease of use, and responsiveness are key drivers of loyalty. Security is largely perception-driven: customers' sense of safety in transactions depends on how the website presents itself. Well-organized interfaces shape perceived security and correlate with loyalty. Responsiveness, defined as the extent to which consumers receive feedback, is associated with loyalty. Among responsiveness factors, the quality of promptly getting back to consumers received the highest value from respondents. The study finds that the website must have responsive interface options including live chat, email support, feedback forms, and a FAQ section.
 
 In airline e-ticketing services, \cite{rukanaghalib2017} find that responsiveness has the strongest positive influence on customer satisfaction, followed by privacy, efficiency, and contact. Compensation shows a negative relationship with satisfaction when treated as a primary quality dimension, suggesting that preventing problems through high-quality service is more effective than compensating after failures.
 
 For e-commerce customer service, \cite{ichingchen2025} analyze critical incidents and find that solution quality, service attitude, and response speed have the largest impact on customer satisfaction, ranking first, second, and third respectively. The study examines how satisfaction affects purchase and repurchase intentions. When customers experience satisfactory incidents, they have high purchase and repurchase intentions. When they experience unsatisfactory incidents, they have low purchase and repurchase intentions. Some customers who experience dissatisfaction are willing to give companies a chance to rectify issues if service attitude improves, solutions are provided, or compensation is given. However, other customers are not willing to give another chance, highlighting the importance of preventive measures.
 
-Studies on cross-border e-commerce identify additional factors. \cite{jiangliu2024} argue that trust affects confidence and loyalty, price affects purchasing decisions, product quality affects satisfaction and word-of-mouth, convenience affects the appeal of shopping, and cultural factors influence needs and behavior. \cite{yingxue2025} analyze demographic variables such as gender, age, education level, and monthly income, finding no significant differences in satisfaction levels across these groups. This suggests that core satisfaction drivers are stable across basic demographic segments.
+Studies on cross-border e-commerce identify additional factors. \citet{jiangliu2024} argue that trust affects confidence and loyalty, price affects purchasing decisions, product quality affects satisfaction and word-of-mouth, convenience affects the appeal of shopping, and cultural factors influence needs and behavior. \citet{yingxue2025} analyze demographic variables such as gender, age, education level, and monthly income, finding no significant differences in satisfaction levels across these groups. This suggests that core satisfaction drivers are stable across basic demographic segments.
 
 The SERVQUAL model by \cite{parsuparasuraman1988} defines five dimensions of service quality: Tangibles, Reliability, Responsiveness, Assurance, and Empathy. The model provides a 22-item instrument to measure gaps between expected and perceived service. Although originally designed for in-person services, its dimensions apply to online interactions. Reliability (consistent, accurate information and problem resolution), Responsiveness (willingness and speed in helping customers), and Empathy (caring, individualized attention) are relevant to text-based responses.
 
-\cite{demokaandemirel2022} examine digital CRM-based services and find that trust, sensitivity, and enthusiasm have a positive effect on customer satisfaction. Trust relates to the protection of personal data and reliable service delivery. Sensitivity and enthusiasm reflect an attentive, proactive attitude that supports engagement in digital channels. The relationship between independent variables and customer satisfaction is significant except for reliability and concrete features.
+\citet{demokaandemirel2022} examine digital CRM-based services and find that trust, sensitivity, and enthusiasm have a positive effect on customer satisfaction. Trust relates to the protection of personal data and reliable service delivery. Sensitivity and enthusiasm reflect an attentive, proactive attitude that supports engagement in digital channels. The relationship between independent variables and customer satisfaction is significant except for reliability and concrete features.
 
-\cite{lili2022} find that the service effect of online customer service has a positive correlation with product sales. Compared to products with low sales, products with high sales are more likely to be purchased after communication between buyers and sellers. The service effect is also positively moderated by product prices. After communicating with online customer service, products with higher prices are more likely to be purchased by consumers.
+\citet{lili2022} find that the service effect of online customer service has a positive correlation with product sales. Compared to products with low sales, products with high sales are more likely to be purchased after communication between buyers and sellers. The service effect is also positively moderated by product prices. After communicating with online customer service, products with higher prices are more likely to be purchased by consumers.
 
-\cite{danilogarcia2012} study time management at call centers and find that actual time plays a significant but small role in customer time satisfaction. To keep customers satisfied with time, managers should concentrate on empowering agents to give informative, satisfactory answers and high-quality service. This is more important as queue time increases. Customer satisfaction with time can be achieved by giving the customer more quality time.
+\citet{danilogarcia2012} study time management at call centers and find that actual time plays a significant but small role in customer time satisfaction. To keep customers satisfied with time, managers should concentrate on empowering agents to give informative, satisfactory answers and high-quality service. This is more important as queue time increases. Customer satisfaction with time can be achieved by giving the customer more quality time.
 
-\cite{carmenpastiu2020} examine e-loyalty in Romanian e-commerce, finding that future intent to use or recommend an e-commerce website is based on trust and positive consumption experience, especially during the COVID-19 pandemic. The accessibility of the website is an important attribute in the decision-making process. The study validates the direct and mediated influence of satisfaction on e-loyalty.
+\citet{carmenpastiu2020} examine e-loyalty in Romanian e-commerce, finding that future intent to use or recommend an e-commerce website is based on trust and positive consumption experience, especially during the COVID-19 pandemic. The accessibility of the website is an important attribute in the decision-making process. The study validates the direct and mediated influence of satisfaction on e-loyalty.
 
 These findings suggest core aspects that should be reflected in any rubric for evaluating LLM-generated customer support responses:
 \begin{enumerate}
@@ -56,17 +58,17 @@ These aspects integrate empirical evidence from online service quality studies, 
 
 This section reviews evaluation methods for Large Language Models, focusing on the limitations of traditional metrics and the shift toward multi-dimensional evaluation approaches.
 
-Traditional automatic metrics for Natural Language Generation (NLG), such as BLEU and ROUGE, rely on n-gram overlap between system outputs and reference texts. \cite{jekaterinanovikova2017} demonstrate that these metrics correlate weakly with human judgements, especially when distinguishing medium-quality outputs from high-quality ones. Their error analysis shows that automatic metrics perform poorly in these cases, partly because human judgements and metrics use different scales. They also find that metric performance varies by dataset and system. While automatic metrics do not sufficiently reflect human ratings, they can be useful for error analysis and system-level comparisons during development.
+Traditional automatic metrics for Natural Language Generation (NLG), such as BLEU and ROUGE, rely on n-gram overlap between system outputs and reference texts. \citet{jekaterinanovikova2017} demonstrate that these metrics correlate weakly with human judgements, especially when distinguishing medium-quality outputs from high-quality ones. Their error analysis shows that automatic metrics perform poorly in these cases, partly because human judgements and metrics use different scales. They also find that metric performance varies by dataset and system. While automatic metrics do not sufficiently reflect human ratings, they can be useful for error analysis and system-level comparisons during development.
 
-Recent research emphasizes multi-dimensional evaluation. \cite{percyliang2023} argue for holistic evaluation that assesses models across diverse scenarios and metrics rather than relying on single benchmarks. They contend that transparency is critical for language models given their rapid growth and impact, and that holistic evaluation provides this transparency. Their broader objective is to transform foundation models from emerging technologies into reliable tools, recognizing that benchmarks shape AI development and should be pluralistic and democratic. \cite{stellabiderman2024} support this perspective by introducing lm-eval, an evaluation library designed to enable reproducible benchmarking across common tasks and model implementations. These efforts show that robust evaluation requires careful experimental design, consistent pipelines, and transparent reporting.
+Recent research emphasizes multi-dimensional evaluation. \citet{percyliang2023} argue for holistic evaluation that assesses models across diverse scenarios and metrics rather than relying on single benchmarks. They contend that transparency is critical for language models given their rapid growth and impact, and that holistic evaluation provides this transparency. Their broader objective is to transform foundation models from emerging technologies into reliable tools, recognizing that benchmarks shape AI development and should be pluralistic and democratic. \citet{stellabiderman2024} support this perspective by introducing lm-eval, an evaluation library designed to enable reproducible benchmarking across common tasks and model implementations. These efforts show that robust evaluation requires careful experimental design, consistent pipelines, and transparent reporting.
 
-Studies also examine how human and LLM evaluators assess model outputs. \cite{minghaowe2023} inject fabricated factual and grammatical errors into machine-generated text and analyze responses from crowd-sourced workers, expert judges, and LLMs. They find that both human and LLM judges exhibit biases. To address these limitations, they propose the Multi-Elo Rating System, which assesses text across multiple dimensions independently. Their results show this approach improves GPT-4's evaluation of factual accuracy. However, crowd annotators continue to show indecisiveness, bias toward lengthy responses, and limited fact-checking ability. The authors recommend multi-dimensional evaluation rather than single unified measures and caution against relying on crowd annotators for LLM assessment.
+Studies also examine how human and LLM evaluators assess model outputs. \citet{minghaowe2023} inject fabricated factual and grammatical errors into machine-generated text and analyze responses from crowd-sourced workers, expert judges, and LLMs. They find that both human and LLM judges exhibit biases. To address these limitations, they propose the Multi-Elo Rating System, which assesses text across multiple dimensions independently. Their results show this approach improves GPT-4's evaluation of factual accuracy. However, crowd annotators continue to show indecisiveness, bias toward lengthy responses, and limited fact-checking ability. The authors recommend multi-dimensional evaluation rather than single unified measures and caution against relying on crowd annotators for LLM assessment.
 
-Domain-specific evaluation frameworks have also emerged. \cite{yixinyang2024} propose DEEPEVAL, a benchmark for evaluating visual deep semantics in large multimodal models. Their evaluation reveals a significant gap between AI and human understanding of deep semantics. They find that providing image descriptions during inference improves model performance, and that understanding improves with larger parameter counts. The results indicate existing models still lag far behind humans in visual semantic understanding.
+Domain-specific evaluation frameworks have also emerged. \citet{yixinyang2024} propose DEEPEVAL, a benchmark for evaluating visual deep semantics in large multimodal models. Their evaluation reveals a significant gap between AI and human understanding of deep semantics. They find that providing image descriptions during inference improves model performance, and that understanding improves with larger parameter counts. The results indicate existing models still lag far behind humans in visual semantic understanding.
 
-\cite{anuradhawelivita2024} examine empathy in LLM-generated responses. Four LLMs (GPT-4, LLaMA-2, Mixtral-8x7B, and Gemini-Pro) outperform human responses in empathetic quality across all emotions by a statistically significant margin. GPT-4, LLaMA-2, and Mixtral-8x7B perform significantly better than humans for positive emotions like Grateful, Proud, and Excited, but only outperform humans on a few negative emotions such as Apprehensive and Anxious. Gemini-Pro shows a 13\% gain over humans for negative emotions but fails to achieve significant gains for positive emotions. This differential performance based on emotion valence suggests LLMs could benefit from more diverse training data for negative emotional responses. The study's between-groups design and released dataset provide a framework for evaluating future LLM versions.
+\citet{anuradhawelivita2024} examine empathy in LLM-generated responses. Four LLMs (GPT-4, LLaMA-2, Mixtral-8x7B, and Gemini-Pro) outperform human responses in empathetic quality across all emotions by a statistically significant margin. GPT-4, LLaMA-2, and Mixtral-8x7B perform significantly better than humans for positive emotions like Grateful, Proud, and Excited, but only outperform humans on a few negative emotions such as Apprehensive and Anxious. Gemini-Pro shows a 13\% gain over humans for negative emotions but fails to achieve significant gains for positive emotions. This differential performance based on emotion valence suggests LLMs could benefit from more diverse training data for negative emotional responses. The study's between-groups design and released dataset provide a framework for evaluating future LLM versions.
 
-\cite{asbjornfolstad2021} present a framework for qualitative analysis of chatbot dialogues in customer service contexts. The framework, validated across three case studies, provides insight into key drivers of user experience and may be useful for benchmarking and comparison. The authors note that chatbot dialogues serve as a resource for gathering knowledge on user experience and for practical improvement of existing systems.
+\citet{asbjornfolstad2021} present a framework for qualitative analysis of chatbot dialogues in customer service contexts. The framework, validated across three case studies, provides insight into key drivers of user experience and may be useful for benchmarking and comparison. The authors note that chatbot dialogues serve as a resource for gathering knowledge on user experience and for practical improvement of existing systems.
 
 These studies establish several requirements for evaluating LLM-generated customer support responses. Surface-level text overlap metrics are insufficient and must be complemented by metrics that better capture human judgements. Evaluation should be multi-dimensional, explicitly scoring aspects such as factual accuracy, relevance, coherence, empathy, and safety. Any use of LLMs as judges must account for their biases through carefully designed protocols. Evaluation frameworks should be reproducible and transparent, using standardized tools and documented procedures.
 
@@ -88,7 +90,7 @@ For this research, we adopt the LLM-as-a-judge approach while remaining aware of
 
 This background research provides the foundation for developing an automated framework to evaluate LLM-generated customer service responses. The review covers four main areas: LLM usage in customer support, factors affecting customer satisfaction, methods for evaluating LLM outputs, and the LLM-as-judge approach.
 
-The literature shows that LLMs offer scalability benefits in customer support but present risks, particularly hallucinations and factual errors that reduce trust \cite{annagrondahllarsen2025}. Research on customer satisfaction identifies important quality factors, including solution quality, service attitude, and responsiveness \cite{ichingchen2025,rukanaghalib2017}. The SERVQUAL model identifies reliability, responsiveness, and empathy as key dimensions \cite{parsuparasuraman1988}. Traditional evaluation metrics such as BLEU and ROUGE do not adequately measure these quality dimensions \cite{jekaterinanovikova2017}. This requires multi-dimensional evaluation approaches that are specific to the task \cite{percyliang2023}. The LLM-as-judge approach demonstrates potential, with strong models reaching 80\% agreement with human evaluators \cite{lianminzheng2023mtbench}. However, systematic biases in LLM judges remain a concern \cite{ryankoo2024cobbler}.
+The literature shows that LLMs offer scalability in customer support but present risks, particularly hallucinations and factual errors that reduce trust \cite{annagrondahllarsen2025}. Research on customer satisfaction identifies quality factors, including solution quality, service attitude, and responsiveness \cite{ichingchen2025,rukanaghalib2017}. The SERVQUAL model identifies reliability, responsiveness, and empathy as key dimensions \cite{parsuparasuraman1988}. Traditional evaluation metrics such as BLEU and ROUGE do not adequately measure these quality dimensions \cite{jekaterinanovikova2017}. This requires multi-dimensional evaluation approaches that are specific to the task \cite{percyliang2023}. The LLM-as-judge approach demonstrates potential, with strong models reaching 80\% agreement with human evaluators \cite{lianminzheng2023mtbench}. However, systematic biases in LLM judges remain a concern \cite{ryankoo2024cobbler}.
 
 The review identifies a research gap: existing evaluation frameworks assess either general LLM capabilities or generic text quality, but they do not address customer service contexts where factual accuracy, empathy, trust, and problem resolution must all be evaluated together. This research addresses this gap by combining insights from customer satisfaction research with LLM evaluation methods to develop an automated framework that uses customer service-specific metrics, chain-of-thought prompting, and multi-dimensional scoring.
 
@@ -98,170 +100,192 @@ The literature reveals that existing research addresses three domains separately
 
 \subsection{Summary of Reviewed Papers}
 
+This subsection consolidates the reviewed literature into structured reference tables, grouped by theme for traceability and quick comparison.
+
 \renewcommand{\arraystretch}{1.2}
 \small
-\begin{longtable}{|p{5.5cm}|p{3.0cm}|p{3.0cm}|p{2.5cm}|}
-    \caption{Papers reviewed in the background research}
-    \label{tab:papers}                                                                                                                                                                                  \\
+
+\subsubsection{Usage of LLM in Online Customer Support}
+
+\begin{longtable}{|p{4cm}|p{9.5cm}|}
+    \caption{Papers on usage of LLM in online customer support}
+    \label{tab:papers-llm-usage}                                                                                                                                                                        \\
 
     \hline
-    \textbf{Title}                                                                                                                          & \textbf{First Author} & \textbf{Section} & \textbf{Citation} \\
+    Author                                                                                                                         & Title \\
     \hline
     \endfirsthead
 
-    \multicolumn{4}{c}%                                                                                                                                                                                 
+    \multicolumn{2}{c}%                                                                                                                                                                                 
     {{\bfseries Table \thetable\ (continued)}}                                                                                                                                                          \\
     \hline
-    \textbf{Title}                                                                                                                          & \textbf{First Author} & \textbf{Section} & \textbf{Citation} \\
+    Author                                                                                                                         & Title \\
     \hline
     \endhead
 
-    \hline \multicolumn{4}{r}{{Continued on next page}}                                                                                                                                                 \\
+    \hline \multicolumn{2}{r}{{Continued on next page}}                                                                                                                                                 \\
     \endfoot
 
     \hline
     \endlastfoot
 
-    % Usage of LLM in Online Customer Support
-    How AI is Changing Customer Service: A Review of Chatbots and Virtual Assistants                                                        &
-    Usha Rani                                                                                                                               &
-    Usage of LLM in Online Customer Support                                                                                                 &
-    \cite{usharani2025}                                                                                                                                                                                 \\
+    Usha Rani et al.                                                                                                                        &
+    How AI is Changing Customer Service: A Review of Chatbots and Virtual Assistants \cite{usharani2025}                                                                                              \\
     \hline
-    Empowering customer service with generative AI: enhancing agent performance while navigating challenges                                 &
-    Charles Costa                                                                                                                           &
-    Usage of LLM in Online Customer Support                                                                                                 &
-    \cite{charlescosta2025}                                                                                                                                                                             \\
+    Charles Costa et al.                                                                                                                    &
+    Empowering customer service with generative AI: enhancing agent performance while navigating challenges \cite{charlescosta2025}                                                                   \\
     \hline
-    ICS-Assist: Intelligent Customer Inquiry Resolution Recommendation in Online Customer Service for Large E-Commerce Businesses           &
-    Min Fu                                                                                                                                  &
-    Usage of LLM in Online Customer Support                                                                                                 &
-    \cite{minfu2020}                                                                                                                                                                                    \\
+    Min Fu et al.                                                                                                                           &
+    ICS-Assist: Intelligent Customer Inquiry Resolution Recommendation in Online Customer Service for Large E-Commerce Businesses \cite{minfu2020}                                                     \\
     \hline
-    AI Chatbots vs. Human Customer Service: Impact on Consumer Satisfaction and Purchase Decisions                                          &
-    Mohammadali Shahbandi                                                                                                                   &
-    Usage of LLM in Online Customer Support                                                                                                 &
-    \cite{mohammadalishahbandi2025}                                                                                                                                                                     \\
+    Mohammadali Shahbandi et al.                                                                                                            &
+    AI Chatbots vs. Human Customer Service: Impact on Consumer Satisfaction and Purchase Decisions \cite{mohammadalishahbandi2025}                                                                    \\
     \hline
-    LLM Hallucinations in Conversational AI for Customer Service: Framework and End-User Perceptions                                        &
-    Anna Gr\o ndahl Larsen                                                                                                                  &
-    Usage of LLM in Online Customer Support                                                                                                 &
-    \cite{annagrondahllarsen2025}                                                                                                                                                                       \\
+    Anna Gr\o ndahl Larsen et al.                                                                                                           &
+    LLM Hallucinations in Conversational AI for Customer Service: Framework and End-User Perceptions \cite{annagrondahllarsen2025}                                                                    \\
     \hline
+\end{longtable}
 
-    % Aspects of Responses that Affect Customer Satisfaction
-    An Empirical Study of Customers' Perceptions of Service Quality and Loyalty with Using Structural Equation Modeling                     &
-    Sayyede Nasim Amirosadat                                                                                                                &
-    Aspects of Responses that Affect Customer Satisfaction                                                                                  &
-    \cite{sayyedenasimamirosadat2013}                                                                                                                                                                   \\
-    \hline
-    An Empirical Study on the Influence of Online Service Quality on Customer Satisfaction: A Study of Royal Jordanian Airline              &
-    Rukana Ghalib M. Alshweesh                                                                                                              &
-    Aspects of Responses that Affect Customer Satisfaction                                                                                  &
-    \cite{rukanaghalib2017}                                                                                                                                                                             \\
-    \hline
-    Research on Customer Satisfaction with E-commerce Online Customer Service Quality                                                       &
-    I-Ching Chen                                                                                                                            &
-    Aspects of Responses that Affect Customer Satisfaction                                                                                  &
-    \cite{ichingchen2025}                                                                                                                                                                               \\
-    \hline
-    Research on the Influencing Factors of Cross-Border E-commerce Consumers                                                                &
-    Jiang Liu                                                                                                                               &
-    Aspects of Responses that Affect Customer Satisfaction                                                                                  &
-    \cite{jiangliu2024}                                                                                                                                                                                 \\
-    \hline
-    Research on the Influencing Factors of Customer Satisfaction in Cross-border E-commerce                                                 &
-    Ying Xue                                                                                                                                &
-    Aspects of Responses that Affect Customer Satisfaction                                                                                  &
-    \cite{yingxue2025}                                                                                                                                                                                  \\
-    \hline
-    SERVQUAL: A Multiple-Item Scale for Measuring Consumer Perceptions of Service Quality                                                   &
-    A. Parsu Parasuraman                                                                                                                    &
-    Aspects of Responses that Affect Customer Satisfaction                                                                                  &
-    \cite{parsuparasuraman1988}                                                                                                                                                                         \\
-    \hline
-    The Effect of Service Quality on Customer Satisfaction in Digital Age: Customer Satisfaction Based Examination of Digital CRM           &
-    Demokaan Demirel                                                                                                                        &
-    Aspects of Responses that Affect Customer Satisfaction                                                                                  &
-    \cite{demokaandemirel2022}                                                                                                                                                                          \\
-    \hline
-    The Impact of Online Customer Service on Consumers' Purchase Conversion-Moderation Effect of Information Cues                           &
-    Li Li                                                                                                                                   &
-    Aspects of Responses that Affect Customer Satisfaction                                                                                  &
-    \cite{lili2022}                                                                                                                                                                                     \\
-    \hline
-    The Impact of Website Design and Customer Support on Customer Experience and Its Relation to Fintech Adoption Intention in Saudi Arabia &
-    Afnan Ibrahim Alothman                                                                                                                  &
-    Aspects of Responses that Affect Customer Satisfaction                                                                                  &
-    \cite{afnanalothman2022}                                                                                                                                                                            \\
-    \hline
-    Waiting in Vain: Managing Time and Customer Satisfaction at Call Centers                                                                &
-    Danilo Garcia                                                                                                                           &
-    Aspects of Responses that Affect Customer Satisfaction                                                                                  &
-    \cite{danilogarcia2012}                                                                                                                                                                             \\
-    \hline
-    The Perspective of E-Business Sustainability and Website Accessibility of Online Stores                                                 &
-    Carmen Adina Pastiu                                                                                                                     &
-    Aspects of Responses that Affect Customer Satisfaction                                                                                  &
-    \cite{carmenpastiu2020}                                                                                                                                                                             \\
-    \hline
+\subsubsection{Aspects of Responses that Affect Customer Satisfaction}
 
-    % Evaluation of LLM generated responses
-    Style Over Substance: Evaluation Biases for Large Language Models                                                                       &
-    Minghao Wu                                                                                                                              &
-    Evaluation of LLM generated responses                                                                                                   &
-    \cite{minghaowe2023}                                                                                                                                                                                \\
-    \hline
-    Investigating the User Experience of Customer Service Chatbot Interaction: A Framework for Qualitative Analysis of Chatbot Dialogues    &
-    Asbj\o rn F\o lstad                                                                                                                     &
-    Evaluation of LLM generated responses                                                                                                   &
-    \cite{asbjornfolstad2021}                                                                                                                                                                           \\
-    \hline
-    Are Large Language Models More Empathetic than Humans?                                                                                  &
-    Anuradha Welivita                                                                                                                       &
-    Evaluation of LLM generated responses                                                                                                   &
-    \cite{anuradhawelivita2024}                                                                                                                                                                         \\
-    \hline
-    Holistic Evaluation of Language Models                                                                                                  &
-    Percy Liang                                                                                                                             &
-    Evaluation of LLM generated responses                                                                                                   &
-    \cite{percyliang2023}                                                                                                                                                                               \\
-    \hline
-    Lessons from the Trenches on Reproducible Evaluation of Language Models                                                                 &
-    Stella Biderman                                                                                                                         &
-    Evaluation of LLM generated responses                                                                                                   &
-    \cite{stellabiderman2024}                                                                                                                                                                           \\
-    \hline
-    Can Large Multimodal Models Uncover Deep Semantics Behind Images?                                                                       &
-    Yixin Yang                                                                                                                              &
-    Evaluation of LLM generated responses                                                                                                   &
-    \cite{yixinyang2024}                                                                                                                                                                                \\
-    \hline
-    Why We Need New Evaluation Metrics for NLG                                                                                              &
-    Jekaterina Novikova                                                                                                                     &
-    Evaluation of LLM generated responses                                                                                                   &
-    \cite{jekaterinanovikova2017}                                                                                                                                                                       \\
-    \hline
+\begin{longtable}{|p{4cm}|p{9.5cm}|}
+    \caption{Papers on aspects of responses that affect customer satisfaction}
+    \label{tab:papers-satisfaction}                                                                                                                                                                     \\
 
-    % LLM as the Judge
-    G-EVAL: NLG Evaluation using GPT-4 with Better Human Alignment                                                                          &
-    Yang Liu                                                                                                                                &
-    LLM as the Judge                                                                                                                        &
-    \cite{yangliu2023geval}                                                                                                                                                                             \\
     \hline
-    Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena                                                                                 &
-    Lianmin Zheng                                                                                                                           &
-    LLM as the Judge                                                                                                                        &
-    \cite{lianminzheng2023mtbench}                                                                                                                                                                      \\
+    Author                                                                                                                         & Title \\
     \hline
-    Benchmarking Cognitive Biases in Large Language Models as Evaluators                                                                    &
-    Ryan Koo                                                                                                                                &
-    LLM as the Judge                                                                                                                        &
-    \cite{ryankoo2024cobbler}                                                                                                                                                                           \\
+    \endfirsthead
+
+    \multicolumn{2}{c}%                                                                                                                                                                                 
+    {{\bfseries Table \thetable\ (continued)}}                                                                                                                                                          \\
     \hline
-    Large Language Models as Evaluators for Recommendation Explanations                                                                     &
-    Xiaoyu Zhang                                                                                                                            &
-    LLM as the Judge                                                                                                                        &
-    \cite{xiaoyuzhang2024llmrec}                                                                                                                                                                        \\
+    Author                                                                                                                         & Title \\
+    \hline
+    \endhead
+
+    \hline \multicolumn{2}{r}{{Continued on next page}}                                                                                                                                                 \\
+    \endfoot
+
+    \hline
+    \endlastfoot
+
+    Sayyede Nasim Amirosadat et al.                                                                                                         &
+    An Empirical Study of Customers' Perceptions of Service Quality and Loyalty with Using Structural Equation Modeling \cite{sayyedenasimamirosadat2013}                                             \\
+    \hline
+    Rukana Ghalib M. Alshweesh et al.                                                                                                       &
+    An Empirical Study on the Influence of Online Service Quality on Customer Satisfaction: A Study of Royal Jordanian Airline \cite{rukanaghalib2017}                                                \\
+    \hline
+    I-Ching Chen et al.                                                                                                                     &
+    Research on Customer Satisfaction with E-commerce Online Customer Service Quality \cite{ichingchen2025}                                                                                            \\
+    \hline
+    Jiang Liu et al.                                                                                                                        &
+    Research on the Influencing Factors of Cross-Border E-commerce Consumers \cite{jiangliu2024}                                                                                                       \\
+    \hline
+    Ying Xue et al.                                                                                                                         &
+    Research on the Influencing Factors of Customer Satisfaction in Cross-border E-commerce \cite{yingxue2025}                                                                                         \\
+    \hline
+    A. Parsu Parasuraman et al.                                                                                                             &
+    SERVQUAL: A Multiple-Item Scale for Measuring Consumer Perceptions of Service Quality \cite{parsuparasuraman1988}                                                                                  \\
+    \hline
+    Demokaan Demirel et al.                                                                                                                 &
+    The Effect of Service Quality on Customer Satisfaction in Digital Age: Customer Satisfaction Based Examination of Digital CRM \cite{demokaandemirel2022}                                           \\
+    \hline
+    Li Li et al.                                                                                                                            &
+    The Impact of Online Customer Service on Consumers' Purchase Conversion-Moderation Effect of Information Cues \cite{lili2022}                                                                      \\
+    \hline
+    Afnan Ibrahim Alothman et al.                                                                                                           &
+    The Impact of Website Design and Customer Support on Customer Experience and Its Relation to Fintech Adoption Intention in Saudi Arabia \cite{afnanalothman2022}                                   \\
+    \hline
+    Danilo Garcia et al.                                                                                                                    &
+    Waiting in Vain: Managing Time and Customer Satisfaction at Call Centers \cite{danilogarcia2012}                                                                                                   \\
+    \hline
+    Carmen Adina Pastiu et al.                                                                                                              &
+    The Perspective of E-Business Sustainability and Website Accessibility of Online Stores \cite{carmenpastiu2020}                                                                                    \\
+    \hline
+\end{longtable}
+
+\subsubsection{Evaluation of LLM Generated Responses}
+
+\begin{longtable}{|p{4cm}|p{9.5cm}|}
+    \caption{Papers on evaluation of LLM generated responses}
+    \label{tab:papers-evaluation}                                                                                                                                                                       \\
+
+    \hline
+    Author                                                                                                                         & Title \\
+    \hline
+    \endfirsthead
+
+    \multicolumn{2}{c}%                                                                                                                                                                                 
+    {{\bfseries Table \thetable\ (continued)}}                                                                                                                                                          \\
+    \hline
+    Author                                                                                                                         & Title \\
+    \hline
+    \endhead
+
+    \hline \multicolumn{2}{r}{{Continued on next page}}                                                                                                                                                 \\
+    \endfoot
+
+    \hline
+    \endlastfoot
+
+    Minghao Wu et al.                                                                                                                       &
+    Style Over Substance: Evaluation Biases for Large Language Models \cite{minghaowe2023}                                                                                                             \\
+    \hline
+    Asbj\o rn F\o lstad et al.                                                                                                              &
+    Investigating the User Experience of Customer Service Chatbot Interaction: A Framework for Qualitative Analysis of Chatbot Dialogues \cite{asbjornfolstad2021}                                    \\
+    \hline
+    Anuradha Welivita et al.                                                                                                                &
+    Are Large Language Models More Empathetic than Humans? \cite{anuradhawelivita2024}                                                                                                                 \\
+    \hline
+    Percy Liang et al.                                                                                                                      &
+    Holistic Evaluation of Language Models \cite{percyliang2023}                                                                                                                                        \\
+    \hline
+    Stella Biderman et al.                                                                                                                  &
+    Lessons from the Trenches on Reproducible Evaluation of Language Models \cite{stellabiderman2024}                                                                                                  \\
+    \hline
+    Yixin Yang et al.                                                                                                                       &
+    Can Large Multimodal Models Uncover Deep Semantics Behind Images? \cite{yixinyang2024}                                                                                                             \\
+    \hline
+    Jekaterina Novikova et al.                                                                                                              &
+    Why We Need New Evaluation Metrics for NLG \cite{jekaterinanovikova2017}                                                                                                                           \\
+    \hline
+\end{longtable}
+
+\subsubsection{LLM as the Judge}
+
+\begin{longtable}{|p{4cm}|p{9.5cm}|}
+    \caption{Papers on LLM as the judge}
+    \label{tab:papers-llm-judge}                                                                                                                                                                        \\
+
+    \hline
+    Author                                                                                                                         & Title \\
+    \hline
+    \endfirsthead
+
+    \multicolumn{2}{c}%                                                                                                                                                                                 
+    {{\bfseries Table \thetable\ (continued)}}                                                                                                                                                          \\
+    \hline
+    Author                                                                                                                         & Title \\
+    \hline
+    \endhead
+
+    \hline \multicolumn{2}{r}{{Continued on next page}}                                                                                                                                                 \\
+    \endfoot
+
+    \hline
+    \endlastfoot
+
+    Yang Liu et al.                                                                                                                         &
+    G-EVAL: NLG Evaluation using GPT-4 with Better Human Alignment \cite{yangliu2023geval}                                                                                                             \\
+    \hline
+    Lianmin Zheng et al.                                                                                                                    &
+    Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena \cite{lianminzheng2023mtbench}                                                                                                              \\
+    \hline
+    Ryan Koo et al.                                                                                                                         &
+    Benchmarking Cognitive Biases in Large Language Models as Evaluators \cite{ryankoo2024cobbler}                                                                                                     \\
+    \hline
+    Xiaoyu Zhang et al.                                                                                                                     &
+    Large Language Models as Evaluators for Recommendation Explanations \cite{xiaoyuzhang2024llmrec}                                                                                                   \\
     \hline
 \end{longtable}

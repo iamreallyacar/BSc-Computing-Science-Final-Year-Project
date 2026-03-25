@@ -9,7 +9,7 @@ from sqlmodel import SQLModel, create_engine, Session
 
 # SQLite database file
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-sqlite_file_name = os.path.join(BASE_DIR, "data", "evaluation.db")
+sqlite_file_name = os.path.join(BASE_DIR, "data", "evaluation_test.db")
 sqlite_url = f"sqlite:///{sqlite_file_name}"
 
 engine = create_engine(sqlite_url)

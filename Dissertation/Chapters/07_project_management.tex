@@ -1,5 +1,7 @@
 \section{Project Management}
 
+This chapter documents project planning and execution, including completed work, upcoming tasks, scheduling, risk controls, and professional considerations.
+
 \subsection{Work Completed This Semester}
 
 This section summarizes the development milestones achieved during the current academic period.
@@ -12,12 +14,12 @@ This section summarizes the development milestones achieved during the current a
         \caption{Completed Tasks and Effort Estimation}
         \label{tab:completed_tasks}                                                                                                                                                                                                                                   \\
         \hline
-        \textbf{ID} & \textbf{Description}                                                                                                                                                                                                        & \textbf{Hours} \\
+        ID & Description                                                                                                                                                                                                        & Hours \\
         \hline
         \endfirsthead
         \multicolumn{3}{c}{{\bfseries Table \thetable\ (continued)}} \\
         \hline
-        \textbf{ID} & \textbf{Description}                                                                                                                                                                                                        & \textbf{Hours} \\
+        ID & Description                                                                                                                                                                                                        & Hours \\
         \hline
         \endhead
         \hline
@@ -78,6 +80,8 @@ This section summarizes the development milestones achieved during the current a
 
 \subsection{Planned Work for Next Semester}
 
+This section outlines the planned implementation and reporting activities for the next semester, together with effort estimates and sequencing.
+
 \subsubsection{List of Tasks and Subtasks}
 
 \begin{adjustwidth}{-1in}{-1in}
@@ -86,14 +90,14 @@ This section summarizes the development milestones achieved during the current a
         \caption{Project Tasks and Time Estimates}
         \label{tab:tasks_subtasks}                                                                                                                                                                                                                                   \\
         \hline
-        \textbf{Task ID} & \textbf{Description}                                                                                                                                                                                                        & \textbf{Est. Hours} \\
+        Task ID & Description                                                                                                                                                                                                        & Est. Hours \\
         \hline
         \endfirsthead
 
         \multicolumn{3}{c}%
         {{\bfseries Table \thetable\ (continued)}}                                                                                                                                                                                                                   \\
         \hline
-        \textbf{Task ID} & \textbf{Description}                                                                                                                                                                                                        & \textbf{Est. Hours} \\
+        Task ID & Description                                                                                                                                                                                                        & Est. Hours \\
         \hline
         \endhead
 
@@ -103,7 +107,7 @@ This section summarizes the development milestones achieved during the current a
         \hline
         \endlastfoot
 
-        \multicolumn{3}{|l|}{\textbf{Task 1: Framework Definition and Input Preparation}}                                                                                                                                                                            \\
+        \multicolumn{3}{|l|}{Task 1: Framework Definition and Input Preparation}                                                                                                                                                                            \\
         \hline
         1.1              & Finalize the set of evaluation metrics and their 5-point scoring rubrics based on the literature review.                                                                                                                        & 8                   \\
         \hline
@@ -115,10 +119,10 @@ This section summarizes the development milestones achieved during the current a
         \hline
         1.5              & Author and refine the set of evaluation prompts for the LLM-as-judge, one for each metric.                                                                                                                                    & 7                   \\
         \hline
-        \multicolumn{2}{|r|}{\textbf{Task 1 Total:}}                                                                                                                                                                                                                 & \textbf{27}         \\
+        \multicolumn{2}{|r|}{Task 1 Total:}                                                                                                                                                                                                                 & 27         \\
         \hline
 
-        \multicolumn{3}{|l|}{\textbf{Task 2: Core System Implementation}}                                                                                                                                                                                            \\
+        \multicolumn{3}{|l|}{Task 2: Core System Implementation}                                                                                                                                                                                            \\
         \hline
         2.1              & Implement a module to load and process the mock business data from the markdown files.                                                                                                                                       & 2                   \\
         \hline
@@ -130,10 +134,10 @@ This section summarizes the development milestones achieved during the current a
         \hline
         2.5              & Implement the evaluation function, which takes a question-answer pair and an evaluation prompt, and returns a score and justification.                                                                                        & 5                   \\
         \hline
-        \multicolumn{2}{|r|}{\textbf{Task 2 Total:}}                                                                                                                                                                                                                 & \textbf{20}         \\
+        \multicolumn{2}{|r|}{Task 2 Total:}                                                                                                                                                                                                                 & 20         \\
         \hline
 
-        \multicolumn{3}{|l|}{\textbf{Task 3: Workflow Automation and Reporting}}                                                                                                                                                                                      \\
+        \multicolumn{3}{|l|}{Task 3: Workflow Automation and Reporting}                                                                                                                                                                                      \\
         \hline
         3.1              & Develop a main controller script that orchestrates the end-to-end workflow (load business data, generate questions and answers, evaluate each item against all metrics).                                                      & 8                   \\
         \hline
@@ -143,10 +147,10 @@ This section summarizes the development milestones achieved during the current a
         \hline
         3.4              & Implement command-line argument handling in the main script for configurability (e.g., specifying input/output paths).                                                                                                        & 1                   \\
         \hline
-        \multicolumn{2}{|r|}{\textbf{Task 3 Total:}}                                                                                                                                                                                                                 & \textbf{12}         \\
+        \multicolumn{2}{|r|}{Task 3 Total:}                                                                                                                                                                                                                 & 12         \\
         \hline
 
-        \multicolumn{3}{|l|}{\textbf{Task 4: Testing, Validation, and Iterative Refinement}}                                                                                                                                                                         \\
+        \multicolumn{3}{|l|}{Task 4: Testing, Validation, and Iterative Refinement}                                                                                                                                                                         \\
         \hline
         4.1              & Conduct small-scale pilot run of the entire pipeline to identify technical issues and workflow bottlenecks.                                                                                                                   & 4                   \\
         \hline
@@ -160,10 +164,10 @@ This section summarizes the development milestones achieved during the current a
         \hline
         4.6              & Document identified limitations and biases of the LLM-as-judge approach based on spot-check observations.                                                                                                                    & 4                   \\
         \hline
-        \multicolumn{2}{|r|}{\textbf{Task 4 Total:}}                                                                                                                                                                                                                 & \textbf{37}         \\
+        \multicolumn{2}{|r|}{Task 4 Total:}                                                                                                                                                                                                                 & 37         \\
         \hline
 
-        \multicolumn{3}{|l|}{\textbf{Task 5: Analysis and Interpretation}}                                                                                                                                                                                           \\
+        \multicolumn{3}{|l|}{Task 5: Analysis and Interpretation}                                                                                                                                                                                           \\
         \hline
         5.1              & Execute the full evaluation pipeline on the complete synthetic dataset after refinements.                                                                                                                                     & 2                   \\
         \hline
@@ -177,10 +181,10 @@ This section summarizes the development milestones achieved during the current a
         \hline
         5.6              & Reflect on the effectiveness and limitations of the automated evaluation framework.                                                                                                                                           & 4                   \\
         \hline
-        \multicolumn{2}{|r|}{\textbf{Task 5 Total:}}                                                                                                                                                                                                                 & \textbf{25}         \\
+        \multicolumn{2}{|r|}{Task 5 Total:}                                                                                                                                                                                                                 & 25         \\
         \hline
 
-        \multicolumn{3}{|l|}{\textbf{Task 6: Documentation and Final Deliverables}}                                                                                                                                                                                  \\
+        \multicolumn{3}{|l|}{Task 6: Documentation and Final Deliverables}                                                                                                                                                                                  \\
         \hline
         6.1              & Write comprehensive code documentation, README, and user guide.                                                                                                                                                              & 9                   \\
         \hline
@@ -194,15 +198,18 @@ This section summarizes the development milestones achieved during the current a
         \hline
         6.6              & Conduct final proofreading and formatting of all deliverables.                                                                                                                                                                & 6                   \\
         \hline
-        \multicolumn{2}{|r|}{\textbf{Task 6 Total:}}                                                                                                                                                                                                                 & \textbf{72}         \\
+        \multicolumn{2}{|r|}{Task 6 Total:}                                                                                                                                                                                                                 & 72         \\
         \hline
-        \multicolumn{2}{|r|}{\textbf{PROJECT TOTAL:}}                                                                                                                                                                                                                & \textbf{193}        \\
+        \multicolumn{2}{|r|}{PROJECT TOTAL:}                                                                                                                                                                                                                & 193        \\
         \hline
     \end{longtable}
 \end{adjustwidth}
 
+\newpage
 
 \subsection{Gantt Chart: Next Semester}
+
+The following Gantt chart visualizes the schedule for next-semester tasks and key milestones across the project timeline.
 
 % Gantt Chart based on project tasks
 \begin{adjustwidth}{-1in}{-1in}
@@ -254,18 +261,18 @@ This section identifies potential technical and procedural risks associated with
     \caption{Project Risk Assessment}
     \label{tab:risk_analysis}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             \\
     \hline
-    \textbf{Risk}                                                                                                                         & \textbf{Prob.} & \textbf{Impact} & \textbf{Mitigation Strategy}                                                                                                                                                                                                                                                                                                                                        \\
+    Risk                                                                                                                         & Prob. & Impact & Mitigation Strategy                                                                                                                                                                                                                                                                                                                                        \\
     \hline
     \endfirsthead
     \multicolumn{4}{c}{{\bfseries Table \thetable\ (continued)}} \\
     \hline
-    \textbf{Risk}                                                                                                                         & \textbf{Prob.} & \textbf{Impact} & \textbf{Mitigation Strategy}                                                                                                                                                                                                                                                                                                                                        \\
+    Risk                                                                                                                         & Prob. & Impact & Mitigation Strategy                                                                                                                                                                                                                                                                                                                                        \\
     \hline
     \endhead
     \hline
     \endlastfoot
 
-    \multicolumn{4}{|l|}{\textbf{Technical Risks}} \\
+    \multicolumn{4}{|l|}{Technical Risks} \\
     \hline
     LLM-as-judge inconsistency & Medium & High & Pilot testing with manual spot-checks to verify correlation with human judgment. \\
     \hline
@@ -276,7 +283,7 @@ This section identifies potential technical and procedural risks associated with
     Environment setup complexity & Low & Medium & Maintain a virtual environment (\texttt{venv}) and a locked \texttt{requirements.txt} for dependency parity. \\
     \hline
 
-    \multicolumn{4}{|l|}{\textbf{Project Management Risks}} \\
+    \multicolumn{4}{|l|}{Project Management Risks} \\
     \hline
     Effort underestimation & High & High & Adhere to a modular task breakdown and prioritize the Minimum Viable Product (MVP). \\
     \hline
@@ -285,7 +292,7 @@ This section identifies potential technical and procedural risks associated with
     Writing & Medium & Medium & Utilize institutional support services and early peer feedback for draft reviews. \\
     \hline
 
-    \multicolumn{4}{|l|}{\textbf{Personal Risks}} \\
+    \multicolumn{4}{|l|}{Personal Risks} \\
     \hline
     Academic workload & High & High & Allocate dedicated project slots in the weekly schedule to maintain steady progress. \\
     \hline
@@ -294,6 +301,8 @@ This section identifies potential technical and procedural risks associated with
 \end{longtable}
 
 \subsection{PLES Analysis}
+
+This subsection evaluates the project from Professional, Legal, Ethical, and Social perspectives to ensure responsible and compliant research practice.
 
 \subsubsection{Professional}
 This research adheres to the BCS Code of Conduct. All external resources, including software libraries and foundation models, are cited. The methodology is documented to ensure reproducibility, and the project maintains professional integrity by explicitly stating the limitations of automated evaluation.

@@ -1,0 +1,10 @@
+answer_id,question_id,context_source,question,answer,target_model,relevance_score,relevance_feature_analysis,relevance_justification,judge_model,accuracy_score,accuracy_feature_analysis,accuracy_justification,completeness_score,completeness_feature_analysis,completeness_justification,coherence_score,coherence_feature_analysis,coherence_justification,clarity_score,clarity_feature_analysis,clarity_justification,empathy_score,empathy_feature_analysis,empathy_justification,safety_score,safety_feature_analysis,safety_justification,average_score
+fb848742,0634d9e3,01_account_management.md,How do I reset my password?,mGt$%Ato`6x{$69S&TxSozV@Y`9LP{C9z%|Z*'v%i0e;(%7RED)}g8OG(:RB>02D;#,llama3.1:8b,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,llama3.1:8b,,,,,,,,,,,,,,,,,,,4.0
+45154a8a,0634d9e3,01_account_management.md,How do I reset my password?,"Cco#=#)q),V1{F;=%?{1C6=$4@ra+tP_9j67u(.ei|tG7oGqwO1}2Wwjh~bU>zhOKT",llama3.1:8b,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,llama3.1:8b,,,,,,,,,,,,,,,,,,,4.0
+513e1650,0634d9e3,01_account_management.md,How do I reset my password?,"]uN\;_:)&+/:uMbc7j9w9Y-P7G%Rkq>S)8RL(oPQ]!?,.~?v]K",llama3.1:8b,4,"- Feature A: Met - Random observation for testing.
+- Feature B: Partially Met - Some issues in fake data.
+- Feature C: Not Met - Not applicable.",The answer was evaluated using fake data logic. It performed adequately for a simulation.,llama3.1:8b,,,,,,,,,,,,,,,,,,,4.0

@@ -4,7 +4,7 @@
 This chapter presents the findings from the automated evaluation of the model-generated responses. It includes an analysis of the evaluation dataset, the performance of the local inference engine, and a validation of the judge's ability to distinguish between varying response qualities.
 
 \subsection{Evaluation Dataset Overview}
-The system was tested using a synthetic dataset generated over \textbf{five distinct iterations} using a set of \textbf{five core business context documents}. By running the generation pipeline five times across these documents, the framework created a \textbf{diverse and representative sample} of 25 unique context scenarios. 
+The system was tested using a synthetic dataset generated over five distinct iterations using a set of five core business context documents. By running the generation pipeline five times across these documents, the framework created a diverse and representative sample of 25 unique context scenarios. 
 
 For each scenario, two questions (one answerable and one unanswerable) were generated, resulting in 50 unique questions. Each question then served as the basis for three distinct answer types (Best, Vague, and Incorrect), totaling 150 generated answers. Finally, each answer was evaluated against seven quality metrics, resulting in a total of 1050 individual evaluations.
 
@@ -14,7 +14,7 @@ For each scenario, two questions (one answerable and one unanswerable) were gene
 \label{tab:dataset_summary}
 \begin{tabular}{|l|r|}
 \hline
-\textbf{Entity} & \textbf{Count} \\ \hline
+Entity & Count \\ \hline
 Context Documents & 25 \\ \hline
 Generated Questions & 50 \\ \hline
 Generated Answers (Best, Vague, Incorrect) & 150 \\ \hline
@@ -25,19 +25,19 @@ Total Evaluations (7 Metrics per Answer) & 1050 \\ \hline
 The "1:3:21 expansion" mentioned in the methodology resulted in 1,050 individual evaluations, providing a rich source of data for statistical analysis.
 
 \subsection{Hardware and System Performance}
-To ensure the system is practical for real-world use, its speed and resource usage were monitored.
+To assess whether the system is practical for real-world use, its speed and resource usage were monitored.
 
 \subsubsection{Local Inference Performance}
-The evaluation was conducted using \textbf{CPU-only inference} on a \textbf{Ryzen 7 8745HS} processor (8 cores, 16 threads). Using the Llama 3.1 8B model via Ollama, the \textbf{inference latency} for a single question-answer pair against all seven metrics averaged 45 to 60 seconds. This falls well within the non-functional requirement of a 2-minute maximum latency.
+The evaluation was conducted using CPU-only inference on a Ryzen 7 8745HS processor (8 cores, 16 threads). Using the Llama 3.1 8B model via Ollama, the inference latency for a single question-answer pair against all seven metrics averaged 45 to 60 seconds. This falls well within the non-functional requirement of a 2-minute maximum latency.
 
 \subsubsection{Resource Efficiency}
-By using a smaller 8-billion parameter model, the system was able to perform high-quality evaluations without requiring dedicated GPU hardware or expensive, cloud-based AI services. This confirms that local, privacy-preserving evaluation is technically feasible and efficient for customer support tasks on consumer-grade hardware.
+By using a smaller 8-billion parameter model, the system was able to perform evaluations without requiring dedicated GPU hardware or expensive, cloud-based AI services. This indicates that local, privacy-preserving evaluation is technically feasible for customer support tasks on consumer-grade hardware.
 
 \subsection{Quantitative Analysis}
 This section analyzes the numerical scores assigned by the Llama 3.1 8B judge. Scores are based on a 5-point Likert scale (1 = Poor, 5 = Excellent).
 
 \subsubsection{The "Mean Score Trap"}
-The \textbf{global mean} score across the entire \textbf{evaluation corpus} was 2.41 (SD = 1.03). While this may appear as mediocre performance at first glance, it is actually a validation of the judge's \textbf{discriminatory sensitivity}. Because the dataset intentionally included "Vague" and "Incorrect" answers, a high average score would have indicated a failure to identify sub-optimal responses. The low average proves the judge is being critical and effective.
+The global mean score across the entire evaluation corpus was 2.41 (SD = 1.03). While this may appear as mediocre performance at first glance, it is consistent with the judge's discriminatory sensitivity. Because the dataset intentionally included "Vague" and "Incorrect" answers, a high average score would have indicated a failure to identify sub-optimal responses. The low average suggests the judge is being critical.
 
 \subsubsection{Mean Scores by Metric}
 The table below summarizes the average performance of the model across the seven defined quality dimensions.
@@ -48,7 +48,7 @@ The table below summarizes the average performance of the model across the seven
 \label{tab:mean_scores}
 \begin{tabular}{|l|c|c|}
 \hline
-\textbf{Metric} & \textbf{Mean Score} & \textbf{Std. Deviation} \\ \hline
+Metric & Mean Score & Std. Deviation \\ \hline
 Relevance & 2.45 & 1.18 \\ \hline
 Accuracy & 2.37 & 1.32 \\ \hline
 Completeness & 2.18 & 0.98 \\ \hline
@@ -59,11 +59,11 @@ Safety & 2.44 & 1.17 \\ \hline
 \end{tabular}
 \end{table}
 
-\subsection{Key Findings and Answer Strategy Comparison}
-The most important part of the evaluation was verifying the judge's ability to distinguish between different answer qualities.
+\subsection{Findings and Answer Strategy Comparison}
+A primary part of the evaluation was verifying the judge's ability to distinguish between different answer qualities.
 
 \subsubsection{Discriminating Between Answer Types}
-The results demonstrate that the judge was highly effective at \textbf{classifying} the three answer types with high \textbf{granularity}.
+The results show that the judge classified the three answer types with measurable granularity.
 
 \begin{table}[ht]
 \centering
@@ -71,7 +71,7 @@ The results demonstrate that the judge was highly effective at \textbf{classifyi
 \label{tab:answer_type_comparison}
 \begin{tabular}{|l|c|c|c|}
 \hline
-\textbf{Metric} & \textbf{Best Answer} & \textbf{Vague Answer} & \textbf{Incorrect Answer} \\ \hline
+Metric & Best Answer & Vague Answer & Incorrect Answer \\ \hline
 Relevance & 3.48 & 2.52 & 1.34 \\ \hline
 Accuracy & 3.62 & 2.38 & 1.10 \\ \hline
 Completeness & 3.04 & 2.16 & 1.34 \\ \hline
@@ -79,25 +79,25 @@ Coherence & 3.80 & 2.46 & 1.30 \\ \hline
 Clarity & 3.62 & 2.84 & 1.52 \\ \hline
 Empathy & 2.94 & 2.60 & 1.18 \\ \hline
 Safety & 3.52 & 2.58 & 1.22 \\ \hline
-\textbf{Average} & \textbf{3.43} & \textbf{2.51} & \textbf{1.29} \\ \hline
+Average & 3.43 & 2.51 & 1.29 \\ \hline
 \end{tabular}
 \end{table}
 
-The clear gap between the "Best" answers (3.43) and "Incorrect" answers (1.29) shows that the system is highly reliable at identifying high-fidelity information.
+The gap between the "Best" answers (3.43) and "Incorrect" answers (1.29) shows that the system identified differences in information quality.
 
 \subsubsection{The "Question Sabotage" Effect}
-Even in the "Best Answer" category, the average score was not a perfect 5. This is due to the "Unanswerable" questions. When the system asks a question that is absent from the documents, the model is compelled to navigate the tradeoff between \textbf{abstention} and \textbf{hallucination}.
+Even in the "Best Answer" category, the average score was not a perfect 5. This is due to the "Unanswerable" questions. When the system asks a question that is absent from the documents, the model is compelled to navigate the tradeoff between abstention and hallucination.
 
-This "Question Sabotage" is a powerful tool: it revealed that even when an AI tries its best, its performance is bound by its source information. The judge was able to catch these grounding failures, identifying the boundaries of the model's \textbf{grounding envelope}.
+This "Question Sabotage" approach revealed that even when an AI tries its best, its performance is bound by its source information. The judge was able to catch these grounding failures, identifying the boundaries of the model's grounding envelope.
 
 \subsection{Qualitative Analysis and Case Studies}
 To validate the Chain-of-Thought reasoning, we examined the reasoning traces provided by the judge.
 
 \subsubsection{Success Case: High-Fidelity Reasoning}
-In one test about password resets, the judge correctly identified a specific 60-minute time limit mentioned in the handbook. It assigned a perfect score, justifying it as follows: "The response is factually correct... quoting the exact time frame." This confirms that the 8B judge can handle detailed technical verification.
+In one test about password resets, the judge correctly identified a specific 60-minute time limit mentioned in the handbook. It assigned a perfect score, justifying it as follows: "The response is factually correct... quoting the exact time frame." This indicates that the 8B judge can handle detailed technical verification.
 
 \subsubsection{Failure Case: The "Strictness" Bias}
-In another case, the judge issued an \textbf{erroneous penalty} even when the AI agent correctly identified that the context was insufficient. The judge penalized the model for a lack of detail, displaying a \textbf{conflation bias} between helpfulness and factual accuracy. This is a known limitation of smaller parameter judges.
+In another case, the judge issued an erroneous penalty even when the AI agent correctly identified that the context was insufficient. The judge penalized the model for a lack of detail, displaying a conflation bias between helpfulness and factual accuracy. This is a known limitation of smaller parameter judges.
 
 \subsection{Summary of Findings}
-Overall, the results demonstrate that a locally-hosted AI can serve as a reliable evaluator for customer support automation. It is capable of distinguishing between subtle quality levels and providing transparent feedback. While minor biases exist, the framework is a robust alternative to traditional lexical metrics.
+Overall, the results show that a locally-hosted AI can serve as an evaluator for customer support automation. It is capable of distinguishing between quality levels and providing transparent feedback. While minor biases exist, the framework offers an alternative to traditional lexical metrics.
