@@ -97,9 +97,9 @@ The non-functional requirements specify quality constraints for the system, incl
             \hline
             NFR-1       & Should          & The system should be modular, allowing the exchange of evaluation models or target models.                             \\
             \hline
-            NFR-2       & Should          & New metrics should be addable by modifying external prompt files.                                                                           \\
+            NFR-2       & Should          & New metrics should be addable by creating external prompt files and registering them in the MetricType enumeration.                                                                           \\
             \hline
-            NFR-3       & Must            & The evaluation pipeline must be reproducible given the same seeds and parameters.                                                              \\
+            NFR-3       & Must            & The evaluation pipeline must be reproducible given the same dataset and evaluation criteria. Due to the stochastic nature of LLM generation, question and answer text may vary across runs, while evaluation consistency is maintained through structured rubrics.                                                              \\
             \hline
             NFR-4       & Could           & The framework should be executable via a Command Line Interface (CLI).                                                                                   \\
             \hline
@@ -107,7 +107,7 @@ The non-functional requirements specify quality constraints for the system, incl
             \hline
             NFR-6       & Must            & Data persistence must use standard machine-readable formats. \\
             \hline
-            NFR-7       & Should          & The system should log errors without terminating the evaluation process.                 \\
+            NFR-7       & Should          & The system should handle errors gracefully, logging failures without compromising data integrity.                 \\
             \hline
         \end{tabular}
     \end{center}
@@ -236,7 +236,18 @@ This expansion strategy (1 context $\rightarrow$ 2 questions $\rightarrow$ 3 ans
     \item Evaluations (1,050 units): 150 answers $\times$ 7 metrics per answer = 1,050 total evaluations.
 \end{enumerate}
 
-This approach expands a small set of base documents into an evaluation dataset, with the judge tested across a wide variety of scenarios while maintaining reproducibility through multiple iterations.
+This approach expands a small set of base documents into an evaluation dataset, with the judge tested across a wide variety of scenarios.
+
+\paragraph{Execution Protocol}
+The generation pipeline was executed five times manually via the command-line interface. Each execution processed all five context documents with the default configuration (\texttt{QUESTIONS\_PER\_CONTEXT = 2}), generating one answerable and one unanswerable question per context. Results from all five executions were accumulated in a single SQLite database, yielding 10 questions per context document (5 executions $\times$ 2 questions per execution = 10 questions per document).
+
+The stochastic nature of the language model produced different question phrasings and answer formulations across executions, while evaluation criteria remained consistent through the use of deterministic rubrics. The command used for each execution was:
+
+\begin{verbatim}
+python -m Backend.main
+\end{verbatim}
+
+All questions, answers, and evaluations from the five executions were stored in a single database file, eliminating the need for manual data merging between runs.
 
 \subsection{Evaluation Pipeline}
 

@@ -59,6 +59,8 @@ def write_config(q_per_ctx, ans_per_q, metrics, use_fake, context_files):
         "# Model settings\n"
         "TARGET_MODEL = \"llama3.1:latest\"\n"
         "JUDGE_MODEL = \"llama3.1:latest\"\n\n"
+        "# Database settings\n"
+        f"SQLITE_FILE_NAME = {repr(DB_PATH)}\n\n"
         "# Testing/Dev settings\n"
         f"USE_FAKE_DATA = {use_fake}\n\n"
         "# Ensure output directory exists\n"

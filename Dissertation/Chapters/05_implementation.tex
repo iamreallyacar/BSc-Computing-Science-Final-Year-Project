@@ -94,23 +94,23 @@ In non-TTY environments, the Vite development server would trigger process suspe
 
 \subsection{Requirements Traceability}
 
-The table below shows how the final code matches the requirements set out in the methodology.
+The table below shows how the final code matches the requirements set out in the methodology. Note: The Implementation chapter uses a condensed numbering scheme (FR-1 to FR-8) that consolidates related methodology requirements (FR-0 to FR-11) for clarity.
 
 \begin{table}[h]
 \centering
 \caption{Requirements Traceability Matrix}
 \label{tab:rtm}
 \small
-\begin{tabular}{|p{1.5cm}|p{6.5cm}|p{4.5cm}|}
+\begin{tabular}{|p{1.2cm}|p{1.2cm}|p{5.5cm}|p{4cm}|}
 \hline
-ID & Requirement & Module \\ \hline
-FR-1 & Synthetic Question Generation & \texttt{generators.py} \\ \hline
-FR-2 & Three-tier Answer Variants & \texttt{generators.py} \\ \hline
-FR-3 & LLM-as-Judge CoT Evaluation & \texttt{evaluators.py} \\ \hline
-FR-4 & 7-Metric Multi-dimensional Scoring & \texttt{evaluators.py} \\ \hline
-FR-5 & Automated Data Extraction (Regex) & \texttt{evaluators.py} \\ \hline
-FR-6 & Relational Persistence & \texttt{models.py}, \texttt{database.py} \\ \hline
-FR-7 & Dataset Export (CSV/JSON) & \texttt{data\_manager.py} \\ \hline
-FR-8 & Interactive Dashboard & \texttt{Frontend/src/} \\ \hline
+Impl. ID & Meth. ID & Requirement & Module \\ \hline
+FR-1 & FR-4 & Synthetic Question Generation & \texttt{generators.py} \\ \hline
+FR-2 & FR-5 & Three-tier Answer Variants & \texttt{generators.py} \\ \hline
+FR-3 & FR-6,7,8 & LLM-as-Judge CoT Evaluation & \texttt{evaluators.py} \\ \hline
+FR-4 & FR-1,2 & 7-Metric Multi-dimensional Scoring & \texttt{evaluators.py} \\ \hline
+FR-5 & FR-7,8 & Automated Data Extraction (Regex) & \texttt{evaluators.py} \\ \hline
+FR-6 & FR-3 & Relational Persistence & \texttt{models.py}, \texttt{database.py} \\ \hline
+FR-7 & FR-9,10 & Dataset Export (CSV/JSON) & \texttt{data\_manager.py} \\ \hline
+FR-8 & FR-11 & Interactive Dashboard & \texttt{Frontend/src/} \\ \hline
 \end{tabular}
 \end{table}

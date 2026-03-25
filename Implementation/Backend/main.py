@@ -164,7 +164,8 @@ def main():
         if stats_path:
             print(f"Statistics report saved to: {stats_path}")
 
-        print("All data is also stored in the SQLite database (evaluation.db).")
+        db_name = os.path.basename(config.SQLITE_FILE_NAME)
+        print(f"All data is also stored in the SQLite database ({db_name}).")
 
     except Exception as e:  # pylint: disable=broad-except
         print(f"Error exporting results: {e}")

@@ -10,7 +10,7 @@ import json
 import csv
 from typing import List, Dict
 from sqlmodel import select
-from .models import MetricType, Answer
+from .models import MetricType, Answer, Question
 from .config import OUTPUT_DIR, CONTEXT_DIR, BASE_DIR, EVAL_PROMPTS_DIR, CONTEXT_FILES
 from .database import get_session
 
@@ -204,9 +204,17 @@ class DataManager:
         # Load data into DataFrame
         data_rows = []
         with get_session() as session:
-            answers = session.exec(select(Answer)).all()
-            for answer in answers:
-                row = {"type": answer.type}
+            # Join Answer with Question to get both types
+            statement = select(Answer, Question).join(Question)
+            results = session.exec(statement).all()
+            for answer, question in results:
+                # Combined key for the requested 6 categories
+                combined_type = f"{question.type}_{answer.type}"
+                row = {
+                    "type": combined_type,
+                    "question_type": question.type,
+                    "answer_type": answer.type
+                }
                 for metric in MetricType:
                     eval_found = next((e for e in answer.evaluations
                                        if e.metric_name == metric), None)
@@ -224,7 +232,6 @@ class DataManager:
         stats = {"overall": {}, "metrics": {}, "correlations": {}, "by_type": {}}
 
         # 1. Metric-level statistics
-        # (existing loop)
         for metric in MetricType:
             col = metric.value
             if col in df.columns and not df[col].isnull().all():
@@ -240,8 +247,9 @@ class DataManager:
                 }
 
         # 2. Overall statistics (Average of averages)
-        # Calculate row-wise average first (excluding 'type' column)
-        numeric_df = df.drop(columns=['type']) if 'type' in df.columns else df
+        # Calculate row-wise average first (excluding grouping columns)
+        exclude_cols = ['type', 'question_type', 'answer_type']
+        numeric_df = df.drop(columns=[c for c in exclude_cols if c in df.columns])
         df["row_avg"] = numeric_df.mean(axis=1)
         stats["overall"] = {
             "mean_score": round(df["row_avg"].mean(), 2),
@@ -249,7 +257,7 @@ class DataManager:
             "std_dev": round(df["row_avg"].std(), 2)
         }
 
-        # 3. Breakdown by Answer Type
+        # 3. Breakdown by Combined Type (6 categories)
         if "type" in df.columns:
             for type_name in df["type"].unique():
                 type_df = df[df["type"] == type_name]

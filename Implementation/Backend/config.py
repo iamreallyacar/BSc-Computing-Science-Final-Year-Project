@@ -38,6 +38,9 @@ CONTEXT_FILES = [
 TARGET_MODEL = "llama3.1:latest"
 JUDGE_MODEL = "llama3.1:latest"
 
+# Database settings
+SQLITE_FILE_NAME = os.path.join(BASE_DIR, "data", "evaluation.db")
+
 # Testing/Dev settings
 USE_FAKE_DATA = False
 
