@@ -156,8 +156,6 @@ const Sandbox = () => {
         </div>
       )}
 
-      {/* Result logic to be modernized in Step 2 & 3 */}
-      {/* Step 2: Results Header & Summary */}
       {result && (
         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
           <div className="flex items-center gap-3 border-b border-gray-200 pb-4">
@@ -205,7 +203,6 @@ const Sandbox = () => {
             </div>
           </div>
 
-          {/* Step 3: Detailed Metric Breakdown */}
           <div className="space-y-6">
             <div className="flex items-center gap-3 border-b border-gray-200 pb-4">
               <Layout className="w-6 h-6 text-primary" />

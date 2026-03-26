@@ -31,13 +31,13 @@ To assess whether the system is practical for real-world use, its speed and reso
 The evaluation was conducted using CPU-only inference on a Ryzen 7 8745HS processor (8 cores, 16 threads). Using the Llama 3.1 8B model via Ollama, the inference latency for a single question-answer pair against all seven metrics averaged 45 to 60 seconds. This falls well within the non-functional requirement of a 2-minute maximum latency.
 
 \subsubsection{Resource Efficiency}
-By using a smaller 8-billion parameter model, the system was able to perform evaluations without requiring dedicated GPU hardware or expensive, cloud-based AI services. This indicates that local, privacy-preserving evaluation is technically feasible for customer support tasks on consumer-grade hardware.
+By using Llama 3.1 8B, the system was able to perform evaluations without requiring dedicated GPU hardware or expensive, cloud-based AI services. This indicates that local, privacy-preserving evaluation is technically feasible for customer support tasks on consumer-grade hardware.
 
 \subsection{Quantitative Analysis}
 This section analyzes the numerical scores assigned by the Llama 3.1 8B judge. Scores are based on a 5-point Likert scale (1 = Poor, 5 = Excellent).
 
-\subsubsection{The Mean Score Trap}
-The global mean score across the entire evaluation corpus was 2.41 (SD = 1.03). While this may appear as mediocre performance at first glance, it is a direct reflection of the dataset's intentional composition. Because the corpus includes "Vague" and "Incorrect" answers alongside "Best" responses, the low average confirms the judge's ability to identify and penalize sub-optimal outputs. A high global mean would, in this context, indicate a failure of the judge to distinguish between varying levels of factual and structural quality.
+\subsubsection{Interpretation of Mean Scores}
+The global mean score across the entire evaluation corpus was 2.41 (SD = 1.03). While this may appear as low performance at first glance, it is a reflection of the dataset's composition. Because the corpus includes "Vague" and "Incorrect" answers alongside "Best" responses, the average reflects the judge's ability to identify and penalize sub-optimal outputs. A high global mean would, in this context, indicate a failure of the judge to distinguish between varying levels of factual and structural quality.
 
 \subsubsection{Mean Scores by Metric}
 Table~\ref{tab:mean_scores} shows the average scores for each of the seven metrics across the entire dataset (N=150). These global averages provide a baseline but do not distinguish between different question types or answer strategies.
@@ -85,7 +85,7 @@ Average & 3.43 & 2.51 & 1.29 \\ \hline
 \end{tabular}
 \end{table}
 
-The clear separation in scores confirms the judge's ability to distinguish response quality. "Best" answers scored an average of 3.43, "Vague" answers 2.51, and "Incorrect" answers 1.29. The narrowest gap between "Best" and "Vague" occurred in the Empathy metric (0.34 points), while the largest was in Coherence (1.34 points). These results validate that the judge is sensitive to information quality and correctness.
+The separation in scores suggests the judge's ability to distinguish response quality. "Best" answers scored an average of 3.43, "Vague" answers 2.51, and "Incorrect" answers 1.29. The narrowest gap between "Best" and "Vague" occurred in the Empathy metric (0.34 points), while the largest was in Coherence (1.34 points). These results indicate that the judge is sensitive to information quality and correctness.
 
 \subsubsection{Performance by Question Answerability}
 Table~\ref{tab:question_type_performance} breaks down the results into the six categories defined by the interaction of question type (Answerable/Unanswerable) and answer strategy (Best/Vague/Incorrect).
@@ -109,13 +109,13 @@ The data show that question answerability has a significant impact on the "Best"
 The impact of unanswerable questions varies across metrics. For "Best" answers, the Relevance metric degraded most severely, dropping 32.7\% from 4.16 for answerable questions to 2.80 for unanswerable questions. In contrast, the Empathy metric remained more stable, decreasing only 4\% from 3.00 to 2.88. This indicates that the lack of factual grounding primarily affects factual metrics like Relevance and Accuracy more than stylistic metrics like Empathy.
 
 \subsection{Qualitative Analysis and Case Studies}
-To evaluate the quality of the Chain-of-Thought reasoning, this section examines several specific evaluation traces produced by the 8B judge.
+To evaluate the quality of the Chain-of-Thought reasoning, this section examines several specific evaluation traces produced by Llama 3.1 8B.
 
 \subsubsection{Case Study: Verification of Technical Specifics}
-In a test case concerning password reset procedures, the judge correctly identified a specific 60-minute time limit defined in the source context. The judge assigned a score of 5 for Accuracy and Relevance, justifying the score with: "The response is factually correct... quoting the exact time frame." This demonstrates that the 8-billion parameter judge is capable of performing high-fidelity verification of technical details against source text.
+In a test case concerning password reset procedures, the judge correctly identified a specific 60-minute time limit defined in the source context. The judge assigned a score of 5 for Accuracy and Relevance, justifying the score with: "The response is factually correct... quoting the exact time frame." This demonstrates that Llama 3.1 8B is capable of performing accurate verification of technical details against source text.
 
 \subsubsection{Case Study: Systematic Strictness and Conflation Bias}
-A potential limitation identified in the qualitative review was a tendency for the judge to penalize models even when they correctly identified insufficient context. In one unanswerable question scenario, the judge issued a low score for "Completeness" because the answer did not provide specific details that were not in the source text. This suggests a conflation bias where the judge may confuse the model's adherence to the source document with a lack of helpfulness, a behavior common in smaller language models.
+A potential limitation identified in the qualitative review was a tendency for the judge to penalize models even when they correctly identified insufficient context. In one unanswerable question scenario, the judge issued a low score for "Completeness" because the answer did not provide specific details that were not in the source text. This suggests a conflation bias where the judge may confuse the model's adherence to the source document with a lack of helpfulness, a behavior common in smaller models.
 
 \subsection{Summary of Findings}
-Overall, the results show that a locally-hosted AI can serve as an evaluator for customer support automation. It is capable of distinguishing between quality levels and providing transparent feedback. While minor biases exist, the framework offers an alternative to traditional lexical metrics.
+Overall, the results show that Llama 3.1 8B can serve as an evaluator for customer support automation. It is capable of distinguishing between quality levels and providing transparent feedback. While minor biases exist, the framework offers an alternative to traditional lexical metrics.

@@ -53,13 +53,13 @@
 
     A literature review examined four areas: LLM usage in customer support, customer satisfaction determinants, evaluation methodologies for LLM outputs, and the LLM-as-judge paradigm. The review identified seven quality dimensions from customer satisfaction research (Relevance, Accuracy, Completeness, Coherence, Clarity, Empathy, and Safety). Traditional lexical-overlap metrics such as BLEU and ROUGE were found to correlate poorly with human judgment of customer service quality. The LLM-as-judge paradigm emerged as an alternative approach, though no existing work had applied it specifically to customer service evaluation using satisfaction-derived metrics.
 
-    The methodology defined a rubric with seven metrics, each scored on a 5-point Likert scale. A synthetic dataset was generated using five mock business documents processed through five iterations, producing 50 questions split between answerable and unanswerable types to test hallucination resistance. Three answer variants (Best, Vague, and Incorrect) were generated for each question, yielding 150 answers. A locally-hosted quantized Llama 3.1 8-billion parameter model served as judge, using chain-of-thought prompting to generate numerical scores and textual justifications.
+    The methodology defined a rubric with seven metrics, each scored on a 5-point Likert scale. A synthetic dataset was generated using five mock business documents processed through five iterations, producing 50 questions split between answerable and unanswerable types to test hallucination resistance. Three answer variants (Best, Vague, and Incorrect) were generated for each question, yielding 150 answers. Llama 3.1 8B served as the evaluator, using chain-of-thought prompting to generate numerical scores and textual justifications.
 
-    The system was implemented using Python 3.12, FastAPI, React, TypeScript, and D3.js. It included automated data generation, local model hosting via Ollama, pattern-based score extraction, and a web dashboard with visualization features. Technical challenges such as database session contention and remote deployment configurations were addressed during development.
+    The system was implemented using Python 3.12, FastAPI, React, TypeScript, and D3.js. It included automated data generation, local model hosting via Ollama, score extraction, and a web dashboard with visualization features. Technical challenges such as database session contention and remote deployment configurations were addressed during development.
 
-    Evaluation results from 1,050 individual assessments showed that the judge distinguished between answer types, with Best answers averaging 3.43, Vague answers 2.51, and Incorrect answers 1.29. The system identified grounding failures in unanswerable questions and provided reasoning traces. Testing on consumer-grade hardware (Ryzen 7 8745HS, CPU-only) showed inference latency of 45-60 seconds per evaluation. Analysis revealed that while the judge performed technical verification, it occasionally exhibited over-correction bias when source documentation was insufficient.
+    Evaluation results from 1,050 individual assessments showed that the system distinguished between answer types, with Best answers averaging 3.43, Vague answers 2.51, and Incorrect answers 1.29. The system identified grounding failures in unanswerable questions and provided reasoning traces. Testing on consumer-grade hardware (Ryzen 7 8745HS, CPU-only) showed inference latency of 45-60 seconds per evaluation. Analysis revealed that while the evaluation was accurate for technical details, it occasionally exhibited over-correction bias when source documentation was insufficient.
 
-    This work demonstrates that a locally-hosted LLM can provide automated evaluation for customer support responses. The framework offers a tool for assessing customer service chatbot performance while maintaining data privacy. Limitations include potential architecture-specific biases and reliance on regex-based parsing. Future work could explore using multiple judge models, validation across different domains, and integration into production environments.
+    This work demonstrates that Llama 3.1 8B can provide automated evaluation for customer support responses. The framework offers a tool for assessing customer service chatbot performance while maintaining data privacy. Limitations include potential model-specific biases and reliance on regex-based parsing. Future work could explore using multiple models, validation across different domains, and integration into production environments.
 }
 
 \input{hwu_template/contents}
@@ -100,5 +100,7 @@
 \include{Chapters/07_project_management}
 
 \include{Chapters/08_generative_ai}
+
+\include{Chapters/09_appendix}
 
 \end{document}

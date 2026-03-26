@@ -202,3 +202,69 @@ class Evaluator:
                                     judge_model=JUDGE_MODEL)
             results.append(final_res)
         return results
+
+    def evaluate_dataset_memory_only(self, answers: List[Answer], 
+                                     context_text: str, 
+                                     question_text: str) -> List[FinalResult]:
+        """Evaluates answers WITHOUT database persistence (for sandbox/testing).
+        
+        Args:
+            answers: A list of Answer objects to be evaluated.
+            context_text: The context document text.
+            question_text: The question text.
+            
+        Returns:
+            List[FinalResult]: A list of combined answer and evaluation data.
+        """
+        results = []
+        
+        # Filter metrics based on config
+        active_metrics = [m for m in MetricType if m.value in ACTIVE_METRICS]
+        
+        print(f"--- Sandbox Evaluation (Memory-Only) ({len(answers)} items "
+              f"x {len(active_metrics)} metrics) ---")
+        
+        metric_prompts = {
+            m: DataManager.get_evaluation_prompt(m) for m in active_metrics
+        }
+        
+        for answer in answers:
+            profile = EvaluationProfile()
+            
+            if not answer.text or "Error" in answer.text:
+                continue
+            
+            for metric in active_metrics:
+                base_prompt = metric_prompts[metric]
+                
+                final_prompt = (base_prompt
+                    .replace("{context}", context_text)
+                    .replace("{question}", question_text)
+                    .replace("{answer}", answer.text))
+                
+                eval_obj = None
+                max_retries = 3
+                for attempt in range(max_retries):
+                    response = self.llm.query(final_prompt)
+                    
+                    # Parse response (no DB save)
+                    eval_obj = self._parse_response(response, metric, answer.id)
+                    if eval_obj.score is not None:
+                        break  # Successfully extracted score
+                    
+                    if attempt < max_retries - 1:
+                        print(f"  -> Retry {attempt + 1}/{max_retries - 1} for {metric.value} (Score not found)")
+                
+                # DON'T add to session or commit - keep in memory only
+                profile.results[metric] = eval_obj
+            
+            # Finalize Result Object for return
+            final_res = FinalResult(
+                answer=answer,
+                evaluation=profile,
+                target_model=TARGET_MODEL,
+                judge_model=JUDGE_MODEL
+            )
+            results.append(final_res)
+        
+        return results

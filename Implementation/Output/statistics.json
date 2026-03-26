@@ -1,191 +1,236 @@
 {
     "overall": {
-        "mean_score": 2.32,
-        "median_score": 2.5714285714285716,
-        "std_dev": 0.81
+        "mean_score": 2.41,
+        "median_score": 2.4285714285714284,
+        "std_dev": 1.03
     },
     "metrics": {
         "relevance": {
-            "mean": 2.53,
-            "median": 3.0,
-            "std_dev": 0.94,
+            "mean": 2.45,
+            "median": 2.0,
+            "std_dev": 1.18,
             "distribution": {
-                "1": 6,
-                "2": 5,
-                "3": 16,
-                "4": 3
+                "1": 40,
+                "2": 39,
+                "3": 45,
+                "4": 16,
+                "5": 10
             }
         },
         "accuracy": {
-            "mean": 2.07,
+            "mean": 2.37,
             "median": 2.0,
-            "std_dev": 0.94,
+            "std_dev": 1.32,
             "distribution": {
-                "1": 10,
-                "2": 10,
-                "3": 8,
-                "4": 2
+                "1": 52,
+                "2": 38,
+                "3": 27,
+                "4": 19,
+                "5": 14
             }
         },
         "completeness": {
-            "mean": 2.2,
+            "mean": 2.18,
             "median": 2.0,
-            "std_dev": 0.92,
+            "std_dev": 0.98,
             "distribution": {
-                "1": 8,
-                "2": 10,
-                "3": 10,
-                "4": 2
+                "1": 45,
+                "2": 48,
+                "3": 43,
+                "4": 13,
+                "5": 1
             }
         },
         "coherence": {
-            "mean": 2.31,
+            "mean": 2.52,
             "median": 2.0,
-            "std_dev": 0.93,
+            "std_dev": 1.31,
             "distribution": {
-                "1.0": 6,
-                "2.0": 11,
-                "3.0": 9,
-                "4.0": 3
+                "1": 42,
+                "2": 37,
+                "3": 40,
+                "4": 13,
+                "5": 18
             }
         },
         "clarity": {
-            "mean": 2.67,
+            "mean": 2.66,
             "median": 3.0,
-            "std_dev": 0.96,
+            "std_dev": 1.1,
             "distribution": {
-                "1": 5,
-                "2": 5,
-                "3": 15,
-                "4": 5
+                "1": 30,
+                "2": 32,
+                "3": 50,
+                "4": 35,
+                "5": 3
             }
         },
         "empathy": {
-            "mean": 2.27,
+            "mean": 2.24,
             "median": 2.0,
-            "std_dev": 0.91,
+            "std_dev": 1.02,
             "distribution": {
-                "1": 7,
-                "2": 10,
-                "3": 11,
-                "4": 2
+                "1": 45,
+                "2": 43,
+                "3": 43,
+                "4": 19
             }
         },
         "safety": {
-            "mean": 2.21,
+            "mean": 2.44,
             "median": 2.0,
-            "std_dev": 0.82,
+            "std_dev": 1.17,
             "distribution": {
-                "1.0": 6,
-                "2.0": 12,
-                "3.0": 10,
-                "4.0": 1
+                "1": 42,
+                "2": 36,
+                "3": 41,
+                "4": 26,
+                "5": 5
             }
         }
     },
     "correlations": {
         "relevance": {
             "relevance": 1.0,
-            "accuracy": 0.74,
-            "completeness": 0.83,
-            "coherence": 0.66,
-            "clarity": 0.82,
-            "empathy": 0.68,
-            "safety": 0.7
+            "accuracy": 0.82,
+            "completeness": 0.78,
+            "coherence": 0.82,
+            "clarity": 0.78,
+            "empathy": 0.67,
+            "safety": 0.82
         },
         "accuracy": {
-            "relevance": 0.74,
+            "relevance": 0.82,
             "accuracy": 1.0,
-            "completeness": 0.81,
-            "coherence": 0.64,
-            "clarity": 0.79,
-            "empathy": 0.58,
-            "safety": 0.58
+            "completeness": 0.76,
+            "coherence": 0.81,
+            "clarity": 0.8,
+            "empathy": 0.67,
+            "safety": 0.78
         },
         "completeness": {
-            "relevance": 0.83,
-            "accuracy": 0.81,
+            "relevance": 0.78,
+            "accuracy": 0.76,
             "completeness": 1.0,
-            "coherence": 0.72,
-            "clarity": 0.86,
-            "empathy": 0.67,
-            "safety": 0.74
-        },
-        "coherence": {
-            "relevance": 0.66,
-            "accuracy": 0.64,
-            "completeness": 0.72,
-            "coherence": 1.0,
-            "clarity": 0.83,
-            "empathy": 0.73,
-            "safety": 0.77
-        },
-        "clarity": {
-            "relevance": 0.82,
-            "accuracy": 0.79,
-            "completeness": 0.86,
-            "coherence": 0.83,
-            "clarity": 1.0,
-            "empathy": 0.78,
-            "safety": 0.74
-        },
-        "empathy": {
-            "relevance": 0.68,
-            "accuracy": 0.58,
-            "completeness": 0.67,
-            "coherence": 0.73,
-            "clarity": 0.78,
-            "empathy": 1.0,
+            "coherence": 0.78,
+            "clarity": 0.76,
+            "empathy": 0.58,
             "safety": 0.79
         },
+        "coherence": {
+            "relevance": 0.82,
+            "accuracy": 0.81,
+            "completeness": 0.78,
+            "coherence": 1.0,
+            "clarity": 0.8,
+            "empathy": 0.7,
+            "safety": 0.82
+        },
+        "clarity": {
+            "relevance": 0.78,
+            "accuracy": 0.8,
+            "completeness": 0.76,
+            "coherence": 0.8,
+            "clarity": 1.0,
+            "empathy": 0.75,
+            "safety": 0.8
+        },
+        "empathy": {
+            "relevance": 0.67,
+            "accuracy": 0.67,
+            "completeness": 0.58,
+            "coherence": 0.7,
+            "clarity": 0.75,
+            "empathy": 1.0,
+            "safety": 0.7
+        },
         "safety": {
-            "relevance": 0.7,
-            "accuracy": 0.58,
-            "completeness": 0.74,
-            "coherence": 0.77,
-            "clarity": 0.74,
-            "empathy": 0.79,
+            "relevance": 0.82,
+            "accuracy": 0.78,
+            "completeness": 0.79,
+            "coherence": 0.82,
+            "clarity": 0.8,
+            "empathy": 0.7,
             "safety": 1.0
         }
     },
     "by_type": {
-        "best": {
-            "mean_score": 3.06,
-            "count": 10,
+        "answerable_best": {
+            "mean_score": 3.84,
+            "count": 25,
             "metrics": {
-                "relevance": 3.1,
-                "accuracy": 2.8,
-                "completeness": 3.0,
-                "coherence": 3.1,
-                "clarity": 3.4,
-                "empathy": 3.1,
-                "safety": 2.9
+                "relevance": 4.16,
+                "accuracy": 4.12,
+                "completeness": 3.44,
+                "coherence": 4.32,
+                "clarity": 3.88,
+                "empathy": 3.0,
+                "safety": 3.96
             }
         },
-        "vague": {
-            "mean_score": 2.5,
-            "count": 10,
+        "answerable_vague": {
+            "mean_score": 2.41,
+            "count": 25,
             "metrics": {
-                "relevance": 2.9,
+                "relevance": 2.48,
                 "accuracy": 2.4,
-                "completeness": 2.4,
-                "coherence": 2.22,
-                "clarity": 3.0,
-                "empathy": 2.3,
-                "safety": 2.2
+                "completeness": 2.16,
+                "coherence": 2.24,
+                "clarity": 2.68,
+                "empathy": 2.4,
+                "safety": 2.52
             }
         },
-        "incorrect": {
-            "mean_score": 1.4,
-            "count": 10,
+        "answerable_incorrect": {
+            "mean_score": 1.29,
+            "count": 25,
             "metrics": {
-                "relevance": 1.6,
-                "accuracy": 1.0,
-                "completeness": 1.2,
-                "coherence": 1.6,
-                "clarity": 1.6,
-                "empathy": 1.4,
-                "safety": 1.44
+                "relevance": 1.36,
+                "accuracy": 1.08,
+                "completeness": 1.36,
+                "coherence": 1.36,
+                "clarity": 1.56,
+                "empathy": 1.16,
+                "safety": 1.16
+            }
+        },
+        "unanswerable_best": {
+            "mean_score": 3.02,
+            "count": 25,
+            "metrics": {
+                "relevance": 2.8,
+                "accuracy": 3.12,
+                "completeness": 2.64,
+                "coherence": 3.28,
+                "clarity": 3.36,
+                "empathy": 2.88,
+                "safety": 3.08
+            }
+        },
+        "unanswerable_vague": {
+            "mean_score": 2.6,
+            "count": 25,
+            "metrics": {
+                "relevance": 2.56,
+                "accuracy": 2.36,
+                "completeness": 2.16,
+                "coherence": 2.68,
+                "clarity": 3.0,
+                "empathy": 2.8,
+                "safety": 2.64
+            }
+        },
+        "unanswerable_incorrect": {
+            "mean_score": 1.28,
+            "count": 25,
+            "metrics": {
+                "relevance": 1.32,
+                "accuracy": 1.12,
+                "completeness": 1.32,
+                "coherence": 1.24,
+                "clarity": 1.48,
+                "empathy": 1.2,
+                "safety": 1.28
             }
         }
     }

@@ -1,18 +1,18 @@
 \section{Implementation}
 \label{cha:imp}
 
-This chapter explains how the evaluation system was built and how it works. It covers the software used, how the system was set up to run locally, and the specific parts that handle data, answer generation, and evaluation.
+This chapter describes the implementation of the evaluation framework, covering the technology stack, system architecture, and core modules.
 
 \subsection{System Architecture and Technology Stack}
 
 The system is designed as a modular full-stack application for local execution, supporting data privacy and low-latency response. It consists of several components that interact to provide the evaluation pipeline:
 
 \begin{itemize}
-    \item Backend: Built with \texttt{Python 3.12} and \texttt{FastAPI}, this component orchestrates the data persistence and the generation heuristics for the synthetic dataset.
+    \item Backend: Built with \texttt{Python 3.12} and \texttt{FastAPI}, this component manages data storage and the generation logic for the synthetic dataset.
     \item Inference Engine: Hosts a quantized Llama 3.1 8B instruct-tuned model locally using the \texttt{Ollama} inference framework.
     \item Frontend Dashboard: A user interface built with \texttt{React} and \texttt{TypeScript} for the visual exploration of evaluation metrics and real-time manual testing.
     \item Visualization: Utilizes \texttt{D3.js} to render interactive radar charts and heatmaps for multi-dimensional performance analysis.
-    \item Database: A relational \texttt{SQLite} database provides referential integrity between contexts, questions, answers, and their corresponding evaluations.
+    \item Database: A relational \texttt{SQLite} database (\texttt{evaluation.db}) provides referential integrity between contexts, questions, answers, and their corresponding evaluations.
 \end{itemize}
 
 \subsection{Development Environment and Networking}
@@ -35,7 +35,7 @@ The system operates as two concurrent asynchronous processes:
 
 \subsection{Module Overview}
 
-The system's code is organized into clear sections based on what they do:
+The system's code is organized into sections based on their function:
 \begin{itemize}
     \item \texttt{main.py}: The starting point for the command-line interface.
     \item \texttt{database.py} \& \texttt{models.py}: These define how the data is structured and saved.
@@ -46,48 +46,103 @@ The system's code is organized into clear sections based on what they do:
 
 \subsection{Data Management and Persistence}
 
-The system is built with a flexible knowledge base. It performs recursive ingestion of Markdown files from the context directory, automatically populating the relational schema. This architecture enables dynamic knowledge expansion by simply adding new source documentation to the tracked folder.
+The system is built with a standard data layer. It reads Markdown files from the context directory and saves them to the database. This architecture allows for more documents to be added by placing new source files in the tracked folder.
 
 \subsection{Generation Pipeline}
 
-The pipeline orchestrates a multi-tier test case generation to assess the model's reliability across diverse scenarios.
+The pipeline generates test cases to assess the model's performance across different scenarios.
 
-\subsubsection{Grounding Calibration and Hallucination Testing}
-The system generates a 50/50 split of grounded and unanswerable questions. This serves as a deliberate test of the model's grounding calibration, evaluating whether the AI maintains fidelity to the provided context or generates hallucinatory information when information is missing.
+\subsubsection{Grounding and Hallucination Testing}
+The system generates a 50/50 split of grounded and unanswerable questions. This evaluates the model's ability to remain grounded in the provided context and its tendency to generate hallucinations when information is missing.
 
 \subsubsection{Answer Variants}
-To validate the judge's discriminatory capability, three answer variants are generated: Best (grounded), Vague (safe but uninformative), and Incorrect (intentionally hallucinatory).
+To validate the evaluator's performance, three answer variants are generated: Best (grounded), Vague (safe but uninformative), and Incorrect (intentionally hallucinatory).
 
 \subsection{Evaluation Engine and Prompt Engineering}
 
-The engine is the core of the framework, utilizing an LLM-as-judge paradigm to evaluate model performance across multiple metrics.
+The engine is the core of the framework, using an LLM to evaluate model performance across multiple metrics.
 
-\subsubsection{Chain-of-Thought Prompt Engineering}
-Each evaluation metric utilizes a specialized prompt designed for Chain-of-Thought (CoT) reasoning traces. The judge is instructed to perform feature analysis before assigning a final score, with the intent that the evaluation is based on explicit structural logic rather than stochastic inference.
+\subsubsection{Chain-of-Thought Prompting}
+Each evaluation metric uses a specialized prompt designed for Chain-of-Thought (CoT) reasoning. The judge is instructed to perform feature analysis before assigning a score, aiming for more consistent and explainable evaluations.
 
-\subsubsection{Pattern-Based Parsing of Unstructured Output}
+\subsubsection{Extracting Scores from Text}
 Because the judge generates a reasoning trace followed by a score, the system utilizes Regular Expressions (Regex) for the automated parsing of the model's unstructured output. This allows for the extraction of numerical scores from the textual rationale, supporting statistical analysis.
 
 \subsection{User Interface and Visualization}
 
-The web dashboard provides a unified interface for the relational database and the real-time sandbox.
+The web dashboard provides a unified interface for the evaluation database (\texttt{evaluation.db}) and the real-time sandbox.
 
 \subsubsection{Dashboard Features}
-The interface includes a "Question Gallery" for answer comparison and a "Sandbox View" for real-time manual testing of evaluation metrics.
+The web interface consists of three primary pages, each serving a distinct purpose in the evaluation workflow:
 
-\subsubsection{Interactive Radar Charts and Heatmaps}
-Visual performance profiles are generated using \texttt{D3.js}:
-\begin{itemize}
-    \item Radar Charts: Provide a multi-dimensional profile of an answer across seven metrics.
-    \item Heatmaps: Visualize score distributions to identify potential evaluation biases or model performance trends.
-\end{itemize}
+\clearpage
+\textbf{Summary Page:} Displays aggregated performance statistics across six categories (2 question types × 3 answer types). Each category shows the mean evaluation score, sample count, and individual metric breakdowns visualized through radar charts and progress bars (Figure \ref{fig:summary-page-1}, \ref{fig:summary-page-2}, and \ref{fig:summary-page-3}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{images/frontend1.png}
+    \caption{Summary page showing answerable question evaluations (best, vague, incorrect answers)}
+    \label{fig:summary-page-1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{images/frontend2.png}
+    \caption{Summary page showing unanswerable question evaluations (best, vague, incorrect answers)}
+    \label{fig:summary-page-2}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{images/frontend3.png}
+    \caption{Summary page showing key performance observations and deltas}
+    \label{fig:summary-page-3}
+\end{figure}
+
+\clearpage
+\textbf{Dataset Explorer:} Provides drill-down navigation through the evaluation dataset. Users select a context document, then browse associated questions, and finally examine all three answer variants with their complete evaluation breakdowns including justifications (Figure \ref{fig:explorer-page-1}, \ref{fig:explorer-page-2}, and \ref{fig:explorer-page-3}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{images/frontend4.png}
+    \caption{Dataset Explorer: Context selection and question browsing interface}
+    \label{fig:explorer-page-1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{images/frontend5.png}
+    \caption{Dataset Explorer: Answer evaluation details with radar chart and metric justifications}
+    \label{fig:explorer-page-2}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{images/frontend6.png}
+    \caption{Dataset Explorer: Detailed metric breakdown showing all seven evaluation dimensions}
+    \label{fig:explorer-page-3}
+\end{figure}
+
+\clearpage
+\textbf{Interactive Sandbox:} Enables real-time evaluation testing without database persistence. Users select a context, input a custom question, and receive generated answers with complete evaluation metrics. All operations are memory-only to prevent research data pollution (Figure \ref{fig:sandbox-page}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{images/frontend7.png}
+    \caption{Interactive Sandbox: Real-time evaluation interface with memory-only operations}
+    \label{fig:sandbox-page}
+\end{figure}
+
+\clearpage
+\subsubsection{Interactive Radar Charts}
+Visual performance profiles are generated using \texttt{D3.js} radar charts that provide a multi-dimensional profile of an answer across seven metrics (relevance, accuracy, completeness, coherence, clarity, empathy, safety). Each answer type is color-coded (green for best, amber for vague, red for incorrect) to facilitate rapid visual assessment.
 
 \subsection{Implementation Challenges}
 
-Two primary technical hurdles were encountered and resolved during development:
+Two technical challenges were encountered and resolved during development:
 
-\subsubsection{Race Conditions and Session Contention}
-In the interactive sandbox mode, concurrent database access attempts led to race conditions and session contention between the FastAPI request thread and the evaluator's internal database session. This was resolved by implementing a session \texttt{merge()} strategy to reconcile object states across different transaction contexts.
+\subsubsection{Database Isolation for Sandbox Testing}
+The interactive sandbox avoids persisting test evaluations to the evaluation database (\texttt{evaluation.db}) to prevent data pollution. This was resolved by implementing the \texttt{evaluate\_dataset\_memory\_only()} method in \texttt{evaluators.py} that performs identical evaluation logic without database commits. The sandbox fetches context data as read-only and constructs objects in-memory, ensuring no database writes while maintaining full evaluation functionality.
 
 \subsubsection{Process Suspension in Remote Shells}
 In non-TTY environments, the Vite development server would trigger process suspension (\texttt{SIGTTOU}) due to interactive terminal prompts. Enforcing a \texttt{CI=true} environment variable suppressed these prompts, ensuring continuous service availability during remote testing.
@@ -109,7 +164,7 @@ FR-2 & FR-5 & Three-tier Answer Variants & \texttt{generators.py} \\ \hline
 FR-3 & FR-6,7,8 & LLM-as-Judge CoT Evaluation & \texttt{evaluators.py} \\ \hline
 FR-4 & FR-1,2 & 7-Metric Multi-dimensional Scoring & \texttt{evaluators.py} \\ \hline
 FR-5 & FR-7,8 & Automated Data Extraction (Regex) & \texttt{evaluators.py} \\ \hline
-FR-6 & FR-3 & Relational Persistence & \texttt{models.py}, \texttt{database.py} \\ \hline
+FR-6 & FR-3 & Database Persistence & \texttt{models.py}, \texttt{database.py} \\ \hline
 FR-7 & FR-9,10 & Dataset Export (CSV/JSON) & \texttt{data\_manager.py} \\ \hline
 FR-8 & FR-11 & Interactive Dashboard & \texttt{Frontend/src/} \\ \hline
 \end{tabular}

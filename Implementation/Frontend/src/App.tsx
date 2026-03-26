@@ -39,7 +39,7 @@ function App() {
           </div>
         </nav>
         
-        <main className="max-w-7xl mx-auto px-4 py-8">
+        <main className="w-full px-8 py-8">
           <Routes>
             <Route path="/" element={<Summary />} />
             <Route path="/explorer" element={<DatasetExplorer />} />

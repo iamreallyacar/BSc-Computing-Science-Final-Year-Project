@@ -3,10 +3,10 @@
 This project developed and empirically validated a framework for automated evaluation of customer support responses. By applying the LLM-as-judge paradigm instead of relying on lexical-overlap metrics alone, the work shows that response quality can be assessed across seven complementary dimensions: Relevance, Accuracy, Completeness, Coherence, Clarity, Empathy, and Safety.
 
 \subsection{Contributions}
-The project delivered several contributions to the field of automated AI evaluation:
+The project resulted in several outcomes for the field of automated AI evaluation:
 \begin{enumerate}
     \item A Multi-Dimensional Rubric: A set of seven evaluation categories grounded in psychometric and customer satisfaction literature, each utilizing a structured 5-point scoring system.
-    \item An Automated Evaluation Pipeline: A system that leverages a quantized 8-billion parameter model to act as an impartial judge, providing both numerical scores and reasoning traces for every evaluation.
+    \item An Automated Evaluation Pipeline: A system that leverages Llama 3.1 8B to act as an automated judge, providing both numerical scores and reasoning traces for every evaluation.
     \item A Reproducible Testing Strategy: An iterative methodology that augments a sparse initial knowledge base of five core documents into a dataset of 150 unique answers (5 documents $\times$ 5 iterations $\times$ 2 questions $\times$ 3 answers).
     \item An Interactive Analytics Dashboard: A web interface that allows for the visual exploration of model performance through interactive radar charts and real-time sandbox testing.
 \end{enumerate}
@@ -14,7 +14,7 @@ The project delivered several contributions to the field of automated AI evaluat
 \subsection{Project Limitations}
 While the results show the framework's capabilities, several technical limitations were identified:
 \begin{itemize}
-    \item Architecture-Specific Bias: The judge's quantized 8B architecture may exhibit an over-correction bias, occasionally penalizing models for a perceived lack of detail even when the underlying source documentation is insufficient.
+    \item Model-Specific Bias: Llama 3.1 8B may exhibit an over-correction bias, occasionally penalizing models for a perceived lack of detail even when the underlying source documentation is insufficient.
     \item Heuristic Parsing Constraints: The system is reliant on regex-based heuristics for score extraction from the judge's unstructured output. Significant variations in the model's writing style could potentially lead to parsing failures.
     \item Model-Specific Idiosyncrasies: The current evaluations are subject to the idiosyncratic biases of a single model. The judge's reasoning is limited by its own training data and internal weights.
 \end{itemize}

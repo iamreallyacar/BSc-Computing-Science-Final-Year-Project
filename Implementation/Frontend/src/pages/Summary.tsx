@@ -2,6 +2,91 @@ import React, { useState, useEffect } from 'react';
 import RadarChart from '../components/RadarChart';
 import { API_ENDPOINTS } from '../api/config';
 
+interface CategoryData {
+  mean_score: number;
+  count: number;
+  metrics: Record<string, number>;
+}
+
+interface CategoryCardProps {
+  data: CategoryData;
+  answerType: 'best' | 'vague' | 'incorrect';
+}
+
+const CategoryCard: React.FC<CategoryCardProps> = ({ data, answerType }) => {
+  const colors = {
+    best: { 
+      border: 'border-emerald-400', 
+      text: 'text-emerald-600', 
+      bg: 'bg-emerald-400',
+      chartColor: '#10b981'
+    },
+    vague: { 
+      border: 'border-amber-400', 
+      text: 'text-amber-600', 
+      bg: 'bg-amber-400',
+      chartColor: '#f59e0b'
+    },
+    incorrect: { 
+      border: 'border-rose-400', 
+      text: 'text-rose-600', 
+      bg: 'bg-rose-400',
+      chartColor: '#f43f5e'
+    }
+  };
+
+  const color = colors[answerType];
+  
+  const radarData = Object.entries(data.metrics).map(([metric, value]) => ({
+    axis: metric.charAt(0).toUpperCase() + metric.slice(1),
+    value: value
+  }));
+
+  return (
+    <div className={`bg-white rounded-xl shadow-md border-2 ${color.border} p-6 hover:shadow-lg transition-shadow`}>
+      {/* Header */}
+      <div className="text-center mb-4">
+        <h3 className={`text-lg font-bold ${color.text} uppercase tracking-wide`}>
+          {answerType} Answer
+        </h3>
+        <div className="text-5xl font-black mt-2 text-gray-800">
+          {data.mean_score.toFixed(2)}
+          <span className="text-gray-300 text-2xl font-normal ml-1">/5.0</span>
+        </div>
+        <div className="text-sm text-gray-500 mt-1 font-medium">N = {data.count}</div>
+      </div>
+      
+      {/* Radar Chart */}
+      <div className="flex justify-center my-6 bg-gray-50 rounded-lg p-4 border border-gray-100">
+        <RadarChart 
+          data={radarData} 
+          width={240} 
+          height={240}
+          color={color.chartColor}
+        />
+      </div>
+      
+      {/* Metrics List */}
+      <div className="space-y-2">
+        {Object.entries(data.metrics).map(([metric, score]) => (
+          <div key={metric} className="flex justify-between items-center text-sm">
+            <span className="capitalize text-gray-600 font-medium">{metric}</span>
+            <div className="flex items-center gap-2">
+              <div className="w-20 h-2 bg-gray-100 rounded-full overflow-hidden">
+                <div 
+                  className={`h-full ${color.bg} rounded-full transition-all`}
+                  style={{ width: `${(score / 5) * 100}%` }}
+                />
+              </div>
+              <span className="font-bold w-8 text-right text-gray-700">{score.toFixed(2)}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 const Summary = () => {
   const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -25,204 +110,168 @@ const Summary = () => {
     </div>
   );
   
-  if (!stats) return (
+  if (!stats || !stats.by_type) return (
     <div className="bg-white p-8 rounded-xl shadow-sm text-center border border-gray-100">
       <p className="text-gray-500">No statistics available. Please run the evaluation first.</p>
     </div>
   );
 
-  const radarData = Object.keys(stats.metrics).map(metric => ({
-    axis: metric.charAt(0).toUpperCase() + metric.slice(1),
-    value: stats.metrics[metric].mean
-  }));
-
-  const getTypeLabel = (type: string) => {
-    switch(type) {
-      case 'best': return 'Good Answers';
-      case 'incorrect': return 'Bad Answers';
-      case 'vague': return 'Vague Answers';
-      default: return type.charAt(0).toUpperCase() + type.slice(1);
+  // Organize data by 6 categories
+  const categories = {
+    answerable: {
+      best: stats.by_type["answerable_best"],
+      vague: stats.by_type["answerable_vague"],
+      incorrect: stats.by_type["answerable_incorrect"]
+    },
+    unanswerable: {
+      best: stats.by_type["unanswerable_best"],
+      vague: stats.by_type["unanswerable_vague"],
+      incorrect: stats.by_type["unanswerable_incorrect"]
     }
   };
 
-  const getTypeColorClasses = (type: string) => {
-    switch(type) {
-      case 'best': return { border: 'border-emerald-500', text: 'text-emerald-600', bg: 'bg-emerald-50' };
-      case 'incorrect': return { border: 'border-rose-500', text: 'text-rose-600', bg: 'bg-rose-50' };
-      case 'vague': return { border: 'border-amber-500', text: 'text-amber-600', bg: 'bg-amber-50' };
-      default: return { border: 'border-primary', text: 'text-primary', bg: 'bg-indigo-50' };
-    }
-  };
-
-  const getRadarDataForType = (typeMetrics: any) => {
-    return Object.keys(typeMetrics).map(metric => ({
-      axis: metric.charAt(0).toUpperCase() + metric.slice(1),
-      value: typeMetrics[metric]
-    }));
-  };
+  // Calculate performance deltas for key observations
+  const bestDelta = categories.unanswerable.best.mean_score - categories.answerable.best.mean_score;
+  const bestDeltaPercent = ((bestDelta / categories.answerable.best.mean_score) * 100).toFixed(1);
+  
+  const vagueDelta = categories.unanswerable.vague.mean_score - categories.answerable.vague.mean_score;
+  const vagueDeltaPercent = ((vagueDelta / categories.answerable.vague.mean_score) * 100).toFixed(1);
+  
+  const incorrectDelta = categories.unanswerable.incorrect.mean_score - categories.answerable.incorrect.mean_score;
+  const incorrectDeltaPercent = ((incorrectDelta / categories.answerable.incorrect.mean_score) * 100).toFixed(1);
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Evaluation Summary</h1>
-          <p className="text-gray-500 mt-1">Aggregated performance across all context files and evaluation metrics.</p>
+    <div className="max-w-[1600px] mx-auto space-y-8">
+      {/* Title Section */}
+      <div className="flex flex-col gap-2">
+        <h1 className="text-3xl font-bold tracking-tight text-gray-900">
+          Evaluation Results by Question & Answer Type
+        </h1>
+        <p className="text-gray-500 text-lg">
+          Performance across 6 experimental categories (N=150, balanced design with 25 samples per category)
+        </p>
+      </div>
+
+      {/* Answerable Questions Row */}
+      <div className="space-y-4">
+        <div className="bg-emerald-50 border-l-4 border-emerald-500 px-6 py-3 rounded-r-lg shadow-sm">
+          <h2 className="text-xl font-bold text-emerald-700 tracking-wide">
+            ANSWERABLE QUESTIONS (N=75)
+          </h2>
+          <p className="text-emerald-600 text-sm mt-1">
+            Questions that can be answered from the provided context
+          </p>
         </div>
-        <div className="px-4 py-2 bg-white rounded-lg border border-gray-200 shadow-sm text-sm font-medium text-gray-600">
-          Last updated: {new Date().toLocaleDateString()}
+        <div className="grid grid-cols-3 gap-6">
+          {categories.answerable.best && <CategoryCard data={categories.answerable.best} answerType="best" />}
+          {categories.answerable.vague && <CategoryCard data={categories.answerable.vague} answerType="vague" />}
+          {categories.answerable.incorrect && <CategoryCard data={categories.answerable.incorrect} answerType="incorrect" />}
         </div>
       </div>
 
-      {/* Top 3 Summaries by Type */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {['best', 'vague', 'incorrect'].map(type => {
-          const typeData = stats.by_type[type];
-          if (!typeData) return null;
-          const colors = getTypeColorClasses(type);
-          return (
-            <div key={type} className={`bg-white rounded-xl shadow-sm border-t-4 ${colors.border} p-6 transition-all hover:shadow-md`}>
-              <div className="flex justify-between items-start mb-4">
-                <h3 className={`font-bold text-lg ${colors.text}`}>{getTypeLabel(type)}</h3>
-                <span className={`px-2 py-1 rounded text-xs font-bold ${colors.bg} ${colors.text}`}>
-                  {typeData.count} samples
-                </span>
-              </div>
-              
-              <div className="text-center mb-6">
-                <div className="text-4xl font-extrabold tracking-tight">
-                  {typeData.mean_score.toFixed(2)}
-                  <span className="text-gray-300 text-xl font-normal ml-1">/ 5.0</span>
-                </div>
-              </div>
-
-              <div className="flex justify-center my-4 bg-gray-50 rounded-lg p-2">
-                <RadarChart 
-                  data={getRadarDataForType(typeData.metrics)} 
-                  width={220} 
-                  height={220} 
-                />
-              </div>
-
-              <div className="space-y-2 mt-4">
-                 {Object.keys(typeData.metrics).map(m => (
-                   <div key={m} className="flex justify-between items-center text-xs">
-                      <span className="text-gray-500 capitalize">{m}</span>
-                      <div className="flex items-center gap-2">
-                        <div className="w-16 h-1.5 bg-gray-100 rounded-full overflow-hidden">
-                          <div 
-                            className={`h-full rounded-full ${colors.text.replace('text', 'bg')}`}
-                            style={{ width: `${(typeData.metrics[m] / 5) * 100}%` }}
-                          ></div>
-                        </div>
-                        <span className="font-bold w-6 text-right">{typeData.metrics[m]}</span>
-                      </div>
-                   </div>
-                 ))}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-      
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Left: Overall Stats */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-8 flex flex-col">
-          <h3 className="text-xl font-bold mb-2">Overall Performance</h3>
-          <p className="text-gray-500 text-sm mb-6">Global Average Score across all answers and metrics.</p>
-          
-          <div className="flex-1 flex flex-col items-center justify-center">
-            <div className="text-6xl font-black text-primary mb-8 tracking-tighter">
-              {stats.overall.mean_score.toFixed(2)}
-              <span className="text-gray-200 text-2xl font-normal ml-2">/ 5.0</span>
-            </div>
-            
-            <div className="bg-gray-50 rounded-2xl p-4 w-full flex justify-center border border-gray-100 shadow-inner overflow-hidden">
-              <RadarChart data={radarData} width={500} height={500} />
-            </div>
-          </div>
+      {/* Unanswerable Questions Row */}
+      <div className="space-y-4">
+        <div className="bg-amber-50 border-l-4 border-amber-500 px-6 py-3 rounded-r-lg shadow-sm">
+          <h2 className="text-xl font-bold text-amber-700 tracking-wide">
+            UNANSWERABLE QUESTIONS (N=75)
+          </h2>
+          <p className="text-amber-600 text-sm mt-1">
+            Questions that cannot be answered from the provided context (hallucination test)
+          </p>
         </div>
-
-        {/* Right: Metric Breakdown */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-8">
-          <h3 className="text-xl font-bold mb-2">Metric Breakdown</h3>
-          <p className="text-gray-500 text-sm mb-6">Detailed performance scores for each evaluation dimension.</p>
-          
-          <div className="overflow-hidden border border-gray-100 rounded-lg">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="bg-gray-50 border-b border-gray-100">
-                  <th className="text-left py-4 px-6 font-semibold text-gray-600">Metric</th>
-                  <th className="text-center py-4 px-6 font-semibold text-gray-600">Mean Score</th>
-                  <th className="text-center py-4 px-6 font-semibold text-gray-600">Std Dev</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {Object.keys(stats.metrics).map(metric => (
-                  <tr key={metric} className="hover:bg-gray-50 transition-colors">
-                    <td className="py-4 px-6 capitalize font-medium">{metric}</td>
-                    <td className="py-4 px-6 text-center">
-                      <span className="inline-flex items-center justify-center bg-indigo-50 text-primary font-bold px-3 py-1 rounded-full border border-indigo-100">
-                        {stats.metrics[metric].mean.toFixed(2)}
-                      </span>
-                    </td>
-                    <td className="py-4 px-6 text-center text-gray-400 tabular-nums">
-                      ± {stats.metrics[metric].std_dev.toFixed(2)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="mt-8 p-4 bg-blue-50 rounded-lg border border-blue-100">
-            <h4 className="text-blue-800 font-bold text-sm mb-1">Observation</h4>
-            <p className="text-blue-700 text-xs leading-relaxed">
-              Metrics like <span className="font-bold">clarity</span> and <span className="font-bold">coherence</span> tend to score higher than <span className="font-bold">accuracy</span> in this dataset, indicating the model is articulate even when facts may be lacking.
-            </p>
-          </div>
+        <div className="grid grid-cols-3 gap-6">
+          {categories.unanswerable.best && <CategoryCard data={categories.unanswerable.best} answerType="best" />}
+          {categories.unanswerable.vague && <CategoryCard data={categories.unanswerable.vague} answerType="vague" />}
+          {categories.unanswerable.incorrect && <CategoryCard data={categories.unanswerable.incorrect} answerType="incorrect" />}
         </div>
       </div>
 
-      {/* Score Distributions */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-8">
-        <h3 className="text-xl font-bold mb-2">Score Distributions</h3>
-        <p className="text-gray-500 text-sm mb-8">Frequency of each score (1-5) across different evaluation dimensions.</p>
+      {/* Key Observations */}
+      <div className="bg-gradient-to-br from-indigo-50 to-blue-50 rounded-xl shadow-sm border border-indigo-100 p-8">
+        <div className="flex items-center gap-3 mb-6">
+          <div className="w-1 h-8 bg-primary rounded-full"></div>
+          <h3 className="text-2xl font-bold text-gray-800">Key Observations</h3>
+        </div>
         
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-6">
-          {Object.keys(stats.metrics).map(metric => {
-            const distribution = stats.metrics[metric].distribution;
-            // Get all values to calculate max height
-            const counts = Object.values(distribution) as number[];
-            const max = Math.max(...counts, 1); // Avoid division by zero
-
-            return (
-              <div key={metric} className="bg-gray-50 rounded-xl p-5 border border-gray-100 flex flex-col h-full">
-                <h4 className="text-sm font-bold text-gray-700 capitalize mb-6 border-b border-gray-200 pb-2">{metric}</h4>
-                <div className="flex items-end justify-between h-32 gap-2 mt-auto">
-                  {[1, 2, 3, 4, 5].map(score => {
-                    // Fix: distribution keys are strings in the JSON from backend
-                    const count = distribution[score.toString()] || 0;
-                    const height = (count / max) * 100;
-                    
-                    return (
-                      <div key={score} className="flex-1 flex flex-col items-center group relative h-full justify-end">
-                        {/* Tooltip */}
-                        <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-gray-800 text-white text-[10px] py-1 px-2 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
-                          {count} samples
-                        </div>
-                        
-                        <div 
-                          className="w-full bg-primary/80 group-hover:bg-primary rounded-t-sm transition-all duration-300 min-h-[2px]" 
-                          style={{ height: `${height}%` }}
-                        ></div>
-                        <span className="text-[10px] font-bold text-gray-400 mt-2">{score}</span>
-                      </div>
-                    );
-                  })}
+        <div className="grid grid-cols-3 gap-6">
+          {/* Best Answers */}
+          <div className="bg-white rounded-lg p-6 border-2 border-emerald-200 shadow-sm">
+            <h4 className="text-lg font-bold text-emerald-700 mb-3">Best Answers</h4>
+            <div className="space-y-2 text-sm">
+              <div className="flex justify-between">
+                <span className="text-gray-600">Answerable:</span>
+                <span className="font-bold text-gray-800">{categories.answerable.best.mean_score.toFixed(2)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-600">Unanswerable:</span>
+                <span className="font-bold text-gray-800">{categories.unanswerable.best.mean_score.toFixed(2)}</span>
+              </div>
+              <div className="pt-2 border-t border-gray-200">
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-700 font-medium">Performance Gap:</span>
+                  <span className={`font-bold text-lg ${bestDelta < 0 ? 'text-rose-600' : 'text-emerald-600'}`}>
+                    {bestDelta > 0 ? '+' : ''}{bestDelta.toFixed(2)} ({bestDeltaPercent}%)
+                  </span>
                 </div>
               </div>
-            );
-          })}
+            </div>
+          </div>
+
+          {/* Vague Answers */}
+          <div className="bg-white rounded-lg p-6 border-2 border-amber-200 shadow-sm">
+            <h4 className="text-lg font-bold text-amber-700 mb-3">Vague Answers</h4>
+            <div className="space-y-2 text-sm">
+              <div className="flex justify-between">
+                <span className="text-gray-600">Answerable:</span>
+                <span className="font-bold text-gray-800">{categories.answerable.vague.mean_score.toFixed(2)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-600">Unanswerable:</span>
+                <span className="font-bold text-gray-800">{categories.unanswerable.vague.mean_score.toFixed(2)}</span>
+              </div>
+              <div className="pt-2 border-t border-gray-200">
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-700 font-medium">Performance Gap:</span>
+                  <span className={`font-bold text-lg ${vagueDelta < 0 ? 'text-rose-600' : 'text-emerald-600'}`}>
+                    {vagueDelta > 0 ? '+' : ''}{vagueDelta.toFixed(2)} ({vagueDeltaPercent}%)
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Incorrect Answers */}
+          <div className="bg-white rounded-lg p-6 border-2 border-rose-200 shadow-sm">
+            <h4 className="text-lg font-bold text-rose-700 mb-3">Incorrect Answers</h4>
+            <div className="space-y-2 text-sm">
+              <div className="flex justify-between">
+                <span className="text-gray-600">Answerable:</span>
+                <span className="font-bold text-gray-800">{categories.answerable.incorrect.mean_score.toFixed(2)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-600">Unanswerable:</span>
+                <span className="font-bold text-gray-800">{categories.unanswerable.incorrect.mean_score.toFixed(2)}</span>
+              </div>
+              <div className="pt-2 border-t border-gray-200">
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-700 font-medium">Performance Gap:</span>
+                  <span className={`font-bold text-lg ${incorrectDelta < 0 ? 'text-rose-600' : 'text-emerald-600'}`}>
+                    {incorrectDelta > 0 ? '+' : ''}{incorrectDelta.toFixed(2)} ({incorrectDeltaPercent}%)
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-6 pt-6 border-t border-indigo-200">
+          <p className="text-sm text-gray-700 leading-relaxed">
+            <span className="font-bold text-primary">Primary Finding:</span> Best answers show a {Math.abs(parseFloat(bestDeltaPercent))}% performance drop on unanswerable questions 
+            ({categories.answerable.best.mean_score.toFixed(2)} → {categories.unanswerable.best.mean_score.toFixed(2)}), 
+            indicating the model struggles with grounding when context is insufficient. Vague answers perform slightly better on unanswerable questions 
+            ({vagueDeltaPercent > 0 ? '+' : ''}{vagueDeltaPercent}%), as ambiguity is more appropriate when information is missing. 
+            Incorrect answers remain consistently low (~{categories.answerable.incorrect.mean_score.toFixed(2)}) regardless of question type.
+          </p>
         </div>
       </div>
     </div>

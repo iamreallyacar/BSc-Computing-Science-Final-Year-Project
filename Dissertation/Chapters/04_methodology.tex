@@ -6,11 +6,10 @@ This chapter defines the methodological design of the project, from requirements
 
 Online customer support quality directly impacts customer satisfaction and business retention. While Large Language Models (LLMs) offer scalability, they present risks regarding factual accuracy and model hallucinations. Existing research identifies seven quality dimensions: solution quality, service attitude, responsiveness, reliability, empathy, trust, and clarity. However, current automated evaluation methods often rely on lexical overlap metrics (e.g., BLEU, ROUGE) which correlate poorly with human judgment. This project develops an automated LLM-as-judge framework to evaluate customer service responses against these dimensions.
 
-\clearpage
 
 \subsection{Proposed Framework}
 
-The framework architecture (Figure~\ref{fig:framework}) consists of a deterministic automated pipeline that transforms raw business documentation into a validated evaluation dataset.
+The framework architecture (Figure~\ref{fig:framework}) consists of an automated pipeline that transforms raw business documentation into a validated evaluation dataset.
 
 \vspace{1em}
 
@@ -140,7 +139,7 @@ Table~\ref{tab:metric_mapping} maps these metrics to the satisfaction dimensions
     \begin{center}
         \renewcommand{\arraystretch}{1.3}
         \small
-        \begin{longtable}{|p{2.2cm}|p{3.5cm}|p{9cm}|}
+        \begin{longtable}{|p{2.2cm}|p{4.5cm}|p{8cm}|}
             \caption{Mapping of evaluation metrics to satisfaction dimensions}
             \label{tab:metric_mapping}                                                                                                                                                                                                   \\
             \hline
@@ -239,7 +238,7 @@ This expansion strategy (1 context $\rightarrow$ 2 questions $\rightarrow$ 3 ans
 This approach expands a small set of base documents into an evaluation dataset, with the judge tested across a wide variety of scenarios.
 
 \paragraph{Execution Protocol}
-The generation pipeline was executed five times manually via the command-line interface. Each execution processed all five context documents with the default configuration (\texttt{QUESTIONS\_PER\_CONTEXT = 2}), generating one answerable and one unanswerable question per context. Results from all five executions were accumulated in a single SQLite database, yielding 10 questions per context document (5 executions $\times$ 2 questions per execution = 10 questions per document).
+The generation pipeline was executed five times manually via the command-line interface. Each execution processed all five context documents with the default configuration (\texttt{QUESTIONS\_PER\_CONTEXT = 2}), generating one answerable and one unanswerable question per context. Results from all five executions were accumulated in a single SQLite database (\texttt{evaluation.db}), yielding 10 questions per context document (5 executions $\times$ 2 questions per execution = 10 questions per document).
 
 The stochastic nature of the language model produced different question phrasings and answer formulations across executions, while evaluation criteria remained consistent through the use of deterministic rubrics. The command used for each execution was:
 
@@ -247,7 +246,7 @@ The stochastic nature of the language model produced different question phrasing
 python -m Backend.main
 \end{verbatim}
 
-All questions, answers, and evaluations from the five executions were stored in a single database file, eliminating the need for manual data merging between runs.
+All questions, answers, and evaluations from the five executions were stored in a single database file (\texttt{evaluation.db}), eliminating the need for manual data merging between runs.
 
 \subsection{Evaluation Pipeline}
 

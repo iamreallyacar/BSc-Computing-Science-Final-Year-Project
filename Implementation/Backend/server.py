@@ -95,33 +95,42 @@ def get_answers_with_evals(question_id: str):
 
 @app.post("/api/evaluate/manual")
 def evaluate_manual_input(context_id: int, question_text: str):
-    """Generates a 'Best' answer and evaluates it for a manual question."""
-    session = Session(engine)
+    """Generates a 'Best' answer and evaluates it for a manual question.
+    
+    NOTE: This endpoint works entirely in-memory and does NOT persist
+    any data to the database. This prevents sandbox testing from
+    polluting the research dataset.
+    """
     try:
-        # 1. Fetch Context
-        db_context = session.get(Context, context_id)
-        if not db_context:
-            raise HTTPException(status_code=404, detail="Context not found")
+        # 1. Fetch Context (read-only)
+        with get_session() as read_session:
+            db_context = read_session.get(Context, context_id)
+            if not db_context:
+                raise HTTPException(status_code=404, detail="Context not found")
             
-        # 2. Create Temporary Question
+            # Copy context data for in-memory use
+            context_text = db_context.text
+            context_source = db_context.source
+        
+        # 2. Create in-memory Question (no database session)
         q = Question(
             id=f"manual_{str(uuid.uuid4())[:6]}",
-            context_id=db_context.id,
+            context_id=context_id,
             text=question_text,
             type="manual"
         )
-        q.context = db_context
-        session.add(q)
+        # Note: q.context relationship not available in memory-only mode
         
-        # 3. Generate 'Best' Answer
+        # 3. Generate 'Best' Answer (in-memory)
         gen = Generator()
         prompt_template = DataManager.load_prompt("answer_instructions", "best.md")
-        prompt = prompt_template.replace("{context}", q.context_text).replace("{question}", q.text)
+        prompt = prompt_template.replace("{context}", context_text).replace("{question}", question_text)
         
         ans_text = gen.llm.query(prompt, marker="Answer:")
         if not ans_text:
             ans_text = "[Error: Could not generate answer]"
-            
+        
+        # 4. Create in-memory Answer
         answer = Answer(
             id=str(uuid.uuid4())[:8],
             question_id=q.id,
@@ -129,25 +138,28 @@ def evaluate_manual_input(context_id: int, question_text: str):
             type="best",
             target_model=config.TARGET_MODEL
         )
-        answer.question = q
-        session.add(answer)
-        session.flush() # Sync with DB but don't commit yet
+        answer.question = q  # Link for evaluation access
         
-        # 4. Run Evaluation
+        # 5. Run Evaluation WITHOUT database persistence
         evaluator = Evaluator()
-        eval_results = evaluator.evaluate_dataset([answer], session=session)
+        eval_results = evaluator.evaluate_dataset_memory_only(
+            [answer], 
+            context_text, 
+            question_text
+        )
         
         if not eval_results:
             raise HTTPException(status_code=500, detail="Evaluation failed")
-            
-        # 5. Return JSON format for frontend
+        
+        # 6. Return JSON format for frontend
         res = eval_results[0]
         return res.to_csv_row()
+        
+    except HTTPException:
+        raise
     except Exception as e:
-        session.rollback()
-        raise e
-    finally:
-        session.close()
+        print(f"Error in manual evaluation: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
 
 if __name__ == "__main__":
     import uvicorn

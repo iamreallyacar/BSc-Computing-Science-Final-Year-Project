@@ -3,7 +3,6 @@ import RadarChart from '../components/RadarChart';
 import { API_ENDPOINTS } from '../api/config';
 import { FileText, MessageSquare, ChevronRight, Loader2, Info } from 'lucide-react';
 
-// 1. Define Typed Interfaces
 interface Context {
   id: number;
   source: string;
@@ -196,13 +195,13 @@ const DatasetExplorer = () => {
                               </div>
                               
                               <div className="space-y-2 pt-4 border-t border-gray-200/60">
-                                {Object.keys(ans.evaluations).slice(0, 3).map(metric => (
+                                {Object.keys(ans.evaluations).map(metric => (
                                   <div key={metric} className="flex justify-between items-center text-sm">
                                     <span className="text-gray-500 capitalize">{metric}</span>
                                     <span className="font-bold text-gray-700">{ans.evaluations[metric].score}</span>
                                   </div>
                                 ))}
-                                <p className="text-[10px] text-gray-400 italic">Showing top metrics summary</p>
+                                <p className="text-[10px] text-gray-400 italic">All evaluation metrics</p>
                               </div>
                             </div>
                           </div>
