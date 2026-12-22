@@ -1,3 +1,0 @@
-The response directly answers the customer's question about the duration of a Temporary Authorization Token, references the relevant policy section, and does so without introducing unrelated information. This level of directness, alignment, and control over scope, while also matching the customer's intent, indicates a high level of relevance.
-
-**Final
