@@ -1,0 +1,52 @@
+from typing import Literal
+from pydantic import BaseModel, Field
+
+WinnerLabel = Literal["A", "B", "tie"]
+
+
+class PairwiseSample(BaseModel):
+    """A single human-annotated pairwise comparison example."""
+
+    sample_id: str
+    dataset: str = "mt_bench"
+    question_id: int
+    prompt: str
+    response_a: str
+    response_b: str
+    model_a: str
+    model_b: str
+    human_winner: WinnerLabel
+
+
+class JudgeVerdict(BaseModel):
+    """Structured JSON output returned by the LLM judge."""
+
+    reasoning: str = Field(
+        description="Brief, objective explanation comparing Assistant A and Assistant B."
+    )
+    winner: WinnerLabel = Field(
+        description='Which assistant gave the better response: "A", "B", or "tie".'
+    )
+
+
+class SinglePassResult(BaseModel):
+    """Result of one judge call (either forward A/B or swapped B/A)."""
+
+    raw_winner: WinnerLabel
+    canonical_winner: WinnerLabel
+    reasoning: str
+    latency_sec: float
+
+
+class EvalRecord(BaseModel):
+    """Complete evaluation record for one sample (both forward and swapped passes)."""
+
+    sample_id: str
+    dataset: str
+    model_name: str
+    human_winner: WinnerLabel
+    len_a: int
+    len_b: int
+    forward: SinglePassResult
+    swapped: SinglePassResult
+    is_consistent: bool

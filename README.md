@@ -1,53 +1,41 @@
-# Automated Evaluation of LLM Outputs
+# LLM as a Judge (v2)
 
-BSc (Hons) Computing Science Final Year Project by Yang Tang.
+A scientific, reproducible evaluation pipeline for measuring how well small local LLMs (e.g. Gemma 4 E2B / E4B via `llama.cpp`) perform as automated judges compared against human ground truth.
 
-## Project Overview
-This project develops an automated "LLM-as-judge" framework to evaluate Large Language Model (LLM) generated customer support responses against quality metrics grounded in customer satisfaction literature.
+## Roadmap
 
-## Project Structure
+- **V1**: End-to-end research pipeline on **MT-Bench Human Judgments** (pairwise evaluation, position consistency, position bias, length bias, Cohen's kappa).
+- **V2**: Add **RewardBench** and **HelpSteer2** benchmarks.
+- **V3**: Interactive dashboard for comparing runs and inspecting disagreements.
 
-The repository is organized into the following main directories:
+## Prerequisites
 
-*   **`Dissertation/`**: Contains the LaTeX source files, chapters, and the compiled PDF of the research report.
-    *   To compile: `cd Dissertation && ./compile.sh`
-*   **`Implementation/`**: The core technical realization of the project.
-    *   `Backend/`: Python/FastAPI/SQLModel backend and evaluation pipeline.
-    *   `Frontend/`: React/TypeScript (Vite) dashboard for result visualization.
-    *   `Output/`: Generated evaluation results (CSV/JSON).
-    *   `Scripts/`: Automation and server startup scripts.
-    *   `venv/`: Python virtual environment.
-*   **`Feasibility/`**: Prototype study conducted to validate the core concepts.
-*   **`Resources/`**: Research papers, style guides, and other supporting materials.
+- Python 3.12+ and [`uv`](https://docs.astral.sh/uv/)
+- [`llama.cpp`](https://github.com/ggml-org/llama.cpp) (`llama-server`) with a local GGUF model (e.g., Gemma 4 E2B or E4B)
 
-## Status
-For the current status of the project, see [progress.md](./progress.md).
-For the restructuring plan and future steps, see [plan.md](./plan.md).
+## Quick Start
 
-## Getting Started
+1. **Install dependencies:**
+   ```bash
+   uv sync
+   ```
 
-### Prerequisites
-- Python 3.12+
-- Node.js & npm (for frontend)
-- Ollama (running Llama 3.1:8b)
-- TeX Live (for dissertation compilation)
+2. **Start `llama-server` with your model:**
+   ```bash
+   llama-server -m /path/to/gemma-4-e4b.gguf --port 8080 -ngl 99
+   ```
 
-### Quick Start
-1.  **Backend:**
-    ```bash
-    cd Implementation/Backend
-    # Activate venv and run main pipeline
-    source ../venv/bin/activate
-    python -m main
-    ```
-2.  **Frontend:**
-    ```bash
-    cd Implementation/Frontend
-    npm install
-    npm run dev
-    ```
-3.  **Dissertation:**
-    ```bash
-    cd Dissertation
-    ./compile.sh
-    ```
+3. **Prepare the MT-Bench dataset sample:**
+   ```bash
+   uv run llm-judge prepare --limit 100 --seed 42
+   ```
+
+4. **Run the judge (resumable, evaluates both A/B and B/A orders):**
+   ```bash
+   uv run llm-judge run --name gemma4-e4b --base-url http://127.0.0.1:8080
+   ```
+
+5. **Compute metrics and generate the report:**
+   ```bash
+   uv run llm-judge evaluate --run results/gemma4-e4b/judgments.jsonl
+   ```
