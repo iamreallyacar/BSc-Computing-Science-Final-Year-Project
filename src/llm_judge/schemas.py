@@ -1,7 +1,10 @@
+from datetime import datetime, timezone
 from typing import Literal
 from pydantic import BaseModel, Field
 
 WinnerLabel = Literal["A", "B", "tie"]
+VerdictLabel = Literal["A", "B", "tie", "invalid"]
+PresentationOrder = Literal["AB", "BA"]
 
 
 class PairwiseSample(BaseModel):
@@ -36,9 +39,12 @@ class JudgeVerdict(BaseModel):
 class SinglePassResult(BaseModel):
     """Result of one judge call (either forward A/B or swapped B/A)."""
 
-    raw_winner: WinnerLabel
-    canonical_winner: WinnerLabel
-    reasoning: str
+    order: PresentationOrder = "AB"
+    raw_output: str = ""
+    raw_winner: VerdictLabel
+    canonical_winner: VerdictLabel
+    reasoning: str = ""
+    parse_error: str | None = None
     latency_sec: float
 
 
@@ -48,6 +54,11 @@ class EvalRecord(BaseModel):
     sample_id: str
     dataset: str
     model_name: str
+    temperature: float = 0.0
+    seed: int | None = None
+    timestamp: str = Field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
     human_winner: WinnerLabel
     len_a: int
     len_b: int

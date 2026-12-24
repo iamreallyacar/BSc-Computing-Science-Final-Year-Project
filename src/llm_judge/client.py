@@ -1,11 +1,15 @@
 import json
 import time
-from typing import TypeVar
+from typing import Any, TypeVar
 
 import httpx
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 T = TypeVar("T", bound=BaseModel)
+
+
+class ServerUnreachableError(RuntimeError):
+    """Raised when the configured llama-server endpoint cannot be reached or is unhealthy."""
 
 
 class LlamaServerClient:
@@ -30,16 +34,44 @@ class LlamaServerClient:
     def __exit__(self, *args: object) -> None:
         self.close()
 
-    def complete_json(
+    def check_health(self) -> None:
+        """Verify that llama-server is reachable and healthy before starting a run."""
+        endpoints = ("/health", "/v1/models")
+        last_error: str | None = None
+        for idx, path in enumerate(endpoints):
+            url = f"{self.base_url}{path}"
+            try:
+                resp = self._client.get(url, timeout=10.0)
+            except httpx.RequestError as exc:
+                raise ServerUnreachableError(
+                    f"Cannot reach llama-server at {self.base_url} ({exc}). "
+                    "Ensure llama-server is running and the --base-url is correct."
+                ) from exc
+
+            if 200 <= resp.status_code < 300:
+                return
+            if resp.status_code == 404 and idx == 0:
+                last_error = f"HTTP 404 from {url}"
+                continue
+            last_error = f"HTTP {resp.status_code} from {url}"
+            break
+
+        raise ServerUnreachableError(
+            f"llama-server at {self.base_url} is not ready ({last_error}). "
+            "Ensure llama-server has finished loading the model."
+        )
+
+    def complete_json_safe(
         self,
         system_prompt: str,
         user_prompt: str,
         schema_cls: type[T],
         temperature: float = 0.0,
+        seed: int | None = None,
         max_tokens: int = 512,
-    ) -> tuple[T, float]:
-        """Request a grammar-constrained JSON response matching schema_cls."""
-        payload = {
+    ) -> tuple[T | None, str, str | None, float]:
+        """Request a grammar-constrained JSON response, returning parse errors instead of crashing."""
+        payload: dict[str, Any] = {
             "model": self.model,
             "temperature": temperature,
             "max_tokens": max_tokens,
@@ -56,12 +88,46 @@ class LlamaServerClient:
                 },
             },
         }
+        if seed is not None:
+            payload["seed"] = seed
 
         start = time.perf_counter()
         resp = self._client.post(f"{self.base_url}/v1/chat/completions", json=payload)
         resp.raise_for_status()
-        latency = time.perf_counter() - start
+        latency = round(time.perf_counter() - start, 3)
 
-        content = resp.json()["choices"][0]["message"]["content"]
-        parsed = schema_cls.model_validate(json.loads(content))
-        return parsed, round(latency, 3)
+        try:
+            data = resp.json()
+            raw_content = data["choices"][0]["message"]["content"]
+            if not isinstance(raw_content, str):
+                return None, str(raw_content), "Model content is not a string", latency
+        except (ValueError, KeyError, IndexError, TypeError) as exc:
+            return None, resp.text, f"Malformed completion payload: {exc}", latency
+
+        try:
+            parsed = schema_cls.model_validate(json.loads(raw_content))
+            return parsed, raw_content, None, latency
+        except (json.JSONDecodeError, ValidationError, TypeError) as exc:
+            return None, raw_content, str(exc), latency
+
+    def complete_json(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        schema_cls: type[T],
+        temperature: float = 0.0,
+        seed: int | None = None,
+        max_tokens: int = 512,
+    ) -> tuple[T, float]:
+        """Request a grammar-constrained JSON response matching schema_cls."""
+        parsed, _, error, latency = self.complete_json_safe(
+            system_prompt=system_prompt,
+            user_prompt=user_prompt,
+            schema_cls=schema_cls,
+            temperature=temperature,
+            seed=seed,
+            max_tokens=max_tokens,
+        )
+        if parsed is None:
+            raise ValueError(f"Failed to parse {schema_cls.__name__}: {error}")
+        return parsed, latency

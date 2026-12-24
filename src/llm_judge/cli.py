@@ -1,6 +1,8 @@
 import argparse
+import sys
 from pathlib import Path
 
+from llm_judge.client import ServerUnreachableError
 from llm_judge.datasets.mt_bench import load_samples, prepare_mt_bench
 from llm_judge.judge import run_benchmark
 from llm_judge.report import format_markdown_report, generate_report
@@ -36,6 +38,7 @@ def main() -> None:
         "--data", type=Path, default=DEFAULT_DATA_PATH, help="Prepared dataset JSONL."
     )
     p_run.add_argument("--temperature", type=float, default=0.0, help="Sampling temperature.")
+    p_run.add_argument("--seed", type=int, default=42, help="Sampling seed for reproducibility.")
     p_run.add_argument(
         "--results-dir", type=Path, default=Path("results"), help="Base results directory."
     )
@@ -53,14 +56,23 @@ def main() -> None:
     elif args.command == "run":
         samples = load_samples(args.data)
         out_path = args.results_dir / args.name / "judgments.jsonl"
-        run_benchmark(
-            samples=samples,
-            output_path=out_path,
-            base_url=args.base_url,
-            model_name=args.name,
-            temperature=args.temperature,
-        )
+        try:
+            run_benchmark(
+                samples=samples,
+                output_path=out_path,
+                base_url=args.base_url,
+                model_name=args.name,
+                temperature=args.temperature,
+                seed=args.seed,
+            )
+        except ServerUnreachableError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            sys.exit(1)
     elif args.command == "evaluate":
         summary, json_path, md_path = generate_report(args.run)
         print(format_markdown_report(summary))
         print(f"Saved {json_path} and {md_path}")
+
+
+if __name__ == "__main__":
+    main()

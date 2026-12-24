@@ -29,12 +29,11 @@ Do **not** edit production code during this phase.
 Once the user gives you an external audit report (e.g., `/tmp/audit-<repo-name>/FINAL_REPORT.md` from DeepSeek) or tells you to proceed:
 
 1. **Verify & Merge (when an external report is provided):**
-   - For every reported `Critical`, `High`, and `Medium` finding, inspect the cited `file:line` and check `REQUIREMENTS.md` (including **Non-Goals**).
-   - Drop false positives, duplicates, and Non-Goal noise (list each dropped item with a 1-line rationale).
+   - For every reported finding (`Critical`, `High`, `Medium`, `Low`), inspect the cited `file:line` and check `REQUIREMENTS.md` (including **Non-Goals**).
+   - Drop false positives, duplicates, Non-Goal noise, and pure style nitpicks (anything already passing the repo's linter/formatter); list each dropped item individually with a 1-line rationale.
    - Merge all confirmed findings with your own Phase 1 findings into one deduplicated list.
 2. **Auto-Fix Rule (Binary):**
-   - **Never defer confirmed in-scope `Critical` or `High` bugs:** Fix every confirmed `Critical` and `High` finding unless it is a false positive or contradicts `REQUIREMENTS.md`/Non-Goals.
-   - **Fix `Medium` bugs & test gaps directly:** Fix every confirmed in-scope `Medium` finding (including broken/flaky test assertions, dead code/orphan files, and tooling gaps). For each bug fix, add a permanent black-box regression test reproducing it and fix the root cause (never weaken existing tests).
-   - **Strict deferral boundary:** Defer a `Medium` finding *only* if it requires changing `REQUIREMENTS.md`/Non-Goals, changing infrastructure or major dependencies, or rewriting a multi-module subsystem/media pipeline (defer those to Stage 1 of the next version).
-   - **Report without fixing (no lumped deferrals):** Report all `Low` findings, dropped false positives, and strictly deferred items. Every dropped or deferred `Critical`/`High`/`Medium` finding **must be listed individually (one line per ID)** with its exact rationale—never lump multiple IDs into a single blanket sentence.
-3. **Done Gate:** Run the repo's `Verify` command from `AGENTS.md` and report actual output confirming exit `0`, along with a concise summary of fixed items, `Low`/deferred items, and dropped false positives.
+   - **Fix all confirmed in-scope findings (`Critical`, `High`, `Medium`, and `Low`):** Fix every confirmed in-scope bug, edge case, broken/flaky test assertion, dead code/orphan file, and tooling gap. For each bug fix, add a permanent black-box regression test reproducing it and fix the root cause (never weaken existing tests).
+   - **Strict deferral boundary:** Never defer confirmed in-scope `Critical` or `High` bugs. Defer a `Medium` or `Low` finding *only* if it requires changing `REQUIREMENTS.md`/Non-Goals, changing infrastructure or major dependencies, or rewriting a multi-module subsystem/media pipeline (defer those to Stage 1 of the next version).
+   - **No lumped deferrals:** Every dropped or deferred finding **must be listed individually (one line per ID)** with its exact rationale—never lump multiple IDs into a single blanket sentence.
+3. **Done Gate:** Run the repo's `Verify` command from `AGENTS.md` and report actual output confirming exit `0`, along with a concise summary of fixed items, deferred items, and dropped false positives/nitpicks.
