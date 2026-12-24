@@ -31,16 +31,16 @@ Build a barebone, reproducible, local-only research pipeline that evaluates how 
 - [x] The command displays clear progress and exits cleanly once all pairs have been judged in both orders.
 
 ### Slice 3 — Evaluation Metrics & Markdown Report
-- [ ] A single CLI command reads a run's saved judgments and computes all required metrics against human ground truth:
+- [x] A single CLI command reads a run's saved judgments and computes all required metrics against human ground truth:
   - **Human agreement** (accuracy against human ground truth, both overall and on position-consistent pairs)
   - **Cohen's kappa** (chance-corrected agreement with human ground truth)
   - **Position consistency** (rate at which the judge gives the same logical verdict across `A/B` and `B/A` orders)
   - **Position bias** (tendency to favor the first-presented vs. second-presented response)
   - **Length bias** (tendency to favor the longer response vs. human ground truth)
   - **Parse-failure rate** (count and percentage of judgments that could not be parsed into a valid verdict)
-- [ ] The command writes a self-contained Markdown report summarizing the run configuration, dataset size, and all computed metrics.
-- [ ] The command prints the report path (and key summary metrics) to the terminal.
-- [ ] Running evaluation on a missing, empty, or corrupted judgments file fails with a clear, actionable error message.
+- [x] The command writes a self-contained Markdown report summarizing the run configuration, dataset size, and all computed metrics.
+- [x] The command prints the report path (and key summary metrics) to the terminal.
+- [x] Running evaluation on a missing, empty, or corrupted judgments file fails with a clear, actionable error message.
 
 ### Slice 4 — End-to-End Reproducibility
 - [ ] A fresh clone can install dependencies, prepare the dataset, run the judge against a local `llama-server`, and generate the Markdown report using documented commands.

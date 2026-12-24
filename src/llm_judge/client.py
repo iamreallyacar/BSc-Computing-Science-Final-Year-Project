@@ -68,7 +68,7 @@ class LlamaServerClient:
         schema_cls: type[T],
         temperature: float = 0.0,
         seed: int | None = None,
-        max_tokens: int = 512,
+        max_tokens: int = 4096,
     ) -> tuple[T | None, str, str | None, float]:
         """Request a grammar-constrained JSON response, returning parse errors instead of crashing."""
         payload: dict[str, Any] = {
@@ -117,7 +117,7 @@ class LlamaServerClient:
         schema_cls: type[T],
         temperature: float = 0.0,
         seed: int | None = None,
-        max_tokens: int = 512,
+        max_tokens: int = 4096,
     ) -> tuple[T, float]:
         """Request a grammar-constrained JSON response matching schema_cls."""
         parsed, _, error, latency = self.complete_json_safe(

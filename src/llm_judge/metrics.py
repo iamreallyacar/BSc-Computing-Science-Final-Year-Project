@@ -97,10 +97,23 @@ def compute_metrics(records: list[EvalRecord]) -> dict[str, Any]:
         sum(r.forward.latency_sec + r.swapped.latency_sec for r in records) / (2 * n)
     )
 
+    total_judgments = 2 * n
+    parse_failures = sum(
+        (1 if r.forward.canonical_winner == "invalid" else 0)
+        + (1 if r.swapped.canonical_winner == "invalid" else 0)
+        for r in records
+    )
+    parse_failure_rate = parse_failures / total_judgments
+
     return {
         "model_name": records[0].model_name,
         "dataset": records[0].dataset,
         "num_samples": n,
+        "run_config": {
+            "temperature": records[0].temperature,
+            "seed": records[0].seed,
+            "timestamp": records[0].timestamp,
+        },
         "agreement": {
             "forward_accuracy": round(fwd_agree, 4),
             "forward_cohens_kappa": round(cohens_kappa(human, fwd), 4),
@@ -120,6 +133,11 @@ def compute_metrics(records: list[EvalRecord]) -> dict[str, Any]:
             "human_picks_longer_rate": round(human_picks_longer, 4),
             "judge_picks_longer_rate": round(judge_picks_longer, 4),
             "length_bias_delta": round(judge_picks_longer - human_picks_longer, 4),
+        },
+        "parse_failures": {
+            "count": parse_failures,
+            "total_judgments": total_judgments,
+            "rate": round(parse_failure_rate, 4),
         },
         "latency": {
             "mean_sec_per_call": round(avg_latency, 3),

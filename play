@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+RUN_NAME="${RUN_NAME:-local-test}"
+BASE_URL="${BASE_URL:-http://127.0.0.1:8080}"
+LIMIT="${LIMIT:-10}"
+DATA_PATH="${DATA_PATH:-data/mt_bench_sample.jsonl}"
+
+rm -rf "results/${RUN_NAME}"
+
+uv run llm-judge prepare --limit "${LIMIT}" --output "${DATA_PATH}"
+uv run llm-judge run --name "${RUN_NAME}" --base-url "${BASE_URL}" --data "${DATA_PATH}"
+uv run llm-judge evaluate --run "results/${RUN_NAME}/judgments.jsonl"

@@ -2,17 +2,55 @@ import json
 from pathlib import Path
 from typing import Any
 
+from pydantic import ValidationError
+
 from llm_judge.metrics import LABELS, compute_metrics
 from llm_judge.schemas import EvalRecord
 
 
+class InvalidJudgmentsError(ValueError):
+    """Raised when a judgments file is missing, empty, or corrupted."""
+
+
 def load_records(path: Path) -> list[EvalRecord]:
+    if not path.exists():
+        raise InvalidJudgmentsError(
+            f"Judgments file not found: {path}. Run 'llm-judge run' first or check the --run path."
+        )
+    if not path.is_file():
+        raise InvalidJudgmentsError(
+            f"Judgments path is not a file: {path}. Provide the path to a judgments.jsonl file."
+        )
+
     records: list[EvalRecord] = []
-    with path.open("r", encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if line:
-                records.append(EvalRecord.model_validate(json.loads(line)))
+    try:
+        content = path.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise InvalidJudgmentsError(f"Could not read judgments file {path}: {exc}") from exc
+
+    for lineno, raw_line in enumerate(content.splitlines(), start=1):
+        line = raw_line.strip()
+        if not line:
+            continue
+        try:
+            data = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise InvalidJudgmentsError(
+                f"Corrupted judgments file {path} at line {lineno}: invalid JSON ({exc.msg})."
+            ) from exc
+        try:
+            records.append(EvalRecord.model_validate(data))
+        except ValidationError as exc:
+            first_err = exc.errors()[0]
+            loc = ".".join(str(p) for p in first_err["loc"])
+            raise InvalidJudgmentsError(
+                f"Corrupted judgments file {path} at line {lineno}: invalid record at '{loc}' ({first_err['msg']})."
+            ) from exc
+
+    if not records:
+        raise InvalidJudgmentsError(
+            f"Judgments file is empty: {path}. Ensure the judge run completed at least one sample."
+        )
     return records
 
 
@@ -20,13 +58,20 @@ def format_markdown_report(summary: dict[str, Any]) -> str:
     ag = summary["agreement"]
     pb = summary["position_bias"]
     lb = summary["length_bias"]
+    pf = summary["parse_failures"]
+    cfg = summary["run_config"]
     cm = summary["confusion_matrix_forward"]
+
+    seed_display = str(cfg["seed"]) if cfg["seed"] is not None else "none"
 
     lines = [
         f"# Judge Evaluation Report: `{summary['model_name']}`",
         "",
         f"- **Dataset**: `{summary['dataset']}`",
         f"- **Samples evaluated**: {summary['num_samples']} (2 passes each: forward + swapped)",
+        f"- **Temperature**: {cfg['temperature']}",
+        f"- **Seed**: {seed_display}",
+        f"- **Timestamp**: `{cfg['timestamp']}`",
         f"- **Mean latency**: {summary['latency']['mean_sec_per_call']:.2f}s / call",
         "",
         "## 1. Human–Judge Agreement",
@@ -56,7 +101,13 @@ def format_markdown_report(summary: dict[str, Any]) -> str:
         f"| Judge picked longer response | {lb['judge_picks_longer_rate'] * 100:.1f}% |",
         f"| Delta (Judge − Human) | {lb['length_bias_delta'] * 100:+.1f}% |",
         "",
-        "## 4. Confusion Matrix (Human Rows vs. Forward Judge Columns)",
+        "## 4. Parse Failures",
+        "",
+        "| Metric | Value |",
+        "| --- | ---: |",
+        f"| Parse Failures | {pf['count']}/{pf['total_judgments']} ({pf['rate'] * 100:.1f}%) |",
+        "",
+        "## 5. Confusion Matrix (Human Rows vs. Forward Judge Columns)",
         "",
         "| Human \\ Judge | A | B | tie |",
         "| --- | ---: | ---: | ---: |",

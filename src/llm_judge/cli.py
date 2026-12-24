@@ -5,7 +5,7 @@ from pathlib import Path
 from llm_judge.client import ServerUnreachableError
 from llm_judge.datasets.mt_bench import load_samples, prepare_mt_bench
 from llm_judge.judge import run_benchmark
-from llm_judge.report import format_markdown_report, generate_report
+from llm_judge.report import InvalidJudgmentsError, format_markdown_report, generate_report
 
 DEFAULT_DATA_PATH = Path("data/mt_bench_sample.jsonl")
 
@@ -69,7 +69,11 @@ def main() -> None:
             print(f"Error: {exc}", file=sys.stderr)
             sys.exit(1)
     elif args.command == "evaluate":
-        summary, json_path, md_path = generate_report(args.run)
+        try:
+            summary, json_path, md_path = generate_report(args.run)
+        except InvalidJudgmentsError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            sys.exit(1)
         print(format_markdown_report(summary))
         print(f"Saved {json_path} and {md_path}")
 
