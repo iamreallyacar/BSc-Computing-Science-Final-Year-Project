@@ -43,6 +43,6 @@ Build a barebone, reproducible, local-only research pipeline that evaluates how 
 - [x] Running evaluation on a missing, empty, or corrupted judgments file fails with a clear, actionable error message.
 
 ### Slice 4 — End-to-End Reproducibility
-- [ ] A fresh clone can install dependencies, prepare the dataset, run the judge against a local `llama-server`, and generate the Markdown report using documented commands.
-- [ ] Re-running dataset preparation with the same seed and limit produces identical inputs.
-- [ ] Re-running evaluation on the same judgments file produces identical metrics and report output.
+- [x] A fresh clone can install dependencies, prepare the dataset, run the judge against a local `llama-server`, and generate the Markdown report using documented commands.
+- [x] Re-running dataset preparation with the same seed and limit produces identical inputs.
+- [x] Re-running evaluation on the same judgments file produces identical metrics and report output.

@@ -1,0 +1,104 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+TMP_DIR="$(mktemp -d)"
+trap 'rm -rf "${TMP_DIR}"' EXIT
+
+python3 - <<'PY' >"${TMP_DIR}/static.log" 2>&1 &
+import ast
+import pathlib
+import sys
+
+SRC_ROOT = pathlib.Path("src/llm_judge")
+TESTS_ROOT = pathlib.Path("tests")
+
+errors: list[str] = []
+
+# 1. Syntax check + import graph + layer rules
+graph: dict[str, set[str]] = {}
+for path in sorted(SRC_ROOT.rglob("*.py")):
+    rel = path.relative_to("src").with_suffix("")
+    mod = ".".join(rel.parts)
+    if mod.endswith(".__init__"):
+        mod = mod[: -len(".__init__")]
+    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    deps: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name.startswith("llm_judge"):
+                    deps.add(alias.name)
+        elif isinstance(node, ast.ImportFrom) and node.module and node.module.startswith("llm_judge"):
+            deps.add(node.module)
+    graph[mod] = deps
+
+# Circular import detection
+visiting: set[str] = set()
+visited: set[str] = set()
+
+
+def dfs(node: str, trail: list[str]) -> None:
+    if node in visiting:
+        cycle = " -> ".join(trail[trail.index(node) :] + [node])
+        errors.append(f"Circular import detected: {cycle}")
+        return
+    if node in visited:
+        return
+    visiting.add(node)
+    for dep in sorted(graph.get(node, set())):
+        if dep in graph:
+            dfs(dep, trail + [dep])
+    visiting.remove(node)
+    visited.add(node)
+
+
+for m in sorted(graph):
+    dfs(m, [m])
+
+# Layer boundary checks
+FORBIDDEN = {
+    "llm_judge.schemas": {"llm_judge.cli", "llm_judge.judge", "llm_judge.report", "llm_judge.client", "llm_judge.datasets"},
+    "llm_judge.metrics": {"llm_judge.cli", "llm_judge.judge", "llm_judge.client", "llm_judge.datasets"},
+    "llm_judge.client": {"llm_judge.cli", "llm_judge.report", "llm_judge.metrics"},
+}
+for mod, banned_prefixes in FORBIDDEN.items():
+    for dep in graph.get(mod, set()):
+        if any(dep == b or dep.startswith(b + ".") for b in banned_prefixes):
+            errors.append(f"Forbidden layer import: {mod} -> {dep}")
+
+# 2. Ban skipped tests
+for path in sorted(TESTS_ROOT.rglob("*.py")):
+    text = path.read_text(encoding="utf-8")
+    tree = ast.parse(text, filename=str(path))
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Attribute) and node.attr in {"skip", "skipif", "xfail"}:
+            errors.append(f"Skipped/xfail test construct in {path}:{node.lineno}")
+
+if errors:
+    for err in errors:
+        print(f"STATIC ERROR: {err}", file=sys.stderr)
+    sys.exit(1)
+print("Static checks passed (syntax, circular imports, layer boundaries, no skipped tests).")
+PY
+PID_STATIC=$!
+
+uv run pytest -q >"${TMP_DIR}/pytest.log" 2>&1 &
+PID_PYTEST=$!
+
+STATUS=0
+if ! wait "${PID_STATIC}"; then
+  STATUS=1
+fi
+if ! wait "${PID_PYTEST}"; then
+  STATUS=1
+fi
+
+cat "${TMP_DIR}/static.log"
+cat "${TMP_DIR}/pytest.log"
+
+if grep -Eq "skipped|xfailed" "${TMP_DIR}/pytest.log"; then
+  echo "ERROR: Skipped or xfailed tests are not allowed." >&2
+  STATUS=1
+fi
+
+exit "${STATUS}"

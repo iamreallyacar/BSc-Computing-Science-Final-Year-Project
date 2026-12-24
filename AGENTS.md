@@ -1,12 +1,12 @@
 # AGENTS.md
 
 ## Project
-- **What:** [One-sentence description of what this project does and its primary stack/runtime.]
-- **Play:** `[exact one-command local playtest launcher, e.g. ./play]`
-- **Verify:** `[exact verify command]`
-- **Diagrams:** `[exact diagram-regeneration command]`
-- **X-Ray:** `[exact read-only structural report command, e.g. ./xray]`
-- **Layout:** `[brief map of source, tests, REQUIREMENTS.md, DIAGRAMS/architecture.md]`
+- **What:** Local-only Python 3.12 (`uv`) research pipeline evaluating small local LLMs via `llama-server` as pairwise LLM-as-a-Judge against MT-Bench Human Judgments.
+- **Play:** `./play`
+- **Verify:** `./verify`
+- **Diagrams:** `./diagrams`
+- **X-Ray:** `./xray`
+- **Layout:** `src/llm_judge/` (CLI, dataset prep, judge runner, client, metrics, report, schemas), `tests/` (pytest black-box tests), `REQUIREMENTS.md`, `DIAGRAMS/architecture.md`.
 
 ## Engineering Rules
 - **Challenge the premise:** Before non-trivial work, challenge the premise first: if it looks flawed or unnecessary, push back and discuss it before proposing solutions.

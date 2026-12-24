@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+python3 - <<'PY'
+import ast
+import pathlib
+import subprocess
+
+SRC_ROOT = pathlib.Path("src/llm_judge")
+
+print("=== X-Ray: Module Size & Coupling ===")
+graph: dict[str, set[str]] = {}
+stats: list[tuple[str, int, int, int]] = []
+
+for path in sorted(SRC_ROOT.rglob("*.py")):
+    rel = path.relative_to("src").with_suffix("")
+    mod = ".".join(rel.parts)
+    if mod.endswith(".__init__"):
+        continue
+    text = path.read_text(encoding="utf-8")
+    tree = ast.parse(text, filename=str(path))
+    funcs = sum(isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) for n in ast.walk(tree))
+    classes = sum(isinstance(n, ast.ClassDef) for n in ast.walk(tree))
+    deps: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.module and node.module.startswith("llm_judge"):
+            deps.add(node.module)
+        elif isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name.startswith("llm_judge"):
+                    deps.add(alias.name)
+    graph[mod] = deps
+    stats.append((mod, len(text.splitlines()), funcs, classes))
+
+fan_in: dict[str, int] = {m: 0 for m in graph}
+for m, deps in graph.items():
+    for d in deps:
+        if d in fan_in:
+            fan_in[d] += 1
+
+print(f"{'Module':<30} {'LOC':>5} {'Funcs':>5} {'Cls':>4} {'In':>3} {'Out':>3}")
+for mod, loc, funcs, classes in sorted(stats, key=lambda x: -x[1]):
+    print(f"{mod:<30} {loc:>5} {funcs:>5} {classes:>4} {fan_in[mod]:>3} {len(graph[mod]):>3}")
+
+print("\n=== X-Ray: Recent Git Churn (last 20 commits) ===")
+res = subprocess.run(
+    ["git", "log", "-n", "20", "--name-only", "--pretty=format:"],
+    capture_output=True,
+    text=True,
+    check=False,
+)
+counts: dict[str, int] = {}
+for line in res.stdout.splitlines():
+    line = line.strip()
+    if line:
+        counts[line] = counts.get(line, 0) + 1
+for fname, cnt in sorted(counts.items(), key=lambda x: -x[1])[:10]:
+    print(f"{cnt:>3}  {fname}")
+PY

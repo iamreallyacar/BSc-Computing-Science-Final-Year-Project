@@ -39,3 +39,10 @@ A scientific, reproducible evaluation pipeline for measuring how well small loca
    ```bash
    uv run llm-judge evaluate --run results/gemma4-e4b/judgments.jsonl
    ```
+
+## Developer Commands
+
+- `./play` — run a quick local end-to-end playtest against `http://127.0.0.1:8080`
+- `./verify` — run static checks and the full pytest suite
+- `./diagrams` — regenerate `DIAGRAMS/architecture.md` from source imports
+- `./xray` — print a read-only structural and coupling report to stdout
