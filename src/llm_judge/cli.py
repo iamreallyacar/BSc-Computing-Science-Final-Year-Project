@@ -15,8 +15,13 @@ def main() -> None:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_prep = sub.add_parser("prepare", help="Download and sample MT-Bench human judgments.")
-    p_prep.add_argument("--limit", type=int, default=100, help="Number of pairs to sample.")
+    p_prep = sub.add_parser("prepare", help="Download and prepare MT-Bench human judgments.")
+    p_prep.add_argument(
+        "--limit",
+        type=int,
+        default=None,
+        help="Optional maximum number of pairs to include (default: all valid pairs).",
+    )
     p_prep.add_argument("--seed", type=int, default=42, help="Random seed for sampling.")
     p_prep.add_argument(
         "--output", type=Path, default=DEFAULT_DATA_PATH, help="Output JSONL path."

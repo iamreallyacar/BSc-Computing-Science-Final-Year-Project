@@ -10,6 +10,10 @@ class PairwiseSample(BaseModel):
     sample_id: str
     dataset: str = "mt_bench"
     question_id: int
+    turn: int = 1
+    prior_prompt: str | None = None
+    prior_response_a: str | None = None
+    prior_response_b: str | None = None
     prompt: str
     response_a: str
     response_b: str

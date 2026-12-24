@@ -17,12 +17,12 @@ Build a barebone, reproducible, local-only research pipeline that evaluates how 
 
 ### 1. Dataset Preparation
 The researcher prepares a clean, reproducible local evaluation dataset from the pre-annotated MT-Bench Human Judgments benchmark.
-- [ ] A single CLI command downloads and prepares the MT-Bench Human Judgments dataset into a local dataset file.
-- [ ] Both Turn 1 and Turn 2 pairwise comparisons are included (preserving prior conversation context for Turn 2), with human ground-truth labels (`A`, `B`, or `Tie`).
-- [ ] Multiple human annotations for the same pair are aggregated by majority vote; pairs with no clear majority are excluded.
-- [ ] The user can optionally limit the number of pairs and specify a random seed so that repeated runs with the same seed and limit produce the exact same dataset.
-- [ ] If no limit is given, all valid deduplicated pairs across both turns are included.
-- [ ] The command reports how many pairs were prepared and where the dataset was saved.
+- [x] A single CLI command downloads and prepares the MT-Bench Human Judgments dataset into a local dataset file.
+- [x] Both Turn 1 and Turn 2 pairwise comparisons are included (preserving prior conversation context for Turn 2), with human ground-truth labels (`A`, `B`, or `Tie`).
+- [x] Multiple human annotations for the same pair are aggregated by majority vote; pairs with no clear majority are excluded.
+- [x] The user can optionally limit the number of pairs and specify a random seed so that repeated runs with the same seed and limit produce the exact same dataset.
+- [x] If no limit is given, all valid deduplicated pairs across both turns are included.
+- [x] The command reports how many pairs were prepared and where the dataset was saved.
 
 ### 2. Running the Local Judge
 The researcher runs a local LLM served by `llama-server` over the prepared dataset to collect pairwise judgments in both presentation orders.
