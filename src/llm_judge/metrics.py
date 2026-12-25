@@ -84,6 +84,23 @@ def _compute_benchmark_metrics(records: list[EvalRecord]) -> dict[str, Any]:
         for r in records:
             by_cat[r.category or "uncategorized"].append(r)
 
+        # Group globally by non-empty group_id and count only complete 3-pair prompt groups.
+        global_groups: dict[str, list[EvalRecord]] = defaultdict(list)
+        incomplete_groups = 0
+        for r in records:
+            if not (r.group_id and r.group_id.strip()):
+                incomplete_groups += 1
+                continue
+            global_groups[r.group_id].append(r)
+
+        complete_groups_by_cat: dict[str, list[list[EvalRecord]]] = defaultdict(list)
+        for grp in global_groups.values():
+            cats = {r.category or "uncategorized" for r in grp}
+            if len(grp) != 3 or len(cats) != 1:
+                incomplete_groups += 1
+                continue
+            complete_groups_by_cat[next(iter(cats))].append(grp)
+
         per_category: dict[str, Any] = {}
         total_prompts = 0
         total_prompts_passed = 0
@@ -94,17 +111,13 @@ def _compute_benchmark_metrics(records: list[EvalRecord]) -> dict[str, Any]:
                 sum(1 for r in cat_records if r.human_winner == r.forward.canonical_winner)
                 / len(cat_records)
             )
-            groups: dict[str, list[EvalRecord]] = defaultdict(list)
-            for r in cat_records:
-                gid = r.group_id or r.sample_id
-                groups[gid].append(r)
-
+            cat_groups = complete_groups_by_cat.get(cat, [])
             prompts_passed = sum(
                 1
-                for grp in groups.values()
+                for grp in cat_groups
                 if all(r.human_winner == r.forward.canonical_winner for r in grp)
             )
-            num_prompts = len(groups)
+            num_prompts = len(cat_groups)
             prompt_acc = prompts_passed / num_prompts if num_prompts else 0.0
             total_prompts += num_prompts
             total_prompts_passed += prompts_passed
@@ -117,25 +130,20 @@ def _compute_benchmark_metrics(records: list[EvalRecord]) -> dict[str, Any]:
             }
 
         overall_prompt_acc = total_prompts_passed / total_prompts if total_prompts else 0.0
+        cats_with_prompts = [s for s in per_category.values() if s["num_prompts"] > 0]
         cat_avg_prompt = (
-            sum(stats["prompt_accuracy"] for stats in per_category.values())
-            / len(per_category)
-            if per_category
-            else 0.0
-        )
-        cat_avg_pairwise = (
-            sum(stats["pairwise_accuracy"] for stats in per_category.values())
-            / len(per_category)
-            if per_category
+            sum(stats["prompt_accuracy"] for stats in cats_with_prompts)
+            / len(cats_with_prompts)
+            if cats_with_prompts
             else 0.0
         )
         return {
             "type": "rewardbench-v2",
             "per_category": per_category,
             "total_prompts": total_prompts,
+            "incomplete_groups": incomplete_groups,
             "overall_prompt_accuracy": round(overall_prompt_acc, 4),
             "category_averaged_score": round(cat_avg_prompt, 4),
-            "category_averaged_pairwise_accuracy": round(cat_avg_pairwise, 4),
         }
 
     if benchmark == "helpsteer2":
@@ -166,11 +174,44 @@ def _compute_benchmark_metrics(records: list[EvalRecord]) -> dict[str, Any]:
     return {}
 
 
+def _validate_homogeneous_records(records: list[EvalRecord]) -> None:
+    first = records[0]
+    first_bench = first.benchmark.strip().lower().replace("_", "-")
+    seen_ids: set[str] = set()
+    for r in records:
+        if r.sample_id in seen_ids:
+            raise ValueError(f"Duplicate sample_id found in judgments: {r.sample_id!r}")
+        seen_ids.add(r.sample_id)
+
+        bench = r.benchmark.strip().lower().replace("_", "-")
+        if bench != first_bench:
+            raise ValueError(
+                f"Mixed benchmarks in judgments file: {first_bench!r} and {bench!r}."
+            )
+        if r.model_name != first.model_name:
+            raise ValueError(
+                f"Mixed model_name in judgments file: {first.model_name!r} and {r.model_name!r}."
+            )
+        if r.prompt_policy != first.prompt_policy:
+            raise ValueError(
+                f"Mixed prompt_policy in judgments file: {first.prompt_policy!r} and {r.prompt_policy!r}."
+            )
+        if r.temperature != first.temperature:
+            raise ValueError(
+                f"Mixed temperature in judgments file: {first.temperature} and {r.temperature}."
+            )
+        if r.seed != first.seed:
+            raise ValueError(
+                f"Mixed seed in judgments file: {first.seed} and {r.seed}."
+            )
+
+
 def compute_metrics(records: list[EvalRecord]) -> dict[str, Any]:
     """Compute scientific judge-quality, consistency, and bias metrics."""
     n = len(records)
     if n == 0:
         raise ValueError("Cannot compute metrics on an empty record list.")
+    _validate_homogeneous_records(records)
 
     human = [r.human_winner for r in records]
     fwd = [r.forward.canonical_winner for r in records]
@@ -198,32 +239,34 @@ def compute_metrics(records: list[EvalRecord]) -> dict[str, Any]:
     )
     other_flip = len(inconsistent) - first_pos_bias - second_pos_bias
 
-    # Length bias (on non-tie decisions where responses differ in length)
-    human_non_tie = [r for r in records if r.human_winner in ("A", "B") and r.len_a != r.len_b]
+    # Length bias on the common eligible subset (both human and forward judge non-tie, differing lengths)
+    length_eligible = [
+        r
+        for r in records
+        if r.human_winner in ("A", "B")
+        and r.forward.canonical_winner in ("A", "B")
+        and r.len_a != r.len_b
+    ]
     human_picks_longer = (
         sum(
             1
-            for r in human_non_tie
+            for r in length_eligible
             if (r.human_winner == "A" and r.len_a > r.len_b)
             or (r.human_winner == "B" and r.len_b > r.len_a)
         )
-        / len(human_non_tie)
-        if human_non_tie
+        / len(length_eligible)
+        if length_eligible
         else 0.0
     )
-
-    judge_non_tie = [
-        r for r in records if r.forward.canonical_winner in ("A", "B") and r.len_a != r.len_b
-    ]
     judge_picks_longer = (
         sum(
             1
-            for r in judge_non_tie
+            for r in length_eligible
             if (r.forward.canonical_winner == "A" and r.len_a > r.len_b)
             or (r.forward.canonical_winner == "B" and r.len_b > r.len_a)
         )
-        / len(judge_non_tie)
-        if judge_non_tie
+        / len(length_eligible)
+        if length_eligible
         else 0.0
     )
 
@@ -269,6 +312,7 @@ def compute_metrics(records: list[EvalRecord]) -> dict[str, Any]:
             "human_picks_longer_rate": round(human_picks_longer, 4),
             "judge_picks_longer_rate": round(judge_picks_longer, 4),
             "length_bias_delta": round(judge_picks_longer - human_picks_longer, 4),
+            "num_eligible": len(length_eligible),
         },
         "parse_failures": {
             "count": parse_failures,

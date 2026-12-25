@@ -12,6 +12,10 @@ class ServerUnreachableError(RuntimeError):
     """Raised when the configured llama-server endpoint cannot be reached or is unhealthy."""
 
 
+class ServerRequestError(RuntimeError):
+    """Raised when llama-server fails mid-run with an HTTP or transport error."""
+
+
 class LlamaServerClient:
     """Thin client for llama.cpp's OpenAI-compatible llama-server."""
 
@@ -21,9 +25,22 @@ class LlamaServerClient:
         model: str = "local-model",
         timeout: float = 120.0,
     ) -> None:
-        self.base_url = base_url.rstrip("/")
+        cleaned = base_url.strip().rstrip("/")
+        if not cleaned.startswith(("http://", "https://")):
+            raise ServerUnreachableError(
+                f"Invalid llama-server URL {base_url!r}. Expected http:// or https://."
+            )
+        try:
+            httpx.URL(cleaned)
+        except httpx.InvalidURL as exc:
+            raise ServerUnreachableError(
+                f"Invalid llama-server URL {base_url!r}: {exc}"
+            ) from exc
+        self.base_url = cleaned
         self.model = model
-        self._client = httpx.Client(timeout=timeout)
+        self._client = httpx.Client(
+            timeout=httpx.Timeout(connect=5.0, read=timeout, write=10.0, pool=5.0)
+        )
 
     def close(self) -> None:
         self._client.close()
@@ -92,8 +109,17 @@ class LlamaServerClient:
             payload["seed"] = seed
 
         start = time.perf_counter()
-        resp = self._client.post(f"{self.base_url}/v1/chat/completions", json=payload)
-        resp.raise_for_status()
+        try:
+            resp = self._client.post(f"{self.base_url}/v1/chat/completions", json=payload)
+            resp.raise_for_status()
+        except httpx.HTTPStatusError as exc:
+            raise ServerRequestError(
+                f"llama-server returned HTTP {exc.response.status_code} during completion."
+            ) from exc
+        except httpx.HTTPError as exc:
+            raise ServerRequestError(
+                f"llama-server request failed ({exc}). Re-run the command to resume."
+            ) from exc
         latency = round(time.perf_counter() - start, 3)
 
         try:
@@ -109,25 +135,3 @@ class LlamaServerClient:
             return parsed, raw_content, None, latency
         except (json.JSONDecodeError, ValidationError, TypeError) as exc:
             return None, raw_content, str(exc), latency
-
-    def complete_json(
-        self,
-        system_prompt: str,
-        user_prompt: str,
-        schema_cls: type[T],
-        temperature: float = 0.0,
-        seed: int | None = None,
-        max_tokens: int = 4096,
-    ) -> tuple[T, float]:
-        """Request a grammar-constrained JSON response matching schema_cls."""
-        parsed, _, error, latency = self.complete_json_safe(
-            system_prompt=system_prompt,
-            user_prompt=user_prompt,
-            schema_cls=schema_cls,
-            temperature=temperature,
-            seed=seed,
-            max_tokens=max_tokens,
-        )
-        if parsed is None:
-            raise ValueError(f"Failed to parse {schema_cls.__name__}: {error}")
-        return parsed, latency

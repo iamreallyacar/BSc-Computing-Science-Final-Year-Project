@@ -15,8 +15,10 @@ stats: list[tuple[str, int, int, int]] = []
 for path in sorted(SRC_ROOT.rglob("*.py")):
     rel = path.relative_to("src").with_suffix("")
     mod = ".".join(rel.parts)
-    if mod.endswith(".__init__"):
+    if mod == "llm_judge.__init__":
         continue
+    if mod.endswith(".__init__"):
+        mod = mod[: -len(".__init__")]
     text = path.read_text(encoding="utf-8")
     tree = ast.parse(text, filename=str(path))
     funcs = sum(isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) for n in ast.walk(tree))

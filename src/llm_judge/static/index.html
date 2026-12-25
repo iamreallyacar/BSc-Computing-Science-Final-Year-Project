@@ -26,6 +26,7 @@
 
   <main class="container">
     <section id="warnings-banner" class="banner banner-warn hidden"></section>
+    <section id="error-banner" class="banner banner-err hidden"></section>
     <section id="empty-state" class="empty-state hidden">
       <h2>No evaluated runs found</h2>
       <p id="empty-state-message"></p>
@@ -193,6 +194,13 @@ uv run llm-judge evaluate --run results/my-model/judgments.jsonl</pre>
             </thead>
             <tbody id="diff-tbody"></tbody>
           </table>
+        </div>
+        <div class="pagination-bar">
+          <span id="diff-pagination-info"></span>
+          <div class="pagination-btns">
+            <button id="diff-prev-btn" class="btn btn-secondary" type="button" disabled>Previous</button>
+            <button id="diff-next-btn" class="btn btn-secondary" type="button" disabled>Next</button>
+          </div>
         </div>
       </div>
     </section>

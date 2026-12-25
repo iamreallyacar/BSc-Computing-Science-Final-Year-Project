@@ -14,6 +14,10 @@
     pairSearch: "",
     pairPage: 1,
     pairPageSize: 25,
+    pairsRequestSeq: 0,
+    searchTimer: null,
+    diffPage: 1,
+    diffPageSize: 50,
     currentPairs: [],
   };
 
@@ -71,12 +75,38 @@
     }
   }
 
+  function showError(message) {
+    const banner = $("error-banner");
+    if (!banner) return;
+    banner.textContent = `Error: ${message}`;
+    banner.classList.remove("hidden");
+  }
+
+  function clearError() {
+    const banner = $("error-banner");
+    if (!banner) return;
+    banner.textContent = "";
+    banner.classList.add("hidden");
+  }
+
   async function fetchJson(url) {
     const res = await fetch(url);
-    const data = await res.json();
-    if (!res.ok) {
-      throw new Error(data.error || `HTTP ${res.status}`);
+    const text = await res.text();
+    let data = null;
+    if (text) {
+      try {
+        data = JSON.parse(text);
+      } catch {
+        data = null;
+      }
     }
+    if (!res.ok) {
+      throw new Error((data && data.error) || `HTTP ${res.status}`);
+    }
+    if (data === null) {
+      throw new Error("Server returned an empty or non-JSON response.");
+    }
+    clearError();
     return data;
   }
 
@@ -169,7 +199,7 @@
           <tr>
             <td><strong>${escapeHtml(r.model_name)}</strong></td>
             <td><span class="badge badge-info">${escapeHtml(r.benchmark)}</span></td>
-            <td class="num">${r.num_samples}</td>
+            <td class="num">${escapeHtml(r.num_samples)}</td>
             <td class="num">${pct(r.agreement?.forward_accuracy)}</td>
             <td class="num">${pct(r.agreement?.consistent_only_accuracy)}</td>
             <td class="num">${num(r.agreement?.forward_cohens_kappa, 3)}</td>
@@ -224,7 +254,8 @@
         let out = `<text x="${labelWidth - 8}" y="${y0 + barHeight}" fill="#e2e8f0" font-size="11" text-anchor="end">${escapeHtml(label)}</text>`;
         series.forEach((s, si) => {
           const val = s.getValue(r);
-          const clamped = Math.max(0, Math.min(1, Math.abs(val)));
+          const barVal = s.getBarValue ? s.getBarValue(val) : Math.max(0, Math.min(1, Math.abs(val)));
+          const clamped = Math.max(0, Math.min(1, barVal));
           const w = Math.max(2, clamped * chartWidth);
           const y = y0 + si * (barHeight + 4);
           out += `<rect x="${labelWidth}" y="${y}" width="${w.toFixed(1)}" height="${barHeight}" rx="3" fill="${s.color}"></rect>`;
@@ -248,7 +279,8 @@
       {
         label: "Cohen's κ",
         color: "#a78bfa",
-        getValue: (r) => Math.max(0, r.agreement?.forward_cohens_kappa ?? 0),
+        getValue: (r) => r.agreement?.forward_cohens_kappa ?? 0,
+        getBarValue: (v) => Math.max(0, v),
         format: (v) => num(v, 3),
       },
     ]);
@@ -295,7 +327,7 @@
         const rows = Object.entries(bm.per_category || {})
           .map(
             ([cat, s]) =>
-              `<tr><td>${escapeHtml(cat)}</td><td class="num">${s.count}</td><td class="num">${pct(s.forward_accuracy)}</td><td class="num">${pct(s.swapped_accuracy)}</td><td class="num">${pct(s.consistency_rate)}</td></tr>`
+              `<tr><td>${escapeHtml(cat)}</td><td class="num">${escapeHtml(s.count)}</td><td class="num">${pct(s.forward_accuracy)}</td><td class="num">${pct(s.swapped_accuracy)}</td><td class="num">${pct(s.consistency_rate)}</td></tr>`
           )
           .join("");
         breakdownEl.innerHTML = `
@@ -306,7 +338,7 @@
         const rows = Object.entries(bm.per_category || {})
           .map(
             ([cat, s]) =>
-              `<tr><td>${escapeHtml(cat)}</td><td class="num">${s.count}</td><td class="num">${s.num_prompts}</td><td class="num">${pct(s.pairwise_accuracy)}</td><td class="num">${pct(s.prompt_accuracy)}</td></tr>`
+              `<tr><td>${escapeHtml(cat)}</td><td class="num">${escapeHtml(s.count)}</td><td class="num">${escapeHtml(s.num_prompts)}</td><td class="num">${pct(s.pairwise_accuracy)}</td><td class="num">${pct(s.prompt_accuracy)}</td></tr>`
           )
           .join("");
         breakdownEl.innerHTML = `
@@ -314,10 +346,10 @@
           <div class="table-wrap"><table><thead><tr><th>Category</th><th class="num">Pairs</th><th class="num">Prompts</th><th class="num">Pairwise Acc</th><th class="num">Prompt-Level Acc</th></tr></thead><tbody>${rows}</tbody></table></div>
         `;
       } else if (bm.type === "helpsteer2") {
-        const rows = Object.entries(bm.per_strength || {})
+        const rows = Object.entries(bm.by_preference_strength || {})
           .map(
             ([bucket, s]) =>
-              `<tr><td>${escapeHtml(bucket)}</td><td class="num">${s.count}</td><td class="num">${pct(s.forward_accuracy)}</td><td class="num">${pct(s.swapped_accuracy)}</td><td class="num">${pct(s.consistency_rate)}</td></tr>`
+              `<tr><td>${escapeHtml(bucket)}</td><td class="num">${escapeHtml(s.count)}</td><td class="num">${pct(s.forward_accuracy)}</td><td class="num">${pct(s.swapped_accuracy)}</td><td class="num">${pct(s.consistency_rate)}</td></tr>`
           )
           .join("");
         breakdownEl.innerHTML = `
@@ -344,6 +376,7 @@
 
   async function loadPairs() {
     if (!state.selectedRunId) return;
+    const seq = ++state.pairsRequestSeq;
     const params = new URLSearchParams({
       filter: state.pairFilter,
       page: String(state.pairPage),
@@ -354,6 +387,8 @@
     if (state.pairSearch) params.set("search", state.pairSearch);
 
     const data = await fetchJson(`/api/runs/${encodeURIComponent(state.selectedRunId)}/pairs?${params.toString()}`);
+    if (seq !== state.pairsRequestSeq) return;
+    state.pairPage = data.page;
     state.currentPairs = data.items || [];
 
     const tbody = $("pairs-tbody");
@@ -404,10 +439,10 @@
 
     const textBlock = p.has_text
       ? `${priorBlock}
-         <div class="detail-box" style="margin-top:0.75rem"><h4>Prompt (Turn ${p.turn || 1})</h4><pre class="pre-wrap">${escapeHtml(p.prompt)}</pre></div>
+         <div class="detail-box" style="margin-top:0.75rem"><h4>Prompt (Turn ${escapeHtml(p.turn || 1)})</h4><pre class="pre-wrap">${escapeHtml(p.prompt)}</pre></div>
          <div class="detail-grid">
-           <div class="detail-box"><h4>Response A ${p.model_a ? `(${escapeHtml(p.model_a)})` : ""} &middot; ${p.len_a} chars</h4><pre class="pre-wrap">${escapeHtml(p.response_a)}</pre></div>
-           <div class="detail-box"><h4>Response B ${p.model_b ? `(${escapeHtml(p.model_b)})` : ""} &middot; ${p.len_b} chars</h4><pre class="pre-wrap">${escapeHtml(p.response_b)}</pre></div>
+           <div class="detail-box"><h4>Response A ${p.model_a ? `(${escapeHtml(p.model_a)})` : ""} &middot; ${escapeHtml(p.len_a)} chars</h4><pre class="pre-wrap">${escapeHtml(p.response_a)}</pre></div>
+           <div class="detail-box"><h4>Response B ${p.model_b ? `(${escapeHtml(p.model_b)})` : ""} &middot; ${escapeHtml(p.len_b)} chars</h4><pre class="pre-wrap">${escapeHtml(p.response_b)}</pre></div>
          </div>`
       : `<div class="banner banner-warn">Prompt/response text not found in the configured <code>--data-dir</code> for this sample ID. Showing judge verdicts and raw model outputs below.</div>`;
 
@@ -450,9 +485,15 @@
     const runB = $("diff-run-b").value;
     if (!runA || !runB) return;
     const onlyDiff = $("diff-only-toggle").checked ? "true" : "false";
-    const data = await fetchJson(
-      `/api/diff?run_a=${encodeURIComponent(runA)}&run_b=${encodeURIComponent(runB)}&only_differences=${onlyDiff}`
-    );
+    const params = new URLSearchParams({
+      run_a: runA,
+      run_b: runB,
+      only_differences: onlyDiff,
+      page: String(state.diffPage),
+      page_size: String(state.diffPageSize),
+    });
+    const data = await fetchJson(`/api/diff?${params.toString()}`);
+    state.diffPage = data.page || 1;
     $("diff-col-a").textContent = `${runA} (AB / BA)`;
     $("diff-col-b").textContent = `${runB} (AB / BA)`;
 
@@ -466,6 +507,12 @@
     ]
       .map(([k, v]) => `<div class="kpi"><div class="kpi-label">${escapeHtml(k)}</div><div class="kpi-value">${escapeHtml(v)}</div></div>`)
       .join("");
+
+    const total = data.total ?? data.pairs.length;
+    const totalPages = data.total_pages ?? 1;
+    $("diff-pagination-info").textContent = `Showing ${data.pairs.length} of ${total} pairs (page ${state.diffPage} of ${totalPages})`;
+    $("diff-prev-btn").disabled = state.diffPage <= 1;
+    $("diff-next-btn").disabled = state.diffPage >= totalPages;
 
     const tbody = $("diff-tbody");
     if (!data.pairs.length) {
@@ -525,10 +572,14 @@
   }
 
   function bindEvents() {
+    const safeRun = (fn) => () => {
+      Promise.resolve(fn()).catch((err) => showError(err.message || String(err)));
+    };
+
     document.querySelectorAll(".tab").forEach((btn) => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
-    $("refresh-btn").addEventListener("click", () => loadAll());
+    $("refresh-btn").addEventListener("click", safeRun(loadAll));
     $("filter-benchmark").addEventListener("change", () => renderRunsTable());
     $("filter-model").addEventListener("change", () => renderRunsTable());
 
@@ -547,7 +598,7 @@
 
     $("inspector-run-select").addEventListener("change", (e) => {
       state.selectedRunId = e.target.value;
-      loadSelectedRun();
+      safeRun(loadSelectedRun)();
     });
 
     document.querySelectorAll("#pair-filter-pills .pill").forEach((pill) => {
@@ -556,49 +607,68 @@
         pill.classList.add("active");
         state.pairFilter = pill.dataset.filter;
         state.pairPage = 1;
-        loadPairs();
+        safeRun(loadPairs)();
       });
     });
 
     $("pair-category-select").addEventListener("change", (e) => {
       state.pairCategory = e.target.value;
       state.pairPage = 1;
-      loadPairs();
+      safeRun(loadPairs)();
     });
 
     $("pair-pref-select").addEventListener("change", (e) => {
       state.pairPref = e.target.value;
       state.pairPage = 1;
-      loadPairs();
+      safeRun(loadPairs)();
     });
 
     $("pair-search-input").addEventListener("input", (e) => {
       state.pairSearch = e.target.value;
       state.pairPage = 1;
-      loadPairs();
+      if (state.searchTimer) clearTimeout(state.searchTimer);
+      state.searchTimer = setTimeout(() => {
+        safeRun(loadPairs)();
+      }, 200);
     });
 
     $("pairs-prev-btn").addEventListener("click", () => {
       if (state.pairPage > 1) {
         state.pairPage -= 1;
-        loadPairs();
+        safeRun(loadPairs)();
       }
     });
 
     $("pairs-next-btn").addEventListener("click", () => {
       state.pairPage += 1;
-      loadPairs();
+      safeRun(loadPairs)();
     });
 
     $("pair-detail-close").addEventListener("click", () => {
       $("pair-detail-card").classList.add("hidden");
     });
 
-    $("diff-compare-btn").addEventListener("click", () => runDiff());
+    $("diff-compare-btn").addEventListener("click", () => {
+      state.diffPage = 1;
+      safeRun(runDiff)();
+    });
+
+    $("diff-prev-btn").addEventListener("click", () => {
+      if (state.diffPage > 1) {
+        state.diffPage -= 1;
+        safeRun(runDiff)();
+      }
+    });
+
+    $("diff-next-btn").addEventListener("click", () => {
+      state.diffPage += 1;
+      safeRun(runDiff)();
+    });
   }
 
   bindEvents();
   loadAll().catch((err) => {
     console.error("Dashboard load failed:", err);
+    showError(err.message || "Failed to load dashboard data.");
   });
 })();

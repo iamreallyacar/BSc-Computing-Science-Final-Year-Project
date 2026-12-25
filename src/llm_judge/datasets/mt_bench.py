@@ -1,12 +1,17 @@
 from collections import Counter
-import json
 import random
 from pathlib import Path
 from typing import Any, Iterable
 
-from datasets import load_dataset
-
+from llm_judge.datasets.common import load_samples, save_samples
 from llm_judge.schemas import PairwiseSample, WinnerLabel
+
+
+def load_dataset(*args: Any, **kwargs: Any) -> Any:
+    """Lazy wrapper around HuggingFace datasets.load_dataset."""
+    from datasets import load_dataset as _hf_load_dataset
+
+    return _hf_load_dataset(*args, **kwargs)
 
 WINNER_MAP: dict[str, WinnerLabel] = {
     "model_a": "A",
@@ -176,24 +181,12 @@ def prepare_mt_bench(
     seed: int = 42,
 ) -> list[PairwiseSample]:
     """Download MT-Bench human judgments and save a deterministic dataset file."""
+    if limit is not None and limit <= 0:
+        raise ValueError("limit must be a positive integer when provided.")
     ds = load_dataset("lmsys/mt_bench_human_judgments", split="human")
     selected = build_mt_bench_samples(ds, limit=limit, seed=seed)
     save_samples(selected, output_path)
     return selected
 
 
-def save_samples(samples: Iterable[PairwiseSample], path: Path) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8") as f:
-        for sample in samples:
-            f.write(sample.model_dump_json() + "\n")
-
-
-def load_samples(path: Path) -> list[PairwiseSample]:
-    samples: list[PairwiseSample] = []
-    with path.open("r", encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if line:
-                samples.append(PairwiseSample.model_validate(json.loads(line)))
-    return samples
+__all__ = ["build_mt_bench_samples", "load_samples", "prepare_mt_bench", "save_samples"]

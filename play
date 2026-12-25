@@ -2,6 +2,10 @@
 set -euo pipefail
 
 RUN_NAME="${RUN_NAME:-local-test}"
+if [[ ! "${RUN_NAME}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ || "${RUN_NAME}" == *".."* ]]; then
+  echo "Error: Invalid RUN_NAME '${RUN_NAME}'." >&2
+  exit 1
+fi
 BASE_URL="${BASE_URL:-http://127.0.0.1:8080}"
 LIMIT="${LIMIT:-2}"
 RB2_LIMIT="${RB2_LIMIT:-3}"

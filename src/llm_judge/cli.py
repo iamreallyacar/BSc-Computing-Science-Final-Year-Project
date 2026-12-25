@@ -1,10 +1,11 @@
 import argparse
+import re
 import sys
 from pathlib import Path
 
-from llm_judge.client import ServerUnreachableError
+from llm_judge.client import ServerRequestError, ServerUnreachableError
 from llm_judge.dashboard_server import serve_dashboard
-from llm_judge.datasets import default_output_path, load_samples, prepare_benchmark
+from llm_judge.datasets import DatasetLoadError, default_output_path, load_samples, prepare_benchmark
 from llm_judge.judge import run_benchmark
 from llm_judge.report import (
     InvalidJudgmentsError,
@@ -15,6 +16,20 @@ from llm_judge.report import (
 from llm_judge.schemas import SUPPORTED_BENCHMARKS
 
 DEFAULT_DATA_PATH = Path("data/mt_bench_sample.jsonl")
+RUN_NAME_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+
+
+def _validate_run_name(name: str, results_dir: Path) -> Path:
+    if not RUN_NAME_PATTERN.match(name) or ".." in name:
+        raise ValueError(
+            f"Invalid run name {name!r}. Use only letters, digits, '.', '_', and '-' "
+            "(must start with a letter or digit and cannot contain '..' or path separators)."
+        )
+    base = results_dir.resolve()
+    run_dir = (base / name).resolve()
+    if run_dir.parent != base:
+        raise ValueError(f"Run name {name!r} resolves outside results directory {results_dir}.")
+    return results_dir / name / "judgments.jsonl"
 
 
 def main() -> None:
@@ -111,18 +126,25 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.command == "prepare":
+        if args.limit is not None and args.limit <= 0:
+            print("Error: --limit must be a positive integer.", file=sys.stderr)
+            sys.exit(1)
         output_path = args.output or default_output_path(args.benchmark)
-        samples = prepare_benchmark(
-            benchmark=args.benchmark,
-            output_path=output_path,
-            limit=args.limit,
-            seed=args.seed,
-        )
+        try:
+            samples = prepare_benchmark(
+                benchmark=args.benchmark,
+                output_path=output_path,
+                limit=args.limit,
+                seed=args.seed,
+            )
+        except (ValueError, OSError) as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            sys.exit(1)
         print(f"Saved {len(samples)} {args.benchmark} samples to {output_path}")
     elif args.command == "run":
-        samples = load_samples(args.data)
-        out_path = args.results_dir / args.name / "judgments.jsonl"
         try:
+            out_path = _validate_run_name(args.name, args.results_dir)
+            samples = load_samples(args.data)
             run_benchmark(
                 samples=samples,
                 output_path=out_path,
@@ -131,7 +153,19 @@ def main() -> None:
                 temperature=args.temperature,
                 seed=args.seed,
             )
-        except ServerUnreachableError as exc:
+        except KeyboardInterrupt:
+            print(
+                "\nInterrupted; completed judgments are saved. Re-run the same command to resume.",
+                file=sys.stderr,
+            )
+            sys.exit(130)
+        except (
+            DatasetLoadError,
+            ServerUnreachableError,
+            ServerRequestError,
+            ValueError,
+            OSError,
+        ) as exc:
             print(f"Error: {exc}", file=sys.stderr)
             sys.exit(1)
     elif args.command == "evaluate":
@@ -152,6 +186,9 @@ def main() -> None:
         if args.output is not None:
             print(f"Saved cross-benchmark summary to {args.output}")
     elif args.command == "dashboard":
+        if not (0 <= args.port <= 65535):
+            print(f"Error: --port must be between 0 and 65535, got {args.port}.", file=sys.stderr)
+            sys.exit(1)
         try:
             serve_dashboard(
                 results_dir=args.results_dir,
@@ -159,7 +196,7 @@ def main() -> None:
                 port=args.port,
                 data_dir=args.data_dir,
             )
-        except ValueError as exc:
+        except (ValueError, OSError) as exc:
             print(f"Error: {exc}", file=sys.stderr)
             sys.exit(1)
 

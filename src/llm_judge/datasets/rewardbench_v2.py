@@ -2,10 +2,15 @@ import random
 from pathlib import Path
 from typing import Any, Iterable
 
-from datasets import load_dataset
-
 from llm_judge.datasets.common import save_samples, stratified_sample
 from llm_judge.schemas import PairwiseSample, WinnerLabel
+
+
+def load_dataset(*args: Any, **kwargs: Any) -> Any:
+    """Lazy wrapper around HuggingFace datasets.load_dataset."""
+    from datasets import load_dataset as _hf_load_dataset
+
+    return _hf_load_dataset(*args, **kwargs)
 
 
 def _extract_chosen(raw_chosen: Any) -> str:
@@ -37,7 +42,7 @@ def build_rewardbench_v2_samples(
         prompt = str(row.get("prompt", "")).strip()
         chosen = _extract_chosen(row.get("chosen"))
         rejected_list = _extract_rejected_list(row.get("rejected"))
-        if not prompt or not chosen or not rejected_list:
+        if not prompt or not chosen or len(rejected_list) != 3:
             continue
 
         row_id = str(row.get("id", idx))
@@ -103,6 +108,8 @@ def prepare_rewardbench_v2(
     seed: int = 42,
 ) -> list[PairwiseSample]:
     """Download RewardBench v2 (allenai/reward-bench-2) and save a deterministic dataset file."""
+    if limit is not None and limit <= 0:
+        raise ValueError("limit must be a positive integer when provided.")
     ds = load_dataset("allenai/reward-bench-2", split="test")
     selected = build_rewardbench_v2_samples(ds, limit=limit, seed=seed)
     save_samples(selected, output_path)

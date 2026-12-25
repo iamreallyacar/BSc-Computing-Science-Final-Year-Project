@@ -1,10 +1,15 @@
 from pathlib import Path
 from typing import Any, Iterable
 
-from datasets import load_dataset
-
 from llm_judge.datasets.common import save_samples, stratified_sample
 from llm_judge.schemas import PairwiseSample, WinnerLabel
+
+
+def load_dataset(*args: Any, **kwargs: Any) -> Any:
+    """Lazy wrapper around HuggingFace datasets.load_dataset."""
+    from datasets import load_dataset as _hf_load_dataset
+
+    return _hf_load_dataset(*args, **kwargs)
 
 
 def _map_preference_strength(strength: int) -> WinnerLabel:
@@ -75,6 +80,8 @@ def prepare_helpsteer2(
     seed: int = 42,
 ) -> list[PairwiseSample]:
     """Download HelpSteer2-Preference and save a deterministic dataset file."""
+    if limit is not None and limit <= 0:
+        raise ValueError("limit must be a positive integer when provided.")
     ds = load_dataset("nvidia/HelpSteer2", data_dir="preference", split="train")
     selected = build_helpsteer2_samples(ds, limit=limit, seed=seed)
     save_samples(selected, output_path)

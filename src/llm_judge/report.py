@@ -4,8 +4,9 @@ from typing import Any
 
 from pydantic import ValidationError
 
+from llm_judge.datasets.common import atomic_write_text
 from llm_judge.metrics import LABELS, compute_metrics
-from llm_judge.schemas import EvalRecord
+from llm_judge.schemas import EvalRecord, RunSummarySchema
 
 RB1_DISPLAY_NAMES: dict[str, str] = {
     "chat": "Chat",
@@ -31,28 +32,27 @@ def load_records(path: Path) -> list[EvalRecord]:
 
     records: list[EvalRecord] = []
     try:
-        content = path.read_text(encoding="utf-8")
-    except OSError as exc:
+        with path.open("r", encoding="utf-8") as f:
+            for lineno, raw_line in enumerate(f, start=1):
+                line = raw_line.strip()
+                if not line:
+                    continue
+                try:
+                    data = json.loads(line)
+                except json.JSONDecodeError as exc:
+                    raise InvalidJudgmentsError(
+                        f"Corrupted judgments file {path} at line {lineno}: invalid JSON ({exc.msg})."
+                    ) from exc
+                try:
+                    records.append(EvalRecord.model_validate(data))
+                except ValidationError as exc:
+                    first_err = exc.errors()[0]
+                    loc = ".".join(str(p) for p in first_err["loc"])
+                    raise InvalidJudgmentsError(
+                        f"Corrupted judgments file {path} at line {lineno}: invalid record at '{loc}' ({first_err['msg']})."
+                    ) from exc
+    except (OSError, UnicodeError) as exc:
         raise InvalidJudgmentsError(f"Could not read judgments file {path}: {exc}") from exc
-
-    for lineno, raw_line in enumerate(content.splitlines(), start=1):
-        line = raw_line.strip()
-        if not line:
-            continue
-        try:
-            data = json.loads(line)
-        except json.JSONDecodeError as exc:
-            raise InvalidJudgmentsError(
-                f"Corrupted judgments file {path} at line {lineno}: invalid JSON ({exc.msg})."
-            ) from exc
-        try:
-            records.append(EvalRecord.model_validate(data))
-        except ValidationError as exc:
-            first_err = exc.errors()[0]
-            loc = ".".join(str(p) for p in first_err["loc"])
-            raise InvalidJudgmentsError(
-                f"Corrupted judgments file {path} at line {lineno}: invalid record at '{loc}' ({first_err['msg']})."
-            ) from exc
 
     if not records:
         raise InvalidJudgmentsError(
@@ -205,13 +205,16 @@ def format_markdown_report(summary: dict[str, Any]) -> str:
 
 def generate_report(judgments_path: Path) -> tuple[dict[str, Any], Path, Path]:
     records = load_records(judgments_path)
-    summary = compute_metrics(records)
+    try:
+        summary = compute_metrics(records)
+    except ValueError as exc:
+        raise InvalidJudgmentsError(f"Invalid judgments file {judgments_path}: {exc}") from exc
 
     json_path = judgments_path.parent / "summary.json"
     md_path = judgments_path.parent / "summary.md"
 
-    json_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
-    md_path.write_text(format_markdown_report(summary), encoding="utf-8")
+    atomic_write_text(json_path, json.dumps(summary, indent=2) + "\n")
+    atomic_write_text(md_path, format_markdown_report(summary))
     return summary, json_path, md_path
 
 
@@ -221,13 +224,24 @@ def _load_run_summary(path: Path) -> dict[str, Any]:
     if path.suffix == ".json":
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError) as exc:
+        except (OSError, UnicodeError, json.JSONDecodeError) as exc:
             raise InvalidJudgmentsError(f"Invalid summary JSON {path}: {exc}") from exc
-        if not isinstance(data, dict) or "agreement" not in data:
+        if not isinstance(data, dict):
             raise InvalidJudgmentsError(f"File is not a valid summary.json: {path}")
+        try:
+            RunSummarySchema.model_validate(data)
+        except ValidationError as exc:
+            first_err = exc.errors()[0]
+            loc = ".".join(str(p) for p in first_err["loc"])
+            raise InvalidJudgmentsError(
+                f"Invalid summary.json {path} at '{loc}': {first_err['msg']}"
+            ) from exc
         return data
     records = load_records(path)
-    return compute_metrics(records)
+    try:
+        return compute_metrics(records)
+    except ValueError as exc:
+        raise InvalidJudgmentsError(f"Invalid judgments file {path}: {exc}") from exc
 
 
 def format_cross_benchmark_summary(summaries: list[dict[str, Any]]) -> str:
@@ -265,6 +279,5 @@ def summarize_runs(
     summaries = [_load_run_summary(p) for p in run_paths]
     markdown = format_cross_benchmark_summary(summaries)
     if output_path is not None:
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(markdown, encoding="utf-8")
+        atomic_write_text(output_path, markdown)
     return summaries, markdown

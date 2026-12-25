@@ -14,8 +14,10 @@ modules: dict[str, set[str]] = {}
 for path in sorted(SRC_ROOT.rglob("*.py")):
     rel = path.relative_to("src").with_suffix("")
     mod = ".".join(rel.parts)
-    if mod.endswith(".__init__"):
+    if mod == "llm_judge.__init__":
         continue
+    if mod.endswith(".__init__"):
+        mod = mod[: -len(".__init__")]
     tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
     deps: set[str] = set()
     for node in ast.walk(tree):
@@ -37,7 +39,7 @@ lines = [
     "",
     "```mermaid",
     "flowchart TD",
-    '    CLI["cli (prepare | run | evaluate)"]',
+    '    CLI["cli (prepare | run | evaluate | summarize | dashboard)"]',
 ]
 
 for mod in sorted(modules):
@@ -60,12 +62,16 @@ lines.extend([
     "",
     "```mermaid",
     "flowchart LR",
-    '    PREP["llm-judge prepare"] --> DATA["data/mt_bench_sample.jsonl"]',
+    '    PREP["llm-judge prepare"] --> DATA["data/<benchmark>_sample.jsonl"]',
     '    DATA --> RUN["llm-judge run"]',
     '    SRV["llama-server (local HTTP)"] <--> RUN',
     '    RUN --> JUDG["results/<name>/judgments.jsonl"]',
     '    JUDG --> EVAL["llm-judge evaluate"]',
     '    EVAL --> OUT["summary.json & summary.md"]',
+    '    OUT --> SUM["llm-judge summarize"]',
+    '    OUT --> DASH["llm-judge dashboard (read-only UI)"]',
+    '    JUDG --> DASH',
+    '    DATA --> DASH',
     "```",
     "",
 ])

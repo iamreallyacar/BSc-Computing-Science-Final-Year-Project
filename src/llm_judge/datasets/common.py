@@ -1,26 +1,74 @@
 from collections import defaultdict
 import json
+import os
 import random
+import tempfile
 from pathlib import Path
 from typing import Iterable
+
+from pydantic import ValidationError
 
 from llm_judge.schemas import PairwiseSample
 
 
-def save_samples(samples: Iterable[PairwiseSample], path: Path) -> None:
+class DatasetLoadError(ValueError):
+    """Raised when a prepared dataset JSONL file is missing, unreadable, or invalid."""
+
+
+def atomic_write_text(path: Path, content: str) -> None:
+    """Atomically write UTF-8 text to path via temp file + fsync + os.replace."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8") as f:
-        for sample in samples:
-            f.write(sample.model_dump_json() + "\n")
+    fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(content)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_path, path)
+    except BaseException:
+        try:
+            tmp_path.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
+
+
+def save_samples(samples: Iterable[PairwiseSample], path: Path) -> None:
+    lines = [sample.model_dump_json() for sample in samples]
+    content = ("\n".join(lines) + "\n") if lines else ""
+    atomic_write_text(path, content)
 
 
 def load_samples(path: Path) -> list[PairwiseSample]:
+    if not path.exists():
+        raise DatasetLoadError(f"Dataset file not found: {path}")
+    if not path.is_file():
+        raise DatasetLoadError(f"Dataset path is not a file: {path}")
+
     samples: list[PairwiseSample] = []
-    with path.open("r", encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if line:
-                samples.append(PairwiseSample.model_validate(json.loads(line)))
+    try:
+        with path.open("r", encoding="utf-8") as f:
+            for lineno, raw_line in enumerate(f, start=1):
+                line = raw_line.strip()
+                if not line:
+                    continue
+                try:
+                    data = json.loads(line)
+                except json.JSONDecodeError as exc:
+                    raise DatasetLoadError(
+                        f"Corrupted dataset file {path} at line {lineno}: invalid JSON ({exc.msg})."
+                    ) from exc
+                try:
+                    samples.append(PairwiseSample.model_validate(data))
+                except ValidationError as exc:
+                    first_err = exc.errors()[0]
+                    loc = ".".join(str(p) for p in first_err["loc"])
+                    raise DatasetLoadError(
+                        f"Invalid sample in {path} at line {lineno} ({loc}): {first_err['msg']}."
+                    ) from exc
+    except (OSError, UnicodeError) as exc:
+        raise DatasetLoadError(f"Could not read dataset file {path}: {exc}") from exc
     return samples
 
 
@@ -110,4 +158,10 @@ def stratified_sample(
                     progressed = True
         if not progressed:
             break
+    if not selected:
+        min_group = min(len(grp) for grps in ordered_groups.values() for grp in grps)
+        raise ValueError(
+            f"limit ({limit}) is smaller than the minimum prompt group size ({min_group}); "
+            f"use --limit >= {min_group} to keep prompt groups intact."
+        )
     return selected
