@@ -46,3 +46,83 @@ Build a barebone, reproducible, local-only research pipeline that evaluates how 
 - [x] A fresh clone can install dependencies, prepare the dataset, run the judge against a local `llama-server`, and generate the Markdown report using documented commands.
 - [x] Re-running dataset preparation with the same seed and limit produces identical inputs.
 - [x] Re-running evaluation on the same judgments file produces identical metrics and report output.
+
+## v2
+
+### Goal (v2 Addendum)
+Extend the local pairwise LLM-as-a-Judge pipeline beyond MT-Bench to evaluate small local models across **RewardBench v1**, **RewardBench v2**, and **HelpSteer2-Preference** using a unified dataset schema, stratified sampling, benchmark-appropriate tie policies, per-category breakdowns, and cross-benchmark summary reporting—while preserving V1's local-only, resumable, and reproducible design.
+
+### Non-Goals (v2)
+- **No custom dataset ingestion:** User-supplied local datasets are deferred beyond v2.
+- **No pointwise or rubric-only scoring:** All benchmarks are evaluated via pairwise comparison.
+- **No cloud APIs or `llama-server` process management:** Strictly local `llama-server` endpoints only.
+- **No interactive dashboard or web UI:** Remains deferred to v3.
+- **No prompt optimization, fine-tuning, or judge ensembles:** Single judge model and fixed prompt policy per run.
+
+### Slice 1 — Unified Schema & Multi-Benchmark Dataset Preparation
+- [x] Define a common prepared dataset schema (JSONL) shared across all benchmarks, including `benchmark`, `pair_id`, optional `group_id`, `category`, `metadata` (e.g., subset, preference strength), conversation context (single-turn or multi-turn), `response_a`, `response_b`, and `ground_truth` (`A`, `B`, or `Tie`).
+- [x] Extend `llm-judge prepare` to accept `--benchmark` (`mt-bench`, `rewardbench-v1`, `rewardbench-v2`, `helpsteer2`).
+- [x] **RewardBench v1 loader (`allenai/reward-bench`):** Downloads and normalizes pairs with deterministic seeded 50/50 A/B randomization of `chosen`/`rejected`, preserving core categories (`chat`, `chat-hard`, `safety`, `reasoning`) and subset metadata.
+- [x] **RewardBench v2 loader (`allenai/reward-bench-2`):** Downloads and expands each 1-chosen / 3-rejected prompt into 3 pairwise comparisons sharing a `group_id`, with deterministic seeded 50/50 A/B randomization and category metadata preserved.
+- [x] **HelpSteer2 loader (HelpSteer2-Preference):** Downloads and normalizes all preference pairs, mapping human preference strength (`-3` to `+3`) to `A` (`< 0`), `B` (`> 0`), or `Tie` (`0`) while preserving raw preference strength in `metadata`.
+- [x] **Stratified subsampling:** When `--limit` and `--seed` are specified, sample deterministically and stratified across benchmark categories (keeping `group_id` prompts intact for RewardBench v2) so small local runs remain balanced across categories.
+- [x] Existing MT-Bench preparation remains backward-compatible and reproducible with the same seed and limit.
+
+### Slice 2 — Benchmark-Aware Judge Execution
+- [x] `llm-judge run` works with any prepared dataset conforming to the unified schema and records `benchmark` and `prompt_policy` (`allow_tie` vs. `forced_choice`) in run metadata.
+- [x] **Forced-choice mode for binary benchmarks:** RewardBench v1 and RewardBench v2 automatically use a forced-choice (`A` or `B` only) judge prompt and parser; MT-Bench and HelpSteer2 continue using the `A`/`B`/`Tie` prompt and parser.
+- [x] Single-turn (RewardBench v1/v2, HelpSteer2) and multi-turn (MT-Bench) prompts render cleanly without empty turn placeholders.
+- [x] Resumability, A/B + B/A order evaluation, and explicit parse-failure recording work identically across all benchmarks.
+
+### Slice 3 — Benchmark-Aware Metrics & Cross-Benchmark Reporting
+- [x] `llm-judge evaluate` computes all V1 core metrics (human agreement, position-consistent agreement, Cohen's kappa, position consistency, position bias, length bias, parse-failure rate) for any benchmark.
+- [x] **Per-category & slice breakdowns:** The Markdown report automatically includes benchmark-specific tables when metadata is present:
+  - **RewardBench v1:** Per-category accuracy (`Chat`, `Chat Hard`, `Safety`, `Reasoning`) and the category-averaged overall score.
+  - **RewardBench v2:** Per-category pairwise accuracy, prompt-level accuracy (all 3 rejected beaten within a `group_id`), and category-averaged overall score.
+  - **HelpSteer2:** Accuracy broken down by human preference strength (`±3`, `±2`, `±1`, `0`).
+- [x] **Cross-benchmark summary report:** A single CLI command (e.g., `llm-judge summarize --runs ...`) aggregates multiple evaluated runs into a unified Markdown comparison table across benchmarks and models.
+
+### Slice 4 — End-to-End Reproducibility & Verification
+- [x] A fresh clone can prepare, run, evaluate, and summarize MT-Bench, RewardBench v1, RewardBench v2, and HelpSteer2 using documented CLI commands.
+- [x] Re-running `prepare` with the same `--benchmark`, `--seed`, and `--limit` produces byte-identical datasets (including seeded A/B randomization).
+- [x] `./verify` covers all loaders, schema validation, stratified sampling, forced-choice vs. tie-allowed parsing, and benchmark-specific metrics via offline unit tests.
+
+## v3
+
+### Goal (v3 Addendum)
+Add a local-only, read-only interactive web dashboard (`llm-judge dashboard`) for comparing evaluated runs across models and benchmarks and inspecting pair-level judge disagreements, position flips, and parse failures—without requiring a separate frontend build toolchain or database.
+
+### Non-Goals (v3)
+- **No run execution or `llama-server` control from the UI:** The dashboard is strictly read-only over existing `results/` artifacts; preparing, running, and evaluating remain CLI commands.
+- **No external database or cloud deployment:** Reads directly from local `results/` JSON/JSONL files and binds to `127.0.0.1` only.
+- **No authentication, multi-user state, or live annotation editing:** Ground-truth labels and judgments are never mutated from the dashboard.
+- **No Node.js runtime requirement:** The UI is served directly by the Python package using self-contained static assets.
+
+### Slice 1 — Run Discovery & Local Read-Only API
+- [ ] A single CLI command (`llm-judge dashboard --results-dir results/ --host 127.0.0.1 --port 8501`) starts a local read-only web server and prints its URL.
+- [ ] The server discovers all evaluated runs under `--results-dir` (reading `summary.json` and `judgments.jsonl`), gracefully surfacing incomplete or corrupted run directories as warnings without crashing.
+- [ ] Exposes JSON endpoints to:
+  - List discovered runs with their configuration and core metrics.
+  - Fetch full metrics and benchmark-specific category/slice breakdowns for a single run.
+  - Query and filter pair-level records (combining `A/B` and `B/A` judgments with prompt/response text and ground truth) with pagination.
+- [ ] Missing or empty `--results-dir` renders a clear empty state rather than failing with an unhandled error.
+
+### Slice 2 — Cross-Run Comparison & Per-Run Breakdowns
+- [ ] Overview table comparing discovered runs side-by-side across model, benchmark, pair count, human agreement, position-consistent agreement, Cohen's kappa, position consistency, position bias, length bias, and parse-failure rate.
+- [ ] Interactive filtering by benchmark/model and sorting by any metric column.
+- [ ] Visual comparison charts for key metrics (accuracy / Cohen's kappa and position / length bias across runs).
+- [ ] Per-run detail view displaying benchmark-specific breakdowns when present (RewardBench v1/v2 categories, RewardBench v2 prompt-level accuracy, HelpSteer2 preference strength buckets).
+
+### Slice 3 — Disagreement, Flip & Failure Inspector
+- [ ] Pair-level inspector for any selected run with quick filters for:
+  - **Human disagreements** (judge verdict differs from human ground truth)
+  - **Position flips** (conflicting logical verdicts between `A/B` and `B/A` orders)
+  - **Parse failures** (either order recorded as `invalid`)
+  - **Category / preference strength** (when present in metadata)
+- [ ] Detail view for a selected pair showing the full conversation context (single-turn or multi-turn), Response A, Response B, human ground truth, and both `A/B` and `B/A` judge verdicts alongside their raw model outputs.
+- [ ] Run-vs-run diff view for two runs sharing the same dataset/pairs, highlighting pairs where one judge agreed with human ground truth and the other disagreed.
+
+### Slice 4 — Self-Contained Packaging & Verification
+- [ ] Dashboard UI runs out of the box from a fresh `uv sync` with no external Node.js or build step required.
+- [ ] `./verify` tests run discovery, malformed/partial run resilience, API filtering/pagination, disagreement/flip classification, and run-vs-run diffing offline.
+- [ ] `README.md` documents how to launch and use `llm-judge dashboard`.
