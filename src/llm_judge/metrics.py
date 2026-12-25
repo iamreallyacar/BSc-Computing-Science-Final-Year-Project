@@ -1,9 +1,12 @@
-from collections import Counter
+from collections import Counter, defaultdict
 from typing import Any
 
 from llm_judge.schemas import EvalRecord, WinnerLabel
 
 LABELS: tuple[WinnerLabel, ...] = ("A", "B", "tie")
+
+RB1_CATEGORY_ORDER: tuple[str, ...] = ("chat", "chat-hard", "safety", "reasoning")
+HS2_STRENGTH_ORDER: tuple[int, ...] = (3, 2, 1, 0)
 
 
 def cohens_kappa(y_true: list[str], y_pred: list[str]) -> float:
@@ -30,6 +33,137 @@ def confusion_matrix(y_true: list[str], y_pred: list[str]) -> dict[str, dict[str
         if t in matrix and p in matrix[t]:
             matrix[t][p] += 1
     return matrix
+
+
+def _compute_slice_stats(records: list[EvalRecord]) -> dict[str, Any]:
+    n = len(records)
+    if n == 0:
+        return {
+            "count": 0,
+            "forward_accuracy": 0.0,
+            "swapped_accuracy": 0.0,
+            "consistency_rate": 0.0,
+        }
+    fwd_acc = sum(1 for r in records if r.human_winner == r.forward.canonical_winner) / n
+    swap_acc = sum(1 for r in records if r.human_winner == r.swapped.canonical_winner) / n
+    cons_rate = sum(1 for r in records if r.is_consistent) / n
+    return {
+        "count": n,
+        "forward_accuracy": round(fwd_acc, 4),
+        "swapped_accuracy": round(swap_acc, 4),
+        "consistency_rate": round(cons_rate, 4),
+    }
+
+
+def _compute_benchmark_metrics(records: list[EvalRecord]) -> dict[str, Any]:
+    benchmark = records[0].benchmark.strip().lower().replace("_", "-")
+
+    if benchmark == "rewardbench-v1":
+        by_cat: dict[str, list[EvalRecord]] = defaultdict(list)
+        for r in records:
+            by_cat[r.category or "uncategorized"].append(r)
+
+        ordered_cats = [c for c in RB1_CATEGORY_ORDER if c in by_cat] + sorted(
+            c for c in by_cat if c not in RB1_CATEGORY_ORDER
+        )
+        per_category = {cat: _compute_slice_stats(by_cat[cat]) for cat in ordered_cats}
+        cat_avg = (
+            sum(stats["forward_accuracy"] for stats in per_category.values())
+            / len(per_category)
+            if per_category
+            else 0.0
+        )
+        return {
+            "type": "rewardbench-v1",
+            "per_category": per_category,
+            "category_averaged_score": round(cat_avg, 4),
+        }
+
+    if benchmark == "rewardbench-v2":
+        by_cat: dict[str, list[EvalRecord]] = defaultdict(list)
+        for r in records:
+            by_cat[r.category or "uncategorized"].append(r)
+
+        per_category: dict[str, Any] = {}
+        total_prompts = 0
+        total_prompts_passed = 0
+
+        for cat in sorted(by_cat):
+            cat_records = by_cat[cat]
+            pairwise_acc = (
+                sum(1 for r in cat_records if r.human_winner == r.forward.canonical_winner)
+                / len(cat_records)
+            )
+            groups: dict[str, list[EvalRecord]] = defaultdict(list)
+            for r in cat_records:
+                gid = r.group_id or r.sample_id
+                groups[gid].append(r)
+
+            prompts_passed = sum(
+                1
+                for grp in groups.values()
+                if all(r.human_winner == r.forward.canonical_winner for r in grp)
+            )
+            num_prompts = len(groups)
+            prompt_acc = prompts_passed / num_prompts if num_prompts else 0.0
+            total_prompts += num_prompts
+            total_prompts_passed += prompts_passed
+
+            per_category[cat] = {
+                "count": len(cat_records),
+                "num_prompts": num_prompts,
+                "pairwise_accuracy": round(pairwise_acc, 4),
+                "prompt_accuracy": round(prompt_acc, 4),
+            }
+
+        overall_prompt_acc = total_prompts_passed / total_prompts if total_prompts else 0.0
+        cat_avg_prompt = (
+            sum(stats["prompt_accuracy"] for stats in per_category.values())
+            / len(per_category)
+            if per_category
+            else 0.0
+        )
+        cat_avg_pairwise = (
+            sum(stats["pairwise_accuracy"] for stats in per_category.values())
+            / len(per_category)
+            if per_category
+            else 0.0
+        )
+        return {
+            "type": "rewardbench-v2",
+            "per_category": per_category,
+            "total_prompts": total_prompts,
+            "overall_prompt_accuracy": round(overall_prompt_acc, 4),
+            "category_averaged_score": round(cat_avg_prompt, 4),
+            "category_averaged_pairwise_accuracy": round(cat_avg_pairwise, 4),
+        }
+
+    if benchmark == "helpsteer2":
+        by_strength: dict[int, list[EvalRecord]] = defaultdict(list)
+        for r in records:
+            raw = r.metadata.get("preference_strength")
+            if raw is None:
+                continue
+            try:
+                abs_val = abs(int(raw))
+            except (TypeError, ValueError):
+                continue
+            by_strength[abs_val].append(r)
+
+        if not by_strength:
+            return {}
+
+        breakdown: dict[str, Any] = {}
+        for s in HS2_STRENGTH_ORDER:
+            if s in by_strength:
+                label = f"±{s}" if s > 0 else "0"
+                breakdown[label] = _compute_slice_stats(by_strength[s])
+        return {
+            "type": "helpsteer2",
+            "by_preference_strength": breakdown,
+        }
+
+    return {}
 
 
 def compute_metrics(records: list[EvalRecord]) -> dict[str, Any]:
@@ -105,9 +239,11 @@ def compute_metrics(records: list[EvalRecord]) -> dict[str, Any]:
     )
     parse_failure_rate = parse_failures / total_judgments
 
-    return {
+    result: dict[str, Any] = {
         "model_name": records[0].model_name,
         "dataset": records[0].dataset,
+        "benchmark": records[0].benchmark,
+        "prompt_policy": records[0].prompt_policy,
         "num_samples": n,
         "run_config": {
             "temperature": records[0].temperature,
@@ -144,3 +280,9 @@ def compute_metrics(records: list[EvalRecord]) -> dict[str, Any]:
         },
         "confusion_matrix_forward": confusion_matrix(human, fwd),
     }
+
+    bench_metrics = _compute_benchmark_metrics(records)
+    if bench_metrics:
+        result["benchmark_metrics"] = bench_metrics
+
+    return result

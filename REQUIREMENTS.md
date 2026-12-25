@@ -99,30 +99,30 @@ Add a local-only, read-only interactive web dashboard (`llm-judge dashboard`) fo
 - **No Node.js runtime requirement:** The UI is served directly by the Python package using self-contained static assets.
 
 ### Slice 1 — Run Discovery & Local Read-Only API
-- [ ] A single CLI command (`llm-judge dashboard --results-dir results/ --host 127.0.0.1 --port 8501`) starts a local read-only web server and prints its URL.
-- [ ] The server discovers all evaluated runs under `--results-dir` (reading `summary.json` and `judgments.jsonl`), gracefully surfacing incomplete or corrupted run directories as warnings without crashing.
-- [ ] Exposes JSON endpoints to:
+- [x] A single CLI command (`llm-judge dashboard --results-dir results/ --host 127.0.0.1 --port 8501`) starts a local read-only web server and prints its URL.
+- [x] The server discovers all evaluated runs under `--results-dir` (reading `summary.json` and `judgments.jsonl`), gracefully surfacing incomplete or corrupted run directories as warnings without crashing.
+- [x] Exposes JSON endpoints to:
   - List discovered runs with their configuration and core metrics.
   - Fetch full metrics and benchmark-specific category/slice breakdowns for a single run.
   - Query and filter pair-level records (combining `A/B` and `B/A` judgments with prompt/response text and ground truth) with pagination.
-- [ ] Missing or empty `--results-dir` renders a clear empty state rather than failing with an unhandled error.
+- [x] Missing or empty `--results-dir` renders a clear empty state rather than failing with an unhandled error.
 
 ### Slice 2 — Cross-Run Comparison & Per-Run Breakdowns
-- [ ] Overview table comparing discovered runs side-by-side across model, benchmark, pair count, human agreement, position-consistent agreement, Cohen's kappa, position consistency, position bias, length bias, and parse-failure rate.
-- [ ] Interactive filtering by benchmark/model and sorting by any metric column.
-- [ ] Visual comparison charts for key metrics (accuracy / Cohen's kappa and position / length bias across runs).
-- [ ] Per-run detail view displaying benchmark-specific breakdowns when present (RewardBench v1/v2 categories, RewardBench v2 prompt-level accuracy, HelpSteer2 preference strength buckets).
+- [x] Overview table comparing discovered runs side-by-side across model, benchmark, pair count, human agreement, position-consistent agreement, Cohen's kappa, position consistency, position bias, length bias, and parse-failure rate.
+- [x] Interactive filtering by benchmark/model and sorting by any metric column.
+- [x] Visual comparison charts for key metrics (accuracy / Cohen's kappa and position / length bias across runs).
+- [x] Per-run detail view displaying benchmark-specific breakdowns when present (RewardBench v1/v2 categories, RewardBench v2 prompt-level accuracy, HelpSteer2 preference strength buckets).
 
 ### Slice 3 — Disagreement, Flip & Failure Inspector
-- [ ] Pair-level inspector for any selected run with quick filters for:
+- [x] Pair-level inspector for any selected run with quick filters for:
   - **Human disagreements** (judge verdict differs from human ground truth)
   - **Position flips** (conflicting logical verdicts between `A/B` and `B/A` orders)
   - **Parse failures** (either order recorded as `invalid`)
   - **Category / preference strength** (when present in metadata)
-- [ ] Detail view for a selected pair showing the full conversation context (single-turn or multi-turn), Response A, Response B, human ground truth, and both `A/B` and `B/A` judge verdicts alongside their raw model outputs.
-- [ ] Run-vs-run diff view for two runs sharing the same dataset/pairs, highlighting pairs where one judge agreed with human ground truth and the other disagreed.
+- [x] Detail view for a selected pair showing the full conversation context (single-turn or multi-turn), Response A, Response B, human ground truth, and both `A/B` and `B/A` judge verdicts alongside their raw model outputs.
+- [x] Run-vs-run diff view for two runs sharing the same dataset/pairs, highlighting pairs where one judge agreed with human ground truth and the other disagreed.
 
 ### Slice 4 — Self-Contained Packaging & Verification
-- [ ] Dashboard UI runs out of the box from a fresh `uv sync` with no external Node.js or build step required.
-- [ ] `./verify` tests run discovery, malformed/partial run resilience, API filtering/pagination, disagreement/flip classification, and run-vs-run diffing offline.
-- [ ] `README.md` documents how to launch and use `llm-judge dashboard`.
+- [x] Dashboard UI runs out of the box from a fresh `uv sync` with no external Node.js or build step required.
+- [x] `./verify` tests run discovery, malformed/partial run resilience, API filtering/pagination, disagreement/flip classification, and run-vs-run diffing offline.
+- [x] `README.md` documents how to launch and use `llm-judge dashboard`.

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LLM-as-a-Judge Evaluation Dashboard</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1>LLM-as-a-Judge Dashboard</h1>
+        <p class="subtitle">Local read-only evaluation explorer &middot; <span id="results-dir-label">loading...</span></p>
+      </div>
+      <div class="topbar-actions">
+        <button id="refresh-btn" class="btn btn-secondary" type="button">Refresh</button>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="overview" role="tab" aria-selected="true">Overview &amp; Comparison</button>
+      <button class="tab" data-tab="inspector" role="tab" aria-selected="false">Run Detail &amp; Pair Inspector</button>
+      <button class="tab" data-tab="diff" role="tab" aria-selected="false">Run-vs-Run Diff</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="warnings-banner" class="banner banner-warn hidden"></section>
+    <section id="empty-state" class="empty-state hidden">
+      <h2>No evaluated runs found</h2>
+      <p id="empty-state-message"></p>
+      <pre class="code-block">uv run llm-judge prepare --benchmark mt-bench --limit 50 --seed 42
+uv run llm-judge run --name my-model --data data/mt_bench_sample.jsonl --base-url http://127.0.0.1:8080
+uv run llm-judge evaluate --run results/my-model/judgments.jsonl</pre>
+    </section>
+
+    <!-- TAB 1: OVERVIEW -->
+    <section id="tab-overview" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Evaluated Runs</h2>
+          <div class="controls-row">
+            <label>
+              Benchmark
+              <select id="filter-benchmark">
+                <option value="">All benchmarks</option>
+              </select>
+            </label>
+            <label>
+              Model
+              <select id="filter-model">
+                <option value="">All models</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="runs-table">
+            <thead>
+              <tr>
+                <th data-sort="model_name">Model</th>
+                <th data-sort="benchmark">Benchmark</th>
+                <th data-sort="num_samples" class="num">Pairs</th>
+                <th data-sort="forward_accuracy" class="num">Human Agr.</th>
+                <th data-sort="consistent_only_accuracy" class="num">Consistent Agr.</th>
+                <th data-sort="forward_cohens_kappa" class="num">Cohen's &kappa;</th>
+                <th data-sort="consistency_rate" class="num">Pos. Consistency</th>
+                <th data-sort="position_bias" class="num">Pos. Bias (1st&minus;2nd)</th>
+                <th data-sort="length_bias_delta" class="num">Length Bias &Delta;</th>
+                <th data-sort="parse_failure_rate" class="num">Parse Fail</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="runs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="card">
+          <h3>Agreement &amp; Cohen's &kappa; Across Runs</h3>
+          <div id="chart-agreement" class="chart-container"></div>
+        </div>
+        <div class="card">
+          <h3>Position Consistency &amp; Length Bias &Delta;</h3>
+          <div id="chart-bias" class="chart-container"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: RUN DETAIL & PAIR INSPECTOR -->
+    <section id="tab-inspector" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2>Run Detail</h2>
+          <div class="controls-row">
+            <label>
+              Selected Run
+              <select id="inspector-run-select"></select>
+            </label>
+          </div>
+        </div>
+        <div id="run-kpi-grid" class="kpi-grid"></div>
+        <div id="benchmark-breakdown" class="breakdown-section hidden"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Pair-Level Inspector</h2>
+          <div class="controls-row">
+            <div class="pill-group" id="pair-filter-pills">
+              <button class="pill active" data-filter="all" type="button">All</button>
+              <button class="pill" data-filter="disagreements" type="button">Human Disagreements</button>
+              <button class="pill" data-filter="flips" type="button">Position Flips</button>
+              <button class="pill" data-filter="parse_failures" type="button">Parse Failures</button>
+            </div>
+            <select id="pair-category-select" class="hidden">
+              <option value="">All categories</option>
+            </select>
+            <select id="pair-pref-select" class="hidden">
+              <option value="">All pref. strengths</option>
+            </select>
+            <input id="pair-search-input" type="search" placeholder="Search pair ID, prompt, reasoning..." />
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table id="pairs-table">
+            <thead>
+              <tr>
+                <th>Pair ID</th>
+                <th>Category / Meta</th>
+                <th>Human</th>
+                <th>A/B Verdict</th>
+                <th>B/A Verdict</th>
+                <th>Flags</th>
+              </tr>
+            </thead>
+            <tbody id="pairs-tbody"></tbody>
+          </table>
+        </div>
+        <div class="pagination-bar">
+          <span id="pairs-pagination-info"></span>
+          <div class="pagination-btns">
+            <button id="pairs-prev-btn" class="btn btn-secondary" type="button">Previous</button>
+            <button id="pairs-next-btn" class="btn btn-secondary" type="button">Next</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="pair-detail-card" class="card hidden">
+        <div class="card-header">
+          <h2 id="pair-detail-title">Pair Detail</h2>
+          <button id="pair-detail-close" class="btn btn-secondary" type="button">Close</button>
+        </div>
+        <div id="pair-detail-body"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: RUN-VS-RUN DIFF -->
+    <section id="tab-diff" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2>Run-vs-Run Diff</h2>
+          <div class="controls-row">
+            <label>
+              Run A
+              <select id="diff-run-a"></select>
+            </label>
+            <label>
+              Run B
+              <select id="diff-run-b"></select>
+            </label>
+            <label class="checkbox-label">
+              <input id="diff-only-toggle" type="checkbox" checked />
+              Only differing outcomes
+            </label>
+            <button id="diff-compare-btn" class="btn btn-primary" type="button">Compare</button>
+          </div>
+        </div>
+        <div id="diff-summary" class="kpi-grid"></div>
+        <div class="table-wrap">
+          <table id="diff-table">
+            <thead>
+              <tr>
+                <th>Pair ID</th>
+                <th>Category</th>
+                <th>Human</th>
+                <th id="diff-col-a">Run A (AB / BA)</th>
+                <th id="diff-col-b">Run B (AB / BA)</th>
+                <th>Outcome</th>
+              </tr>
+            </thead>
+            <tbody id="diff-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

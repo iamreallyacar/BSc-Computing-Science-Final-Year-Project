@@ -3,11 +3,36 @@ set -euo pipefail
 
 RUN_NAME="${RUN_NAME:-local-test}"
 BASE_URL="${BASE_URL:-http://127.0.0.1:8080}"
-LIMIT="${LIMIT:-10}"
-DATA_PATH="${DATA_PATH:-data/mt_bench_sample.jsonl}"
+LIMIT="${LIMIT:-2}"
+RB2_LIMIT="${RB2_LIMIT:-3}"
+SEED="${SEED:-42}"
 
-rm -rf "results/${RUN_NAME}"
+BENCHMARKS=(mt-bench rewardbench-v1 rewardbench-v2 helpsteer2)
+RUN_PATHS=()
 
-uv run llm-judge prepare --limit "${LIMIT}" --output "${DATA_PATH}"
-uv run llm-judge run --name "${RUN_NAME}" --base-url "${BASE_URL}" --data "${DATA_PATH}"
-uv run llm-judge evaluate --run "results/${RUN_NAME}/judgments.jsonl"
+for bench in "${BENCHMARKS[@]}"; do
+  if [[ "${bench}" == "rewardbench-v2" ]]; then
+    bench_limit="${RB2_LIMIT}"
+  else
+    bench_limit="${LIMIT}"
+  fi
+
+  run_id="${RUN_NAME}-${bench}"
+  data_path="data/${bench//-/_}_sample.jsonl"
+
+  rm -rf "results/${run_id}"
+
+  echo "=== [${bench}] prepare (limit=${bench_limit}) ==="
+  uv run llm-judge prepare --benchmark "${bench}" --limit "${bench_limit}" --seed "${SEED}" --output "${data_path}"
+
+  echo "=== [${bench}] run (${run_id}) ==="
+  uv run llm-judge run --name "${run_id}" --base-url "${BASE_URL}" --data "${data_path}"
+
+  echo "=== [${bench}] evaluate (${run_id}) ==="
+  uv run llm-judge evaluate --run "results/${run_id}/judgments.jsonl"
+
+  RUN_PATHS+=("results/${run_id}/judgments.jsonl")
+done
+
+echo "=== summarize ==="
+uv run llm-judge summarize --runs "${RUN_PATHS[@]}" --output "results/${RUN_NAME}-summary.md"
